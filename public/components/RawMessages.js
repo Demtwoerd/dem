@@ -16,7 +16,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
                 </svg>
-                {{ isConnected ? '断开连接' : '连接' }}
+                {{ isConnected ? '断开连接' : '开始接收' }}
               </button>
               <button 
                 @click="clearMessages"
@@ -46,7 +46,7 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
           <p>暂无消息</p>
-          <button class="btn btn-primary" @click="toggleConnection">开始接收</button>
+          <button class="btn btn-primary" @click="forceConnect">开始接收</button>
         </div>
         
         <div v-else class="message-timeline">
@@ -124,6 +124,40 @@
         }
       }
 
+      function forceConnect() {
+        if (ws) {
+          ws.close()
+        }
+        ws = new WebSocket(`ws://${window.location.host}`)
+        ws.onopen = () => {
+          isConnected.value = true
+        }
+        ws.onmessage = (event) => {
+          const data = JSON.parse(event.data)
+          if (data.type === 'history') {
+            messages.value = data.data.map((m, i) => ({
+              time: m.timestamp,
+              content: m.payload,
+              id: i
+            }))
+          } else if (data.type === 'new') {
+            messages.value.unshift({
+              time: data.data.timestamp,
+              content: data.data.payload,
+              id: Date.now()
+            })
+          } else if (data.type === 'cleared') {
+            messages.value = []
+          }
+        }
+        ws.onclose = () => {
+          isConnected.value = false
+        }
+        ws.onerror = () => {
+          isConnected.value = false
+        }
+      }
+
       function clearMessages() {
         fetch('/api/messages', { method: 'DELETE' })
           .then(() => {
@@ -132,7 +166,6 @@
       }
 
       Vue.onMounted(() => {
-        initWebSocket()
       })
 
       Vue.onUnmounted(() => {
@@ -145,6 +178,7 @@
         messages,
         isConnected,
         toggleConnection,
+        forceConnect,
         clearMessages
       }
     }

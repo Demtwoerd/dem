@@ -16,7 +16,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
                 </svg>
-                {{ isConnected ? '断开连接' : '连接' }}
+                {{ isConnected ? '断开连接' : '开始接收' }}
               </button>
               <button 
                 @click="clearMessages"
@@ -246,7 +246,6 @@
       }
 
       Vue.onMounted(() => {
-        initWebSocket()
       })
 
       Vue.onUnmounted(() => {
