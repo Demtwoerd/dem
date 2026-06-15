@@ -1,145 +1,206 @@
 (function() {
   const HomePage = {
     template: `
-      <div class="home-page">
-        <div class="hero-section">
-          <div class="hero-card">
-            <div class="hero-content">
-              <div class="icon-wrapper">
-                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#B1B5E0"></stop>
-                      <stop offset="100%" stop-color="#F7B8A8"></stop>
-                    </linearGradient>
-                  </defs>
-                  <circle cx="32" cy="32" r="28" fill="url(#heroGrad)" fill-opacity="0.15" stroke="url(#heroGrad)" stroke-width="2.5"></circle>
-                  <path d="M20 28c0-3 2-5 5-5h14c3 0 5 2 5 5v6c0 3-2 5-5 5H30l-6 5v-5h-4c-3 0-5-2-5-5v-6z" fill="url(#heroGrad)" fill-opacity="0.3" stroke="url(#heroGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <circle cx="26" cy="31" r="2.5" fill="url(#heroGrad)"></circle>
-                  <circle cx="32" cy="31" r="2.5" fill="url(#heroGrad)"></circle>
-                  <circle cx="38" cy="31" r="2.5" fill="url(#heroGrad)"></circle>
-                </svg>
+      <div class="home-page-v2">
+        <!-- 顶部标题栏 -->
+        <div class="page-header-v2">
+          <div class="header-left-v2">
+            <h1>OpenHarmony 家居控制</h1>
+            <p>实时监测 · 设备控制中心</p>
+          </div>
+          <div class="header-right-v2">
+            <span :class="['header-status-v2', { 'connected': isConnected, 'disconnected': !isConnected }]">
+              <span class="status-dot-v2"></span>
+              {{ isConnected ? 'WebSocket 已连接' : 'WebSocket 未连接' }}
+            </span>
+            <span class="time-display-v2">{{ currentTime }}</span>
+          </div>
+        </div>
+
+        <!-- 次要区域：其他3个模块的小卡片摘要 -->
+        <div class="summary-row">
+          <div
+            v-for="mod in summaryModules"
+            :key="mod.id"
+            class="summary-card"
+            @click="openDetailModal(mod)"
+          >
+            <div class="summary-icon" :style="{ background: mod.iconBg }">
+              <svg v-html="mod.icon"></svg>
+            </div>
+            <div class="summary-info">
+              <div class="summary-name">{{ mod.name }}</div>
+              <div :class="['summary-value', { 'has-data': mod.latestData }]">{{ mod.displayValue }}</div>
+            </div>
+            <span :class="['mini-status', mod.online ? 'online' : 'offline']">
+              {{ mod.online ? '在线' : '离线' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 数据详情弹窗 -->
+        <div v-if="showDetailModal" class="modal-overlay" @click.self="closeDetailModal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <div class="modal-title-row">
+                <div class="modal-icon" :style="{ background: activeModule ? activeModule.iconBg : '' }">
+                  <svg v-if="activeModule" v-html="activeModule.icon"></svg>
+                </div>
+                <div class="modal-title">
+                  <h2>{{ activeModule ? activeModule.name : '' }}</h2>
+                  <span :class="['status-pill-v2', activeModule && activeModule.online ? 'online' : 'offline']">
+                    {{ activeModule && activeModule.online ? '在线' : '离线' }}
+                  </span>
+                </div>
               </div>
-              <h2>OpenHarmony 家居设备控制系统</h2>
-              <p class="description">基于 OpenHarmony 操作系统，实时监控与管理家居设备数据</p>
+              <button class="modal-close-btn" @click="closeDetailModal">×</button>
+            </div>
+
+            <div class="modal-body">
+              <div v-if="activeModule && activeModule.latestData" class="data-section">
+                <div class="data-header">最新数据</div>
+                <div class="data-grid">
+                  <div class="data-row">
+                    <span class="data-label">显示值</span>
+                    <span class="data-value highlight">{{ activeModule.displayValue }}</span>
+                  </div>
+                  <div class="data-row">
+                    <span class="data-label">更新时间</span>
+                    <span class="data-value">{{ formatModuleTime(activeModule.latestData) }}</span>
+                  </div>
+                  <div class="data-row">
+                    <span class="data-label">消息类型</span>
+                    <span class="data-value">{{ activeModule.latestData.type || 'sensor' }}</span>
+                  </div>
+                </div>
+
+                <div class="data-detail-block">
+                  <div class="detail-header">原始数据</div>
+                  <div class="detail-json">{{ formatJson(activeModule.latestData.payload) }}</div>
+                </div>
+              </div>
+
+              <div v-else class="empty-state">
+                <div class="empty-icon">📡</div>
+                <div class="empty-title">暂无数据</div>
+                <div class="empty-desc">设备正在连接，稍后可查看实时数据</div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="stats-row">
-          <div class="stat-card clickable" @click="goToDevice">
-            <div class="stat-content">
-              <div class="stat-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <rect x="4" y="4" width="16" height="16" rx="2" stroke-linecap="round"></rect>
-                  <path d="M9 9h6v6H9z" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
+        <!-- 主内容区：门禁和空调的大卡片 -->
+        <div class="main-cards-row">
+          <!-- 门禁控制大卡片 -->
+          <div class="big-card door-card">
+            <div class="big-card-header">
+              <div class="big-card-icon" :style="{ background: doorModule.iconBg }">
+                <svg v-html="doorModule.icon"></svg>
               </div>
-              <div class="stat-info">
-                <div class="stat-number">5</div>
-                <div class="stat-label">功能模块</div>
+              <div class="big-card-title">
+                <h2>门禁控制</h2>
+                <span :class="['status-pill-v2', doorModule.online ? 'online' : 'offline']">
+                  {{ doorModule.online ? '在线' : '离线' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="big-card-body">
+              <div class="info-row">
+                <span class="info-label">当前状态</span>
+                <span class="info-value">{{ doorLockState }}</span>
+              </div>
+
+              <div class="info-row">
+                <span class="info-label">开门方式</span>
+                <span class="info-value">{{ doorMethod }}</span>
+              </div>
+
+              <div class="records-section">
+                <div class="records-title">最近开门记录</div>
+                <div class="records-list">
+                  <div v-for="(record, idx) in doorRecords" :key="idx" class="record-item">
+                    <span class="record-time">{{ record.time }}</span>
+                    <span class="record-method">{{ record.method }}</span>
+                    <span class="record-user">{{ record.user }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-buttons">
+                <button class="action-btn primary-btn" @click.stop="doOpenDoor">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l0 20M2 12l20 0" stroke-linecap="round"></path>
+                  </svg>
+                  开门
+                </button>
+                <button class="action-btn secondary-btn" @click.stop="goToModule('/device/door')">
+                  查看全部记录
+                </button>
               </div>
             </div>
           </div>
 
-          <div class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
-                  <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
+          <!-- 智能空调大卡片 -->
+          <div class="big-card ac-card">
+            <div class="big-card-header">
+              <div class="big-card-icon" :style="{ background: acModule.iconBg }">
+                <svg v-html="acModule.icon"></svg>
               </div>
-              <div class="stat-info">
-                <div class="stat-number">{{ messageCount }}</div>
-                <div class="stat-label">已接收消息</div>
+              <div class="big-card-title">
+                <h2>智能空调</h2>
+                <span :class="['status-pill-v2', acModule.online ? 'online' : 'offline']">
+                  {{ acModule.online ? '在线' : '离线' }}
+                </span>
               </div>
             </div>
-          </div>
 
-          <div class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="4" stroke-linecap="round"></circle>
-                  <path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4" stroke-linecap="round"></path>
-                </svg>
+            <div class="big-card-body">
+              <div class="info-row">
+                <span class="info-label">电源</span>
+                <span class="info-value">{{ acPower }}</span>
               </div>
-              <div class="stat-info">
-                <div class="stat-number">{{ isConnected ? '在线' : '离线' }}</div>
-                <div class="stat-label">系统状态</div>
-              </div>
-            </div>
-          </div>
 
-          <div class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
-                  <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
+              <div class="info-row">
+                <span class="info-label">运行模式</span>
+                <span class="info-value">{{ acModeText }}</span>
               </div>
-              <div class="stat-info">
-                <div class="stat-number">{{ currentTime }}</div>
-                <div class="stat-label">当前时间</div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <div class="main-entry">
-          <div class="entry-card" @click="goToDevice">
-            <div class="entry-left">
-              <div class="entry-icon">
-                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="entryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#B1B5E0"></stop>
-                      <stop offset="100%" stop-color="#F7B8A8"></stop>
-                    </linearGradient>
-                  </defs>
-                  <circle cx="32" cy="32" r="28" fill="url(#entryGrad)" fill-opacity="0.2" stroke="url(#entryGrad)" stroke-width="2.5"></circle>
-                  <rect x="16" y="18" width="14" height="28" rx="2" fill="url(#entryGrad)" fill-opacity="0.3" stroke="url(#entryGrad)" stroke-width="2"></rect>
-                  <rect x="34" y="18" width="14" height="28" rx="2" fill="url(#entryGrad)" fill-opacity="0.3" stroke="url(#entryGrad)" stroke-width="2"></rect>
-                  <circle cx="23" cy="32" r="2" fill="url(#entryGrad)"></circle>
-                  <circle cx="41" cy="32" r="2" fill="url(#entryGrad)"></circle>
-                </svg>
+              <div class="info-row">
+                <span class="info-label">设定温度</span>
+                <span class="info-value big-temp">{{ acTargetTemp }}°C</span>
               </div>
-              <div class="entry-content">
-                <h3>设备控制中心</h3>
-                <p>管理所有设备模块：温湿度传感器、可燃气体检测、智能感应灯、门禁控制、智能空调</p>
-              </div>
-            </div>
-            <button class="entry-btn">
-              立即进入
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
 
-        <div class="connection-status">
-          <div class="status-card">
-            <div class="status-header">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="statusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#B1B5E0"></stop>
-                    <stop offset="100%" stop-color="#F7B8A8"></stop>
-                  </linearGradient>
-                </defs>
-                <circle cx="24" cy="24" r="20" fill="url(#statusGrad)" fill-opacity="0.15" stroke="url(#statusGrad)" stroke-width="2"></circle>
-                <path d="M18 22h12M18 26h8M18 30h10" stroke="url(#statusGrad)" stroke-width="2.5" stroke-linecap="round"></path>
-              </svg>
-              <span>连接状态</span>
-            </div>
-            <div class="status-body">
-              <span :class="['status-tag', isConnected ? 'connected' : 'disconnected']">
-                {{ isConnected ? '已连接' : '未连接' }}
-              </span>
-              <p class="status-detail">WebSocket Server: {{ wsUrl }}</p>
+              <div class="info-row">
+                <span class="info-label">当前室温</span>
+                <span class="info-value">{{ acCurrentTemp }}°C</span>
+              </div>
+
+              <div class="temp-control">
+                <button class="temp-btn minus-btn" @click.stop="adjustTemp(-1)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M5 12h14" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+                <div class="temp-display">
+                  <span class="temp-num">{{ acTargetTemp }}</span>
+                  <span class="temp-unit">°C</span>
+                </div>
+                <button class="temp-btn plus-btn" @click.stop="adjustTemp(1)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M12 5l0 14M5 12l14 0" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="action-buttons">
+                <button class="action-btn mode-btn" @click.stop="switchAcMode">
+                  切换模式 ({{ acModeText }})
+                </button>
+                <button class="action-btn secondary-btn" @click.stop="goToModule('/device/ac')">
+                  详细设置
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -149,13 +210,294 @@
       const messageCount = Vue.ref(0)
       const isConnected = Vue.ref(false)
       const currentTime = Vue.ref('')
-      const wsUrl = Vue.ref(window.location.host)
       const router = VueRouter.useRouter()
       let ws = null
       let timer = null
 
-      function goToDevice() {
-        router.push('/device')
+      // 弹窗状态
+      const showDetailModal = Vue.ref(false)
+      const activeModule = Vue.ref(null)
+
+      // 空调本地状态
+      const acTargetTemp = Vue.ref(26)
+      const acModeIndex = Vue.ref(0)
+      const acModes = ['制冷', '制热', '除湿', '通风', '自动']
+
+      // 开门记录（用 ref，不是 computed）
+      const doorRecords = Vue.ref([])
+
+      // 模块定义 - 用 Vue.reactive() 使属性变化能触发视图更新
+      const tempHumidityModule = Vue.reactive({
+        id: 'temp-humidity',
+        name: '温湿度传感器',
+        path: '/device/temp-humidity',
+        online: false,
+        latestData: null,
+        displayValue: '暂无数据',
+        iconBg: 'linear-gradient(145deg, rgba(177,181,224,0.25), rgba(247,184,168,0.25))',
+        icon: '<svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="hp1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hp1)" fill-opacity="0.2" stroke="url(#hp1)" stroke-width="2"></circle><path d="M24 14v20" stroke="url(#hp1)" stroke-width="3" stroke-linecap="round"></path><circle cx="24" cy="38" r="5" fill="url(#hp1)" fill-opacity="0.4" stroke="url(#hp1)" stroke-width="2"></circle></svg>'
+      })
+
+      const gasModule = Vue.reactive({
+        id: 'gas',
+        name: '可燃气体检测',
+        path: '/device/gas',
+        online: false,
+        latestData: null,
+        displayValue: '暂无数据',
+        iconBg: 'linear-gradient(145deg, rgba(212,165,165,0.25), rgba(247,184,168,0.25))',
+        icon: '<svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="hp2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hp2)" fill-opacity="0.2" stroke="url(#hp2)" stroke-width="2"></circle><path d="M18 30c2-4 10-4 12 0" fill="none" stroke="url(#hp2)" stroke-width="2"></path><path d="M20 24c1-2 7-2 8 0" fill="none" stroke="url(#hp2)" stroke-width="2"></path><circle cx="24" cy="16" r="2" fill="url(#hp2)"></circle></svg>'
+      })
+
+      const lightModule = Vue.reactive({
+        id: 'light',
+        name: '智能感应灯',
+        path: '/device/light',
+        online: false,
+        latestData: null,
+        displayValue: '暂无数据',
+        iconBg: 'linear-gradient(145deg, rgba(255,215,128,0.25), rgba(247,184,168,0.25))',
+        icon: '<svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="hp3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hp3)" fill-opacity="0.2" stroke="url(#hp3)" stroke-width="2"></circle><circle cx="24" cy="22" r="8" fill="url(#hp3)" fill-opacity="0.3" stroke="url(#hp3)" stroke-width="2"></circle><line x1="24" y1="32" x2="24" y2="36" stroke="url(#hp3)" stroke-width="2"></line></svg>'
+      })
+
+      const doorModule = Vue.reactive({
+        id: 'door',
+        name: '门禁控制',
+        path: '/device/door',
+        online: false,
+        latestData: null,
+        displayValue: '暂无数据',
+        iconBg: 'linear-gradient(145deg, rgba(140,158,200,0.3), rgba(177,181,224,0.25))',
+        icon: '<svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="hp4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hp4)" fill-opacity="0.2" stroke="url(#hp4)" stroke-width="2"></circle><rect x="18" y="14" width="12" height="22" rx="1" fill="url(#hp4)" fill-opacity="0.3" stroke="url(#hp4)" stroke-width="2"></rect><circle cx="27" cy="26" r="1.5" fill="url(#hp4)"></circle></svg>'
+      })
+
+      const acModule = Vue.reactive({
+        id: 'ac',
+        name: '智能空调',
+        path: '/device/ac',
+        online: false,
+        latestData: null,
+        displayValue: '暂无数据',
+        iconBg: 'linear-gradient(145deg, rgba(142,180,210,0.3), rgba(177,200,224,0.25))',
+        icon: '<svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="hp5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hp5)" fill-opacity="0.2" stroke="url(#hp5)" stroke-width="2"></circle><rect x="12" y="16" width="24" height="10" rx="2" fill="url(#hp5)" fill-opacity="0.3" stroke="url(#hp5)" stroke-width="2"></rect><line x1="15" y1="21" x2="33" y2="21" stroke="url(#hp5)" stroke-width="1.5"></line></svg>'
+      })
+
+      // 计算属性
+      const summaryModules = [tempHumidityModule, gasModule, lightModule]
+
+      // 门禁状态
+      const doorLockState = Vue.computed(() => {
+        if (!doorModule.latestData || !doorModule.latestData.payload) return '已锁定'
+        try {
+          const payload = typeof doorModule.latestData.payload === 'string'
+            ? JSON.parse(doorModule.latestData.payload)
+            : doorModule.latestData.payload
+          return payload.lockState || payload.state || '已锁定'
+        } catch (e) {
+          return '已锁定'
+        }
+      })
+
+      const doorMethod = Vue.computed(() => {
+        if (!doorModule.latestData || !doorModule.latestData.payload) return '---'
+        try {
+          const payload = typeof doorModule.latestData.payload === 'string'
+            ? JSON.parse(doorModule.latestData.payload)
+            : doorModule.latestData.payload
+          return payload.method || payload.user || '密码'
+        } catch (e) {
+          return '---'
+        }
+      })
+
+      // 空调状态
+      const acPower = Vue.computed(() => {
+        if (!acModule.latestData || !acModule.latestData.payload) return '关'
+        try {
+          const payload = typeof acModule.latestData.payload === 'string'
+            ? JSON.parse(acModule.latestData.payload)
+            : acModule.latestData.payload
+          return payload.power || payload.Power || '关'
+        } catch (e) {
+          return '关'
+        }
+      })
+
+      const acModeText = Vue.computed(() => acModes[acModeIndex.value])
+
+      const acCurrentTemp = Vue.computed(() => {
+        if (!acModule.latestData || !acModule.latestData.payload) return '28'
+        try {
+          const payload = typeof acModule.latestData.payload === 'string'
+            ? JSON.parse(acModule.latestData.payload)
+            : acModule.latestData.payload
+          return payload.envTemp || payload.envtemp || '28'
+        } catch (e) {
+          return '28'
+        }
+      })
+
+      // 辅助函数
+      function formatTime(date) {
+        const h = String(date.getHours()).padStart(2, '0')
+        const m = String(date.getMinutes()).padStart(2, '0')
+        return `${h}:${m}`
+      }
+
+      // 通用数据解析
+      function parseModuleData(mod, payload) {
+        let data = null
+        try {
+          data = typeof payload === 'string' ? JSON.parse(payload) : payload
+        } catch (e) {
+          mod.displayValue = '数据格式错误'
+          return
+        }
+        if (!data) {
+          mod.displayValue = '暂无数据'
+          return
+        }
+
+        const getVal = (key) => data[key] !== undefined ? data[key] : null
+
+        switch (mod.id) {
+          case 'temp-humidity': {
+            const temp = getVal('temperature') || getVal('temp') || getVal('Temp') || getVal('Temperature')
+            const hum = getVal('humidity') || getVal('hum') || getVal('Humidity') || getVal('Hum')
+            if (temp !== null && hum !== null) mod.displayValue = `${temp}°C / ${hum}%`
+            else if (temp !== null) mod.displayValue = `${temp}°C`
+            else if (hum !== null) mod.displayValue = `${hum}%`
+            else mod.displayValue = '数据更新中...'
+            break
+          }
+          case 'gas': {
+            const conc = getVal('concentration') || getVal('Conc') || getVal('CONCENTRATION')
+            const alarm = getVal('alarm')
+            if (conc !== null) {
+              const isAlarm = alarm === true || alarm === 1 || alarm === '1' || alarm === 'true'
+              mod.displayValue = `${conc}${isAlarm ? ' ⚠ 报警' : ''}`
+            } else {
+              mod.displayValue = '数据更新中...'
+            }
+            break
+          }
+          case 'light': {
+            const lux = getVal('lux') || getVal('Lux') || getVal('brightness')
+            if (lux !== null) mod.displayValue = `${lux} lux`
+            else mod.displayValue = '数据更新中...'
+            break
+          }
+          case 'door': {
+            const state = getVal('lockState') || getVal('state') || getVal('doorState')
+            const method = getVal('method') || getVal('user')
+            if (state !== null && method !== null) mod.displayValue = `${method} / ${state}`
+            else if (state !== null) mod.displayValue = `${state}`
+            else mod.displayValue = '数据更新中...'
+            break
+          }
+          case 'ac': {
+            const power = getVal('power') || getVal('Power') || getVal('POWER')
+            const mode = getVal('mode') || getVal('Mode') || getVal('MODE')
+            const envTemp = getVal('envTemp') || getVal('envtemp') || getVal('ENV_TEMP')
+            if (power !== null || mode !== null || envTemp !== null) {
+              const parts = []
+              if (power !== null) parts.push(power)
+              if (mode !== null) parts.push(mode)
+              if (envTemp !== null) parts.push(`${envTemp}°C`)
+              mod.displayValue = parts.join(' / ')
+            } else {
+              mod.displayValue = '数据更新中...'
+            }
+            break
+          }
+          default:
+            mod.displayValue = '数据更新中...'
+        }
+      }
+
+      // 初始化开门记录 - 等待 MQTT 消息传入
+      function initDoorRecords() {
+        doorRecords.value = []
+      }
+
+      // 从 MQTT 消息解析开门记录
+      function addDoorRecordFromMessage(data) {
+        let payload = null
+        try {
+          payload = typeof data.payload === 'string' ? JSON.parse(data.payload) : data.payload
+        } catch (e) {
+          return
+        }
+        const now = new Date()
+        const record = {
+          time: formatTime(now),
+          method: payload.method || payload.lockMethod || '未知',
+          user: payload.user || payload.staffName || '设备'
+        }
+        doorRecords.value.unshift(record)
+        if (doorRecords.value.length > 5) {
+          doorRecords.value.pop()
+        }
+      }
+
+      // 弹窗控制
+      function openDetailModal(mod) {
+        activeModule.value = mod
+        showDetailModal.value = true
+      }
+
+      function closeDetailModal() {
+        showDetailModal.value = false
+        activeModule.value = null
+      }
+
+      // 格式化模块数据更新时间
+      function formatModuleTime(data) {
+        if (!data) return '---'
+        if (data.time) return data.time
+        if (data.timestamp) {
+          const t = new Date(data.timestamp)
+          return `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}`
+        }
+        const now = new Date()
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
+      }
+
+      // 格式化 JSON 输出
+      function formatJson(payload) {
+        if (!payload) return '暂无'
+        try {
+          const obj = typeof payload === 'string' ? JSON.parse(payload) : payload
+          return JSON.stringify(obj, null, 2)
+        } catch (e) {
+          return String(payload)
+        }
+      }
+
+      // 交互函数
+      function goToModule(path) {
+        router.push(path)
+      }
+
+      function doOpenDoor() {
+        alert('已发送开门指令')
+        doorModule.displayValue = '等待设备响应...'
+        setTimeout(() => {
+          doorModule.displayValue = '已发送'
+        }, 1500)
+      }
+
+      function adjustTemp(delta) {
+        let newTemp = acTargetTemp.value + delta
+        if (newTemp < 16) newTemp = 16
+        if (newTemp > 30) newTemp = 30
+        acTargetTemp.value = newTemp
+        console.log('空调温度调整为:', newTemp + '°C')
+      }
+
+      function switchAcMode() {
+        acModeIndex.value = (acModeIndex.value + 1) % acModes.length
+        console.log('空调模式切换为:', acModes[acModeIndex.value])
       }
 
       function updateTime() {
@@ -167,25 +509,76 @@
       }
 
       function initWebSocket() {
-        ws = new WebSocket('ws://' + window.location.host)
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+        ws = new WebSocket(protocol + '//' + window.location.host)
 
         ws.onopen = () => {
           isConnected.value = true
         }
 
         ws.onmessage = (event) => {
-          const data = JSON.parse(event.data)
-          if (data.type === 'history') {
-            messageCount.value = data.data.length
-          } else if (data.type === 'new') {
-            messageCount.value++
-          } else if (data.type === 'cleared') {
-            messageCount.value = 0
+          try {
+            const data = JSON.parse(event.data)
+            const allModules = [tempHumidityModule, gasModule, lightModule, doorModule, acModule]
+            if (data.type === 'history') {
+              messageCount.value = data.data.length
+              const byModule = {}
+              for (let i = data.data.length - 1; i >= 0; i--) {
+                const msg = data.data[i]
+                if (msg.module && !byModule[msg.module]) {
+                  byModule[msg.module] = msg
+                }
+              }
+              allModules.forEach((m) => {
+                if (byModule[m.id]) {
+                  m.latestData = byModule[m.id]
+                  parseModuleData(m, byModule[m.id].payload)
+                  // 处理 door 模块的历史记录
+                  if (m.id === 'door') {
+                    for (let j = 0; j < data.data.length; j++) {
+                      if (data.data[j].module === 'door') {
+                        addDoorRecordFromMessage(data.data[j])
+                      }
+                    }
+                  }
+                }
+              })
+            } else if (data.type === 'new') {
+              messageCount.value++
+              if (data.data && data.data.module) {
+                const mod = allModules.find(m => m.id === data.data.module)
+                if (mod) {
+                  mod.latestData = data.data
+                  parseModuleData(mod, data.data.payload)
+                  // 只有 door 模块才添加开门记录
+                  if (data.data.module === 'door') {
+                    addDoorRecordFromMessage(data.data)
+                  }
+                }
+              }
+            } else if (data.type === 'status') {
+              if (data.data) {
+                allModules.forEach((m) => {
+                  if (data.data[m.id] && data.data[m.id].online !== undefined) {
+                    m.online = data.data[m.id].online
+                  }
+                })
+              }
+            } else if (data.type === 'cleared') {
+              messageCount.value = 0
+              allModules.forEach((m) => {
+                m.latestData = null
+                m.displayValue = '暂无数据'
+              })
+            }
+          } catch (e) {
+            console.error('HomePage WebSocket 消息解析失败:', e)
           }
         }
 
         ws.onclose = () => {
           isConnected.value = false
+          setTimeout(initWebSocket, 3000)
         }
 
         ws.onerror = () => {
@@ -196,12 +589,14 @@
       Vue.onMounted(() => {
         updateTime()
         timer = setInterval(updateTime, 1000)
+        initDoorRecords()
         initWebSocket()
       })
 
-      Vue.onUnmounted(() => {
+      Vue.onBeforeUnmount(() => {
         if (ws) {
           ws.close()
+          ws = null
         }
         if (timer) {
           clearInterval(timer)
@@ -212,8 +607,26 @@
         messageCount,
         isConnected,
         currentTime,
-        wsUrl,
-        goToDevice
+        summaryModules,
+        doorModule,
+        acModule,
+        doorLockState,
+        doorMethod,
+        doorRecords,
+        acPower,
+        acModeText,
+        acCurrentTemp,
+        acTargetTemp,
+        showDetailModal,
+        activeModule,
+        openDetailModal,
+        closeDetailModal,
+        formatModuleTime,
+        formatJson,
+        goToModule,
+        doOpenDoor,
+        adjustTemp,
+        switchAcMode
       }
     }
   }

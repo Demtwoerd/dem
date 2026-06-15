@@ -139,10 +139,42 @@
       </div>
     `,
     setup() {
+      const MODULE_ID = 'light'
       const messages = Vue.ref([])
-      const isConnected = Vue.ref(true)
+      const isConnected = Vue.ref(false)
       const activeTab = Vue.ref('home')
       const lightOn = Vue.ref(false)
+      let ws = null
+
+      function connectWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${protocol}//${window.location.host}`);
+        ws.onopen = () => { console.log(`[${MODULE_ID}] WebSocket 已连接`); };
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === 'history') {
+              messages.value = msg.data.filter(m => m.module === MODULE_ID);
+            } else if (msg.type === 'new' && msg.data.module === MODULE_ID) {
+              messages.value.unshift(msg.data);
+              if (messages.value.length > 50) messages.value.pop();
+            } else if (msg.type === 'status') {
+              isConnected.value = msg.data[MODULE_ID] ? msg.data[MODULE_ID].online : false;
+            } else if (msg.type === 'cleared') {
+              messages.value = [];
+            }
+          } catch (e) { console.error(`[${MODULE_ID}] 消息解析失败:`, e); }
+        };
+        ws.onclose = () => {
+          console.log(`[${MODULE_ID}] WebSocket 已断开，3秒后重连...`);
+          isConnected.value = false;
+          setTimeout(connectWebSocket, 3000);
+        };
+        ws.onerror = (err) => { console.error(`[${MODULE_ID}] WebSocket 错误:`, err); };
+      }
+
+      Vue.onMounted(() => { connectWebSocket(); });
+      Vue.onBeforeUnmount(() => { if (ws) { ws.close(); ws = null; } });
       const tabs = [
         { id: 'home', label: '模块主页' },
         { id: 'raw', label: '原始消息' },
