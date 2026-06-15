@@ -44,7 +44,8 @@
       const navItems = [
         { path: '/', label: '首页' },
         { path: '/raw', label: '原始消息' },
-        { path: '/parsed', label: '解析数据' }
+        { path: '/parsed', label: '解析数据' },
+        { path: '/device', label: '设备数据' }
       ]
 
       Vue.watch(function() { return route.path }, function(newPath) {
