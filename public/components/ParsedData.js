@@ -36,18 +36,18 @@
         <div class="filter-card">
           <div class="filter-form">
             <div class="form-item">
-              <label>试验箱号码</label>
+              <label>设备</label>
               <input 
-                v-model="idFilter" 
-                placeholder="请输入试验箱号码"
+                v-model="deviceFilter" 
+                placeholder="请输入设备名称"
                 class="filter-input"
               />
             </div>
             <div class="form-item">
-              <label>姓名</label>
+              <label>时间</label>
               <input 
-                v-model="nameFilter" 
-                placeholder="请输入姓名"
+                v-model="timeFilter" 
+                placeholder="请输入时间 (如: 10:30)"
                 class="filter-input"
               />
             </div>
@@ -105,17 +105,17 @@
           <table v-else class="data-table">
             <thead>
               <tr>
-                <th>试验箱号码</th>
-                <th>姓名</th>
+                <th>设备</th>
                 <th>时间</th>
-                <th>文件</th>
+                <th>数据内容</th>
+                <th>备注/文件</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="item in displayMessages" :key="item._key">
-                <td>{{ item.boxId }}</td>
-                <td>{{ item.name }}</td>
+                <td>{{ item.device }}</td>
                 <td>{{ item.time }}</td>
+                <td>{{ item.content }}</td>
                 <td>
                   <span v-if="item.file" class="file-tag">{{ item.file }}</span>
                   <span v-else class="empty-text">-</span>
@@ -152,8 +152,8 @@
       const messages = Vue.ref([])
       const isConnected = Vue.ref(false)
       const isPaused = Vue.ref(false)
-      const idFilter = Vue.ref('')
-      const nameFilter = Vue.ref('')
+      const deviceFilter = Vue.ref('')
+      const timeFilter = Vue.ref('')
       const currentPage = Vue.ref(1)
       const pageSize = Vue.ref(10)
       let ws = null
@@ -172,7 +172,7 @@
 
       const filteredMessages = Vue.computed(function() {
         const rawList = messages.value || []
-        if (!idFilter.value && !nameFilter.value) {
+        if (!deviceFilter.value && !timeFilter.value) {
           return rawList
         }
         return rawList.filter(function(msg) {
@@ -180,9 +180,9 @@
           if (!parsed) {
             return false
           }
-          const idMatch = !idFilter.value || String(parsed.id || '').toLowerCase().includes(idFilter.value.toLowerCase())
-          const nameMatch = !nameFilter.value || String(parsed.name || '').toLowerCase().includes(nameFilter.value.toLowerCase())
-          return idMatch && nameMatch
+          const deviceMatch = !deviceFilter.value || String(parsed.device || parsed.module || '').toLowerCase().includes(deviceFilter.value.toLowerCase())
+          const timeMatch = !timeFilter.value || String(parsed.time || msg.timestamp || '').toLowerCase().includes(timeFilter.value.toLowerCase())
+          return deviceMatch && timeMatch
         })
       })
 
@@ -198,17 +198,27 @@
           const parsed = safeParsePayload(msg)
           if (parsed) {
             return {
-              boxId: parsed.id || '',
-              name: parsed.name || '',
+              device: parsed.device || parsed.module || '',
               time: parsed.time || msg.timestamp,
-              file: parsed.file || '',
+              content: parsed.content || (function() {
+                const parts = []
+                if (parsed.temperature !== undefined) parts.push('温度: ' + parsed.temperature + '℃')
+                if (parsed.humidity !== undefined) parts.push('湿度: ' + parsed.humidity + '%')
+                if (parsed.lux !== undefined) parts.push('光照: ' + parsed.lux + 'lux')
+                if (parsed.duty !== undefined) parts.push('占空比: ' + parsed.duty + '%')
+                if (parsed.adc !== undefined) parts.push('ADC: ' + parsed.adc)
+                if (parsed.hasHuman !== undefined) parts.push('人体: ' + (parsed.hasHuman ? '有' : '无'))
+                if (parsed.page !== undefined) parts.push('页面: ' + parsed.page)
+                return parts.length > 0 ? parts.join(' | ') : JSON.stringify(parsed).substring(0, 50)
+              })(),
+              file: parsed.file || parsed.status || '',
               _key: msg.id
             }
           }
           return {
-            boxId: '(非JSON)',
-            name: '-',
+            device: '(非JSON)',
             time: msg.timestamp,
+            content: '-',
             file: msg.payload,
             _key: msg.id
           }
@@ -272,8 +282,8 @@
       }
 
       function resetFilter() {
-        idFilter.value = ''
-        nameFilter.value = ''
+        deviceFilter.value = ''
+        timeFilter.value = ''
         currentPage.value = 1
       }
 
@@ -301,8 +311,8 @@
         totalPages,
         isConnected,
         isPaused,
-        idFilter,
-        nameFilter,
+        deviceFilter,
+        timeFilter,
         currentPage,
         pageSize,
         toggleConnection,
