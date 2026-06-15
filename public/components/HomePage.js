@@ -27,7 +27,7 @@
         </div>
 
         <div class="stats-row">
-          <div class="stat-card">
+          <div class="stat-card clickable" @click="goToDevice">
             <div class="stat-content">
               <div class="stat-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -89,7 +89,7 @@
         </div>
 
         <div class="main-entry">
-          <div class="entry-card" @click="$router.push('/device')">
+          <div class="entry-card" @click="goToDevice">
             <div class="entry-left">
               <div class="entry-icon">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -150,8 +150,13 @@
       const isConnected = Vue.ref(false)
       const currentTime = Vue.ref('')
       const wsUrl = Vue.ref(window.location.host)
+      const router = VueRouter.useRouter()
       let ws = null
       let timer = null
+
+      function goToDevice() {
+        router.push('/device')
+      }
 
       function updateTime() {
         const now = new Date()
@@ -207,7 +212,8 @@
         messageCount,
         isConnected,
         currentTime,
-        wsUrl
+        wsUrl,
+        goToDevice
       }
     }
   }
