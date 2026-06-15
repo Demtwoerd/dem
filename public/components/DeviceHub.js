@@ -5,8 +5,8 @@
         <div class="page-header-card">
           <div class="page-header">
             <div class="header-left">
-              <h2>设备数据监控</h2>
-              <p>实时查看各传感器与执行器模块的运行数据与状态</p>
+              <h2>设备控制</h2>
+              <p>家居设备总控中心，管理所有传感器与执行器模块</p>
             </div>
             <div class="header-actions">
               <button
@@ -16,19 +16,18 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
                   <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <path d="M8 5h3l-1 3" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
                 刷新全部数据
               </button>
               <button
-                @click="clearAllData"
+                @click="clearAll"
                 class="btn btn-warning"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
                   <path d="M8 12h8" stroke-linecap="round"></path>
                 </svg>
-                清除历史数据
+                清空全部数据
               </button>
             </div>
           </div>
@@ -36,10 +35,10 @@
 
         <div class="status-card">
           <div class="status-row">
-            <span :class="['status-tag', overallStatus === 'all-online' ? 'connected' : 'disconnected']">
-              {{ overallStatusText }}
+            <span :class="['status-tag', isConnected ? 'connected' : 'disconnected']">
+              {{ isConnected ? '系统在线' : '部分设备离线' }}
             </span>
-            <span class="status-text">共 {{ totalRecords }} 条设备数据记录</span>
+            <span class="status-text">共 {{ modules.length }} 个功能模块</span>
           </div>
         </div>
 
@@ -48,34 +47,27 @@
             v-for="module in modules"
             :key="module.id"
             class="device-card"
-            @click="$router.push(module.path)"
+            @click="goToModule(module.path)"
           >
             <div class="device-header">
               <div class="device-icon">
-                <svg :viewBox="'0 0 ' + module.iconSize + ' ' + module.iconSize" fill="none" stroke="currentColor" stroke-width="2">
-                  <defs>
-                    <linearGradient :id="'devGrad-' + module.id" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#B1B5E0"></stop>
-                      <stop offset="100%" stop-color="#F7B8A8"></stop>
-                    </linearGradient>
-                  </defs>
-                  <circle :cx="module.iconSize/2" :cy="module.iconSize/2" :r="module.iconSize/2 - 4" :fill="'url(#devGrad-' + module.id + ')'" fill-opacity="0.15" :stroke="'url(#devGrad-' + module.id + ')'" stroke-width="2"></circle>
-                  <g v-html="module.iconPath"></g>
-                </svg>
+                <svg v-html="module.icon" viewBox="0 0 48 48" fill="none"></svg>
               </div>
               <h3>{{ module.name }}</h3>
             </div>
+
             <div class="device-preview">
-              <p class="preview-text">{{ module.preview }}</p>
+              <p class="preview-text">{{ module.description }}</p>
             </div>
+
             <div class="device-footer">
               <span :class="['status-tag', module.online ? 'connected' : 'disconnected']">
-                {{ module.online ? '运行正常' : '通信异常' }}
+                {{ module.online ? '在线' : '离线' }}
               </span>
-              <button class="feature-btn">
-                查看详情
+              <button class="btn btn-primary" @click.stop="goToModule(module.path)">
+                进入模块
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
               </button>
             </div>
@@ -84,239 +76,69 @@
       </div>
     `,
     setup() {
-      const isConnected = Vue.ref(false)
-      const lastMessages = Vue.ref({})
-      let ws = null
+      const isConnected = Vue.ref(true)
 
       const modules = Vue.ref([
         {
-          id: 'aht20',
-          name: '温湿度传感器 AHT20',
-          path: '/device/aht20',
-          iconSize: 48,
-          iconPath: '<path d="M20 32c0 5-4 9-8 9s-8-4-8-9V16h16v16z" fill="url(#devGrad-aht20)" fill-opacity="0.3" stroke="url(#devGrad-aht20)" stroke-width="2"></path><circle cx="24" cy="32" r="3" fill="url(#devGrad-aht20)"></circle><rect x="21" y="16" width="6" height="16" rx="1" fill="url(#devGrad-aht20)" fill-opacity="0.2"></rect>',
-          preview: '温度: -- ℃  湿度: -- %RH',
-          online: false
-        },
-        {
-          id: 'motor',
-          name: '电机驱动模块 PWM',
-          path: '/device/motor',
-          iconSize: 48,
-          iconPath: '<circle cx="24" cy="24" r="10" fill="url(#devGrad-motor)" fill-opacity="0.3" stroke="url(#devGrad-motor)" stroke-width="2"></circle><circle cx="24" cy="24" r="3" fill="url(#devGrad-motor)"></circle><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l-4-4M11 37l4-4M33 15l-4 4" stroke="url(#devGrad-motor)" stroke-width="2"></path>',
-          preview: '电机状态: --  占空比: --%',
-          online: false
-        },
-        {
-          id: 'light',
-          name: '光照传感器 BH1750',
-          path: '/device/light',
-          iconSize: 48,
-          iconPath: '<circle cx="24" cy="24" r="8" fill="url(#devGrad-light)" fill-opacity="0.4" stroke="url(#devGrad-light)" stroke-width="2"></circle><path d="M24 8v6M24 34v6M8 24h6M34 24h6M12 12l4 4M32 32l-4-4M12 36l4-4M32 16l-4 4" stroke="url(#devGrad-light)" stroke-width="2.5"></path>',
-          preview: '光照强度: -- lux  环境: --',
-          online: false
+          id: 'temp-humidity',
+          name: '温湿度传感器',
+          description: 'AHT20 环境温湿度实时监测',
+          path: '/device/temp-humidity',
+          online: true,
+          icon: '<defs><linearGradient id="hub-temp" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-temp)" fill-opacity="0.15" stroke="url(#hub-temp)" stroke-width="2"></circle><path d="M24 14v20" stroke="url(#hub-temp)" stroke-width="3" stroke-linecap="round"></path><circle cx="24" cy="38" r="5" fill="url(#hub-temp)" fill-opacity="0.4" stroke="url(#hub-temp)" stroke-width="2"></circle><circle cx="24" cy="38" r="2" fill="url(#hub-temp)"></circle>'
         },
         {
           id: 'gas',
-          name: '气体传感器 MQ-2',
+          name: '可燃气体检测',
+          description: 'MQ-2 可燃气体浓度与报警监测',
           path: '/device/gas',
-          iconSize: 48,
-          iconPath: '<circle cx="24" cy="28" r="10" fill="url(#devGrad-gas)" fill-opacity="0.3" stroke="url(#devGrad-gas)" stroke-width="2"></circle><path d="M18 28l3-3 4 4 5-5" stroke="url(#devGrad-gas)" stroke-width="2" fill="none"></path><rect x="18" y="8" width="12" height="10" rx="2" fill="url(#devGrad-gas)" fill-opacity="0.25" stroke="url(#devGrad-gas)" stroke-width="2"></rect>',
-          preview: 'ADC采样值: --  浓度: --',
-          online: false
+          online: true,
+          icon: '<defs><linearGradient id="hub-gas" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-gas)" fill-opacity="0.15" stroke="url(#hub-gas)" stroke-width="2"></circle><path d="M18 30c2-4 10-4 12 0" fill="url(#hub-gas)" fill-opacity="0.3" stroke="url(#hub-gas)" stroke-width="2"></path><path d="M20 24c1-2 7-2 8 0" fill="url(#hub-gas)" fill-opacity="0.2" stroke="url(#hub-gas)" stroke-width="2"></path><circle cx="24" cy="16" r="2" fill="url(#hub-gas)"></circle>'
         },
         {
-          id: 'pir',
-          name: '人体红外传感器 PIR',
-          path: '/device/pir',
-          iconSize: 48,
-          iconPath: '<circle cx="24" cy="22" r="10" fill="url(#devGrad-pir)" fill-opacity="0.3" stroke="url(#devGrad-pir)" stroke-width="2"></circle><ellipse cx="24" cy="22" rx="4" ry="6" fill="url(#devGrad-pir)" fill-opacity="0.4"></ellipse><path d="M14 38h20M18 38v4M30 38v4" stroke="url(#devGrad-pir)" stroke-width="2"></path>',
-          preview: '人体状态: --  触发次数: --次',
-          online: false
+          id: 'light',
+          name: '智能感应灯',
+          description: '人体感应 + 环境光线自动控制',
+          path: '/device/light',
+          online: true,
+          icon: '<defs><linearGradient id="hub-light" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-light)" fill-opacity="0.15" stroke="url(#hub-light)" stroke-width="2"></circle><circle cx="24" cy="22" r="8" fill="url(#hub-light)" fill-opacity="0.3" stroke="url(#hub-light)" stroke-width="2"></circle><line x1="24" y1="32" x2="24" y2="36" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><line x1="18" y1="38" x2="30" y2="38" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><circle cx="24" cy="22" r="3" fill="url(#hub-light)"></circle>'
         },
         {
-          id: 'oled',
-          name: 'OLED显示屏 SSD1306',
-          path: '/device/oled',
-          iconSize: 48,
-          iconPath: '<rect x="8" y="10" width="32" height="28" rx="3" fill="url(#devGrad-oled)" fill-opacity="0.2" stroke="url(#devGrad-oled)" stroke-width="2"></rect><rect x="12" y="14" width="24" height="20" rx="1" fill="url(#devGrad-oled)" fill-opacity="0.4"></rect><path d="M16 20h16M16 24h12M16 28h14" stroke="#fff" stroke-width="1.5" opacity="0.6"></path>',
-          preview: '显示页面: --  屏幕状态: --',
-          online: false
+          id: 'door',
+          name: '门禁控制',
+          description: '智能门锁状态与开门记录',
+          path: '/device/door',
+          online: false,
+          icon: '<defs><linearGradient id="hub-door" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-door)" fill-opacity="0.15" stroke="url(#hub-door)" stroke-width="2"></circle><rect x="18" y="14" width="12" height="22" rx="1" fill="url(#hub-door)" fill-opacity="0.2" stroke="url(#hub-door)" stroke-width="2"></rect><circle cx="27" cy="26" r="1.5" fill="url(#hub-door)"></circle><path d="M20 42h8" stroke="url(#hub-door)" stroke-width="2" stroke-linecap="round"></path>'
+        },
+        {
+          id: 'ac',
+          name: '智能空调',
+          description: '运行模式、设定温度远程控制',
+          path: '/device/ac',
+          online: false,
+          icon: '<defs><linearGradient id="hub-ac" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-ac)" fill-opacity="0.15" stroke="url(#hub-ac)" stroke-width="2"></circle><rect x="12" y="16" width="24" height="12" rx="2" fill="url(#hub-ac)" fill-opacity="0.2" stroke="url(#hub-ac)" stroke-width="2"></rect><line x1="15" y1="22" x2="33" y2="22" stroke="url(#hub-ac)" stroke-width="1.5"></line><line x1="18" y1="20" x2="21" y2="20" stroke="url(#hub-ac)" stroke-width="1.5"></line><path d="M18 34l2 4M24 34l2 4M30 34l2 4" stroke="url(#hub-ac)" stroke-width="2" stroke-linecap="round"></path>'
         }
       ])
 
-      const totalRecords = Vue.computed(function() {
-        return modules.value.reduce(function(sum, m) {
-          return sum + (lastMessages.value[m.id] ? 1 : 0)
-        }, 0)
-      })
-
-      const onlineCount = Vue.computed(function() {
-        return modules.value.filter(function(m) { return m.online }).length
-      })
-
-      const overallStatus = Vue.computed(function() {
-        if (onlineCount.value === 0) return 'all-offline'
-        if (onlineCount.value === modules.value.length) return 'all-online'
-        return 'partial'
-      })
-
-      const overallStatusText = Vue.computed(function() {
-        if (overallStatus.value === 'all-online') return '全部在线'
-        if (overallStatus.value === 'all-offline') return '全部离线'
-        return '部分设备离线'
-      })
-
-      function parseModuleData(msg, moduleId) {
-        try {
-          if (!msg || !msg.payload) return null
-          const parsed = JSON.parse(msg.payload)
-          if (!parsed) return null
-
-          if (moduleId === 'aht20') {
-            return '温度: ' + (parsed.temperature ? parsed.temperature.toFixed(1) : '--') + ' ℃  湿度: ' + (parsed.humidity ? parsed.humidity.toFixed(1) : '--') + ' %RH'
-          }
-          if (moduleId === 'motor') {
-            return '电机状态: ' + (parsed.running ? '运行' : '停止') + '  占空比: ' + (parsed.duty || '--') + '%'
-          }
-          if (moduleId === 'light') {
-            return '光照强度: ' + (parsed.lux || '--') + ' lux  环境: ' + (parsed.level || '--')
-          }
-          if (moduleId === 'gas') {
-            return 'ADC采样值: ' + (parsed.adc || '--') + '  浓度: ' + (parsed.status || '--')
-          }
-          if (moduleId === 'pir') {
-            return '人体状态: ' + (parsed.hasHuman ? '有人' : '无人') + '  触发次数: ' + (parsed.count || '0') + '次'
-          }
-          if (moduleId === 'oled') {
-            return '显示页面: ' + (parsed.page || '--') + '  屏幕状态: ' + (parsed.screen || '--')
-          }
-        } catch (e) {
-          return null
-        }
-        return null
-      }
-
-      function updateModulePreview(msg) {
-        try {
-          if (!msg || !msg.payload) return
-          const parsed = JSON.parse(msg.payload)
-          if (!parsed || !parsed.module) return
-
-          const moduleId = parsed.module
-          const module = modules.value.find(function(m) { return m.id === moduleId })
-          if (module) {
-            module.online = true
-            lastMessages.value[moduleId] = msg
-            const preview = parseModuleData(msg, moduleId)
-            if (preview) module.preview = preview
-          }
-        } catch (e) {
-        }
-      }
-
-      function initWebSocket() {
-        if (ws) {
-          ws.close()
-        }
-        ws = new WebSocket('ws://' + window.location.host)
-        ws.onopen = function() {
-          isConnected.value = true
-        }
-        ws.onmessage = function(event) {
-          const data = JSON.parse(event.data)
-          if (data.type === 'history') {
-            const arr = data.data || []
-            for (var i = 0; i < arr.length; i++) {
-              updateModulePreview(arr[i])
-            }
-          } else if (data.type === 'new') {
-            updateModulePreview(data.data)
-          } else if (data.type === 'cleared') {
-            modules.value.forEach(function(m) {
-              m.online = false
-              m.preview = getDefaultPreview(m.id)
-            })
-            lastMessages.value = {}
-          }
-        }
-        ws.onclose = function() {
-          isConnected.value = false
-        }
-        ws.onerror = function() {
-          isConnected.value = false
-        }
-      }
-
-      function getDefaultPreview(moduleId) {
-        const defaults = {
-          aht20: '温度: -- ℃  湿度: -- %RH',
-          motor: '电机状态: --  占空比: --%',
-          light: '光照强度: -- lux  环境: --',
-          gas: 'ADC采样值: --  浓度: --',
-          pir: '人体状态: --  触发次数: --次',
-          oled: '显示页面: --  屏幕状态: --'
-        }
-        return defaults[moduleId] || ''
+      function goToModule(path) {
+        VueRouter.useRouter().push(path)
       }
 
       function refreshAll() {
-        modules.value.forEach(function(m) {
-          m.online = false
-          m.preview = getDefaultPreview(m.id)
-        })
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: 'refresh' }))
-        }
+        console.log('Refresh all modules')
       }
 
-      function clearAllData() {
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: 'clear' }))
-        } else {
-          fetch('/api/messages', { method: 'DELETE' })
-        }
-        modules.value.forEach(function(m) {
-          m.online = false
-          m.preview = getDefaultPreview(m.id)
-        })
-        lastMessages.value = {}
+      function clearAll() {
+        console.log('Clear all data')
       }
-
-      function toggleConnection() {
-        if (isConnected.value) {
-          if (ws) {
-            ws.close()
-          }
-          localStorage.setItem('mqttManualDisconnect', 'true')
-        } else {
-          localStorage.setItem('mqttManualDisconnect', 'false')
-          initWebSocket()
-        }
-      }
-
-      Vue.onMounted(function() {
-        const wasManuallyDisconnected = localStorage.getItem('mqttManualDisconnect') === 'true'
-        if (!wasManuallyDisconnected) {
-          initWebSocket()
-        }
-      })
-
-      Vue.onUnmounted(function() {
-        if (ws) {
-          ws.close()
-        }
-      })
 
       return {
         modules,
-        totalRecords,
-        overallStatus,
-        overallStatusText,
         isConnected,
+        goToModule,
         refreshAll,
-        clearAllData,
-        toggleConnection
+        clearAll
       }
     }
   }
