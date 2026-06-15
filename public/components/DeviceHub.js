@@ -77,6 +77,7 @@
     `,
     setup() {
       const isConnected = Vue.ref(true)
+      const router = VueRouter.useRouter()
 
       const modules = Vue.ref([
         {
@@ -122,7 +123,7 @@
       ])
 
       function goToModule(path) {
-        VueRouter.useRouter().push(path)
+        router.push(path)
       }
 
       function refreshAll() {
