@@ -6,7 +6,7 @@
           <div class="page-header">
             <div class="header-left">
               <h2>解析数据</h2>
-              <p>对收到的 MQTT 消息进行解析，展示试验箱号码、姓名等信息</p>
+              <p>对收到的 MQTT 消息进行解析，展示设备、时间等信息</p>
             </div>
             <div class="header-actions">
               <button 
