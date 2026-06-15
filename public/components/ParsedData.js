@@ -253,17 +253,22 @@
           if (ws) {
             ws.close()
           }
+          localStorage.setItem('mqttManualDisconnect', 'true')
         } else {
+          localStorage.setItem('mqttManualDisconnect', 'false')
           initWebSocket()
         }
       }
 
       function clearMessages() {
-        fetch('/api/messages', { method: 'DELETE' })
-          .then(function() {
-            messages.value = []
-            currentPage.value = 1
-          })
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'clear' }))
+          currentPage.value = 1
+        } else {
+          fetch('/api/messages', { method: 'DELETE' })
+          messages.value = []
+          currentPage.value = 1
+        }
       }
 
       function resetFilter() {
@@ -277,7 +282,10 @@
       }
 
       Vue.onMounted(function() {
-        initWebSocket()
+        const wasManuallyDisconnected = localStorage.getItem('mqttManualDisconnect') === 'true'
+        if (!wasManuallyDisconnected) {
+          initWebSocket()
+        }
       })
 
       Vue.onUnmounted(function() {

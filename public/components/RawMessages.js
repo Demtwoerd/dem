@@ -132,12 +132,15 @@
           if (ws) {
             ws.close()
           }
+          localStorage.setItem('mqttManualDisconnect', 'true')
         } else {
+          localStorage.setItem('mqttManualDisconnect', 'false')
           initWebSocket()
         }
       }
 
       function forceConnect() {
+        localStorage.setItem('mqttManualDisconnect', 'false')
         if (ws) {
           ws.close()
         }
@@ -170,14 +173,19 @@
       }
 
       function clearMessages() {
-        fetch('/api/messages', { method: 'DELETE' })
-          .then(function() {
-            messages.value = []
-          })
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'clear' }))
+        } else {
+          fetch('/api/messages', { method: 'DELETE' })
+          messages.value = []
+        }
       }
 
       Vue.onMounted(function() {
-        initWebSocket()
+        const wasManuallyDisconnected = localStorage.getItem('mqttManualDisconnect') === 'true'
+        if (!wasManuallyDisconnected) {
+          initWebSocket()
+        }
       })
 
       Vue.onUnmounted(function() {
