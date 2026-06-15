@@ -14,7 +14,8 @@
                 :class="['btn', isConnected ? 'btn-danger' : 'btn-success']"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <path d="M12 6v6l4 2" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
                 {{ isConnected ? '断开连接' : '开始接收' }}
               </button>
@@ -23,8 +24,8 @@
                 class="btn btn-warning"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <path d="M8 12h8" stroke-linecap="round"></path>
                 </svg>
                 清除历史消息
               </button>
@@ -42,8 +43,22 @@
         </div>
         
         <div v-if="messages.length === 0" class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="28" stroke="url(#iconGrad1)" stroke-width="2.5" fill="url(#iconGrad2)" fill-opacity="0.1"></circle>
+            <defs>
+              <linearGradient id="iconGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#B1B5E0"></stop>
+                <stop offset="100%" stop-color="#F7B8A8"></stop>
+              </linearGradient>
+              <linearGradient id="iconGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#B1B5E0"></stop>
+                <stop offset="100%" stop-color="#F7B8A8"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M20 28c0-3 2-5 5-5h14c3 0 5 2 5 5v6c0 3-2 5-5 5H30l-6 5v-5h-4c-3 0-5-2-5-5v-6z" fill="url(#iconGrad1)" fill-opacity="0.15" stroke="url(#iconGrad1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="26" cy="31" r="2.5" fill="url(#iconGrad1)"></circle>
+            <circle cx="32" cy="31" r="2.5" fill="url(#iconGrad1)"></circle>
+            <circle cx="38" cy="31" r="2.5" fill="url(#iconGrad1)"></circle>
           </svg>
           <p>暂无消息</p>
           <button class="btn btn-primary" @click="forceConnect">开始接收</button>
@@ -52,7 +67,7 @@
         <div v-else class="message-timeline">
           <div 
             v-for="(msg, index) in messages" 
-            :key="index"
+            :key="msg.id"
             class="timeline-item"
           >
             <div class="timeline-dot"></div>
@@ -80,7 +95,7 @@
           ws.close()
         }
         
-        ws = new WebSocket(`ws://${window.location.host}`)
+        ws = new WebSocket('ws://' + window.location.host)
         
         ws.onopen = () => {
           isConnected.value = true
@@ -89,11 +104,9 @@
         ws.onmessage = (event) => {
           const data = JSON.parse(event.data)
           if (data.type === 'history') {
-            messages.value = data.data.map((m, i) => ({
-              time: m.timestamp,
-              content: m.payload,
-              id: i
-            }))
+            messages.value = data.data.map(function(m, i) {
+              return { time: m.timestamp, content: m.payload, id: i }
+            })
           } else if (data.type === 'new') {
             messages.value.unshift({
               time: data.data.timestamp,
@@ -128,18 +141,16 @@
         if (ws) {
           ws.close()
         }
-        ws = new WebSocket(`ws://${window.location.host}`)
+        ws = new WebSocket('ws://' + window.location.host)
         ws.onopen = () => {
           isConnected.value = true
         }
         ws.onmessage = (event) => {
           const data = JSON.parse(event.data)
           if (data.type === 'history') {
-            messages.value = data.data.map((m, i) => ({
-              time: m.timestamp,
-              content: m.payload,
-              id: i
-            }))
+            messages.value = data.data.map(function(m, i) {
+              return { time: m.timestamp, content: m.payload, id: i }
+            })
           } else if (data.type === 'new') {
             messages.value.unshift({
               time: data.data.timestamp,
@@ -160,15 +171,16 @@
 
       function clearMessages() {
         fetch('/api/messages', { method: 'DELETE' })
-          .then(() => {
+          .then(function() {
             messages.value = []
           })
       }
 
-      Vue.onMounted(() => {
+      Vue.onMounted(function() {
+        initWebSocket()
       })
 
-      Vue.onUnmounted(() => {
+      Vue.onUnmounted(function() {
         if (ws) {
           ws.close()
         }

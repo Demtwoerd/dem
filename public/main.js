@@ -1,18 +1,15 @@
-const { createApp, ref, computed, onMounted, onUnmounted, defineComponent } = Vue
-const { createRouter, createWebHistory, useRoute } = VueRouter
-
 const routes = [
   { path: '/', name: 'Home', component: HomePage },
   { path: '/raw', name: 'RawMessages', component: RawMessages },
   { path: '/parsed', name: 'ParsedData', component: ParsedData }
 ]
 
-const router = createRouter({
-  history: createWebHistory(),
+const router = VueRouter.createRouter({
+  history: VueRouter.createWebHistory(),
   routes
 })
 
-const App = defineComponent({
+const App = Vue.defineComponent({
   template: `
     <div class="app-container">
       <app-header />
@@ -26,6 +23,6 @@ const App = defineComponent({
   }
 })
 
-const app = createApp(App)
+const app = Vue.createApp(App)
 app.use(router)
 app.mount('#app')

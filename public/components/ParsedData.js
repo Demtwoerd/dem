@@ -14,7 +14,8 @@
                 :class="['btn', isConnected ? 'btn-danger' : 'btn-success']"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <path d="M12 6v6l4 2" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
                 {{ isConnected ? '断开连接' : '开始接收' }}
               </button>
@@ -23,8 +24,8 @@
                 class="btn btn-warning"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <path d="M8 12h8" stroke-linecap="round"></path>
                 </svg>
                 清除历史消息
               </button>
@@ -53,16 +54,15 @@
             <div class="form-actions">
               <button class="btn btn-default" @click="resetFilter">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <polyline points="23 4 23 10 17 10"></polyline>
-                  <path d="M4 20v-6h6"></path>
-                  <path d="M20 20c0-4.4-4-8-9-8-1.1 0-2.1.2-3 .5"></path>
-                  <line x1="12" y1="12" x2="12" y2="20"></line>
+                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
                 重置
               </button>
               <button v-if="isPaused" class="btn btn-success" @click="resumeUpdates">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <polygon points="10 9 10 15 16 12 10 9" fill="currentColor" stroke-linejoin="round"></polygon>
                 </svg>
                 恢复更新
               </button>
@@ -81,12 +81,25 @@
         
         <div class="table-card">
           <div v-if="filteredMessages.length === 0" class="empty-state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <line x1="18" y1="20" x2="18" y2="10"></line>
-              <line x1="12" y1="20" x2="12" y2="4"></line>
-              <line x1="6" y1="20" x2="6" y2="14"></line>
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="32" r="28" stroke="url(#iconGrad3)" stroke-width="2.5" fill="url(#iconGrad4)" fill-opacity="0.1"></circle>
+              <defs>
+                <linearGradient id="iconGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#B1B5E0"></stop>
+                  <stop offset="100%" stop-color="#F7B8A8"></stop>
+                </linearGradient>
+                <linearGradient id="iconGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#B1B5E0"></stop>
+                  <stop offset="100%" stop-color="#F7B8A8"></stop>
+                </linearGradient>
+              </defs>
+              <rect x="18" y="22" width="28" height="20" rx="3" fill="url(#iconGrad3)" fill-opacity="0.15" stroke="url(#iconGrad3)" stroke-width="2.5"></rect>
+              <line x1="24" y1="30" x2="40" y2="30" stroke="url(#iconGrad3)" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="24" y1="35" x2="40" y2="35" stroke="url(#iconGrad3)" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="24" y1="40" x2="34" y2="40" stroke="url(#iconGrad3)" stroke-width="2" stroke-linecap="round"></line>
             </svg>
             <p>暂无数据</p>
+            <p class="empty-hint">等待 MQTT 消息推送...</p>
           </div>
           
           <table v-else class="data-table">
@@ -99,8 +112,8 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(item, index) in displayMessages" :key="index">
-                <td>{{ item.id }}</td>
+              <tr v-for="item in displayMessages" :key="item._key">
+                <td>{{ item.boxId }}</td>
                 <td>{{ item.name }}</td>
                 <td>{{ item.time }}</td>
                 <td>
@@ -145,36 +158,59 @@
       const pageSize = Vue.ref(10)
       let ws = null
 
-      const filteredMessages = Vue.computed(() => {
-        if (!idFilter.value && !nameFilter.value) {
-          return messages.value
+      function safeParsePayload(msg) {
+        try {
+          if (!msg || !msg.payload) {
+            return null
+          }
+          const parsed = JSON.parse(msg.payload)
+          return parsed
+        } catch (e) {
+          return null
         }
-        return messages.value.filter(msg => {
-          try {
-            const parsed = JSON.parse(msg.payload)
-            const idMatch = !idFilter.value || String(parsed.id).toLowerCase().includes(idFilter.value.toLowerCase())
-            const nameMatch = !nameFilter.value || String(parsed.name).toLowerCase().includes(nameFilter.value.toLowerCase())
-            return idMatch && nameMatch
-          } catch (e) {
+      }
+
+      const filteredMessages = Vue.computed(function() {
+        const rawList = messages.value || []
+        if (!idFilter.value && !nameFilter.value) {
+          return rawList
+        }
+        return rawList.filter(function(msg) {
+          const parsed = safeParsePayload(msg)
+          if (!parsed) {
             return false
           }
+          const idMatch = !idFilter.value || String(parsed.id || '').toLowerCase().includes(idFilter.value.toLowerCase())
+          const nameMatch = !nameFilter.value || String(parsed.name || '').toLowerCase().includes(nameFilter.value.toLowerCase())
+          return idMatch && nameMatch
         })
       })
 
-      const totalPages = Vue.computed(() => {
+      const totalPages = Vue.computed(function() {
         return Math.ceil(filteredMessages.value.length / pageSize.value) || 1
       })
 
-      const displayMessages = Vue.computed(() => {
+      const displayMessages = Vue.computed(function() {
         const start = (currentPage.value - 1) * pageSize.value
         const end = start + pageSize.value
-        return filteredMessages.value.slice(start, end).map(msg => {
-          const parsed = JSON.parse(msg.payload)
+        const slice = filteredMessages.value.slice(start, end)
+        return slice.map(function(msg) {
+          const parsed = safeParsePayload(msg)
+          if (parsed) {
+            return {
+              boxId: parsed.id || '',
+              name: parsed.name || '',
+              time: parsed.time || msg.timestamp,
+              file: parsed.file || '',
+              _key: msg.id
+            }
+          }
           return {
-            id: parsed.id || '',
-            name: parsed.name || '',
-            time: parsed.time || msg.timestamp,
-            file: parsed.file || ''
+            boxId: '(非JSON)',
+            name: '-',
+            time: msg.timestamp,
+            file: msg.payload,
+            _key: msg.id
           }
         })
       })
@@ -183,14 +219,14 @@
         if (ws) {
           ws.close()
         }
-        
-        ws = new WebSocket(`ws://${window.location.host}`)
-        
-        ws.onopen = () => {
+
+        ws = new WebSocket('ws://' + window.location.host)
+
+        ws.onopen = function() {
           isConnected.value = true
         }
-        
-        ws.onmessage = (event) => {
+
+        ws.onmessage = function(event) {
           const data = JSON.parse(event.data)
           if (data.type === 'history') {
             messages.value = data.data
@@ -202,12 +238,12 @@
             messages.value = []
           }
         }
-        
-        ws.onclose = () => {
+
+        ws.onclose = function() {
           isConnected.value = false
         }
-        
-        ws.onerror = () => {
+
+        ws.onerror = function() {
           isConnected.value = false
         }
       }
@@ -224,31 +260,27 @@
 
       function clearMessages() {
         fetch('/api/messages', { method: 'DELETE' })
-          .then(() => {
+          .then(function() {
             messages.value = []
             currentPage.value = 1
           })
-      }
-
-      function applyFilter() {
-        currentPage.value = 1
       }
 
       function resetFilter() {
         idFilter.value = ''
         nameFilter.value = ''
         currentPage.value = 1
-        isPaused.value = true
       }
 
       function resumeUpdates() {
         isPaused.value = false
       }
 
-      Vue.onMounted(() => {
+      Vue.onMounted(function() {
+        initWebSocket()
       })
 
-      Vue.onUnmounted(() => {
+      Vue.onUnmounted(function() {
         if (ws) {
           ws.close()
         }
@@ -267,12 +299,11 @@
         pageSize,
         toggleConnection,
         clearMessages,
-        applyFilter,
         resetFilter,
         resumeUpdates
       }
     }
   }
-  
+
   window.ParsedData = ParsedData
 })()
