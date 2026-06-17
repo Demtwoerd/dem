@@ -3,12 +3,12 @@
     template: `
       <header class="app-header">
         <div class="header-content">
-          <div class="logo-section">
+          <div class="logo-section" @click="goHome" style="cursor: pointer;">
             <div class="logo-icon">
               <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#B1B5E0"></stop>
+                    <stop offset="0%" stop-color="#E8C4C4"></stop>
                     <stop offset="100%" stop-color="#F7B8A8"></stop>
                   </linearGradient>
                 </defs>
@@ -23,36 +23,82 @@
               <p class="subtitle">基于 OpenHarmony 操作系统</p>
             </div>
           </div>
-          
-          <nav class="nav-menu">
-            <button 
-              v-for="item in navItems" 
-              :key="item.path"
-              :class="['nav-item', { active: currentRoute === item.path }]"
-              @click="$router.push(item.path)"
-            >
-              <span>{{ item.label }}</span>
-            </button>
-          </nav>
+
+          <div class="header-right">
+            <nav v-if="isLoggedIn" class="nav-menu">
+              <button
+                v-for="item in navItems"
+                :key="item.path"
+                :class="['nav-item', { active: currentRoute === item.path }]"
+                @click="$router.push(item.path)"
+              >
+                <span>{{ item.label }}</span>
+              </button>
+            </nav>
+
+            <div v-if="isLoggedIn" class="user-section">
+              <div class="user-icon" :title="username">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="8" r="4" fill="#E8C4C4" fill-opacity="0.4" stroke="#E8C4C4" stroke-width="2"></circle>
+                  <path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="#F7B8A8" fill-opacity="0.4" stroke="#F7B8A8" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <span class="user-name">{{ username }}</span>
+              <button class="logout-btn" @click="handleLogout">退出登录</button>
+            </div>
+          </div>
         </div>
       </header>
     `,
     setup() {
+      const router = VueRouter.useRouter()
       const route = VueRouter.useRoute()
       const currentRoute = Vue.ref(route.path)
+
+      const isLoggedIn = Vue.ref(false)
+      const username = Vue.ref('')
+
+      // 初始化登录状态
+      function checkLoginStatus() {
+        const token = localStorage.getItem('smarthome_token')
+        isLoggedIn.value = !!token
+        username.value = localStorage.getItem('smarthome_username') || ''
+      }
+
+      checkLoginStatus()
 
       const navItems = [
         { path: '/', label: '首页' },
         { path: '/device', label: '设备控制' }
       ]
 
+      function goHome() {
+        if (isLoggedIn.value) {
+          router.push('/')
+        }
+      }
+
+      function handleLogout() {
+        localStorage.removeItem('smarthome_token')
+        localStorage.removeItem('smarthome_username')
+        isLoggedIn.value = false
+        username.value = ''
+        router.push('/login')
+      }
+
       Vue.watch(function() { return route.path }, function(newPath) {
         currentRoute.value = newPath
+        // 每次路由变化时检查登录状态（确保不同页面切换时同步）
+        checkLoginStatus()
       })
 
       return {
         navItems,
-        currentRoute
+        currentRoute,
+        isLoggedIn,
+        username,
+        goHome,
+        handleLogout
       }
     }
   }

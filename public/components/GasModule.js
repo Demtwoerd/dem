@@ -76,7 +76,7 @@
 
           <div v-if="messages.length === 0" class="empty-state">
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs><linearGradient id="gasG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs>
+              <defs><linearGradient id="gasG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8C4C4"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs>
               <circle cx="32" cy="32" r="28" stroke="url(#gasG)" stroke-width="2.5" fill="url(#gasG)" fill-opacity="0.1"></circle>
               <path d="M18 30c2-4 10-4 12 0" fill="url(#gasG)" fill-opacity="0.2" stroke="url(#gasG)" stroke-width="2.5"></path>
               <circle cx="32" cy="18" r="2.5" fill="url(#gasG)"></circle>
@@ -177,19 +177,29 @@
 
       const latestAdc = Vue.computed(function() {
         if (messages.value.length === 0) return '--'
-        try { const p = JSON.parse(messages.value[0].payload); return p.adc || '--' }
+        try {
+          const p = JSON.parse(messages.value[0].payload)
+          return p.adc !== undefined ? p.adc : (p.gas !== undefined ? p.gas : '--')
+        }
         catch (e) { return '--' }
       })
 
       const latestConcentration = Vue.computed(function() {
         if (messages.value.length === 0) return '--'
-        try { const p = JSON.parse(messages.value[0].payload); return p.concentration || p.status || '--' }
+        try {
+          const p = JSON.parse(messages.value[0].payload)
+          return p.concentration || (p.gas !== undefined ? p.gas : (p.status || '--'))
+        }
         catch (e) { return '--' }
       })
 
       const latestAlarm = Vue.computed(function() {
         if (messages.value.length === 0) return '正常'
-        try { const p = JSON.parse(messages.value[0].payload); return p.alarm || '正常' }
+        try {
+          const p = JSON.parse(messages.value[0].payload)
+          if (p.level !== undefined) return p.level === 'WARN' ? '警告' : p.level === 'ALARM' ? '报警' : p.level === 'NORMAL' || p.level === 'OK' ? '正常' : String(p.level)
+          return p.alarm || '正常'
+        }
         catch (e) { return '正常' }
       })
 
@@ -197,7 +207,15 @@
         return messages.value.slice(0, 50).map(function(msg) {
           try {
             const p = JSON.parse(msg.payload)
-            return { adc: p.adc || '--', concentration: p.concentration || '正常', alarm: p.alarm || '正常', time: p.time || msg.timestamp, _key: msg.id }
+            const adc = p.adc !== undefined ? p.adc : (p.gas !== undefined ? p.gas : '--')
+            const concentration = p.concentration || (p.gas !== undefined ? p.gas : '正常')
+            let alarm = '正常'
+            if (p.level !== undefined) {
+              alarm = p.level === 'WARN' ? '警告' : p.level === 'ALARM' ? '报警' : p.level === 'NORMAL' || p.level === 'OK' ? '正常' : String(p.level)
+            } else if (p.alarm !== undefined) {
+              alarm = p.alarm
+            }
+            return { adc: adc, concentration: concentration, alarm: alarm, time: p.time || msg.timestamp, _key: msg.id }
           } catch (e) {
             return { adc: '--', concentration: '--', alarm: '异常', time: msg.timestamp, _key: msg.id }
           }

@@ -47,11 +47,11 @@
             <circle cx="32" cy="32" r="28" stroke="url(#iconGrad1)" stroke-width="2.5" fill="url(#iconGrad2)" fill-opacity="0.1"></circle>
             <defs>
               <linearGradient id="iconGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#B1B5E0"></stop>
+                <stop offset="0%" stop-color="#E8C4C4"></stop>
                 <stop offset="100%" stop-color="#F7B8A8"></stop>
               </linearGradient>
               <linearGradient id="iconGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#B1B5E0"></stop>
+                <stop offset="0%" stop-color="#E8C4C4"></stop>
                 <stop offset="100%" stop-color="#F7B8A8"></stop>
               </linearGradient>
             </defs>

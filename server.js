@@ -8,9 +8,12 @@ const PORT = 3000;
 
 const MQTT_HOST = '10.42.76.240';
 const MQTT_PORT = 1883;
-const MQTT_USER = 'lgd2';
+const MQTT_USER = 'lgd';
 const MQTT_PASS = '123456';
 const MQTT_TOPIC = 'class/iot26/checkin';
+// 用于发送控制命令的用户（lgd2 有 publish door/access/event 权限）
+const MQTT_PUBLISHER_USER = 'lgd2';
+const MQTT_PUBLISHER_PASS = '123456';
 
 const HEARTBEAT_TIMEOUT = 15000; // 15 秒无消息判为离线
 const HEARTBEAT_INTERVAL = 5000; // 每 5 秒检查一次
@@ -40,26 +43,29 @@ function identifyModule(payload) {
     return data.module;
   }
 
-  // 根据字段特征识别（兼容原有格式）
+  // 根据字段特征识别（兼容原有格式与硬件上报格式）
   const keys = Object.keys(data).map(k => k.toLowerCase());
 
-  // 温湿度：temperature / humidity / temp
-  if (keys.some(k => ['temperature', 'humidity', 'temp'].includes(k))) {
-    return 'temp-humidity';
+  // 门禁：time/type/terminal/uid 或 lockstate/method/user
+  if (keys.some(k => ['time', 'type', 'terminal', 'uid', 'lockstate', 'method', 'user'].includes(k))) {
+    // 防止与其他模块的 time 字段冲突：必须同时含 type 或 uid 才判定为门禁
+    if (keys.some(k => ['type', 'uid', 'lockstate', 'method'].includes(k))) {
+      return 'door';
+    }
   }
-  // 可燃气体：adc / concentration / alarm
-  if (keys.some(k => ['adc', 'concentration', 'alarm'].includes(k))) {
+  // 可燃气体：gas/level 或 adc/concentration/alarm
+  if (keys.some(k => ['gas', 'level', 'adc', 'concentration', 'alarm'].includes(k))) {
     return 'gas';
   }
-  // 感应灯：light / brightness / motion / lux
-  if (keys.some(k => ['light', 'brightness', 'motion', 'lux'].includes(k))) {
+  // 感应灯：pir/light/state/r/g/b/delay 或 brightness/motion/lux
+  if (keys.some(k => ['pir', 'r', 'g', 'b', 'brightness', 'motion', 'lux'].includes(k))) {
     return 'light';
   }
-  // 门禁：lockstate / state / method / user
-  if (keys.some(k => ['lockstate', 'method', 'user'].includes(k))) {
-    return 'door';
+  // 温湿度：temp/humi 或 temperature/humidity
+  if (keys.some(k => ['temperature', 'humidity', 'temp', 'humi'].includes(k))) {
+    return 'temp-humidity';
   }
-  // 空调：power / targettemp / mode / envtemp
+  // 空调：power/targettemp/mode/envtemp
   if (keys.some(k => ['power', 'targettemp', 'mode', 'envtemp'].includes(k))) {
     return 'ac';
   }
@@ -113,6 +119,36 @@ wss.on('connection', (ws) => {
             client.send(JSON.stringify({ type: 'cleared' }));
           }
         });
+      } else if (msg.type === 'door-control') {
+        // 处理门禁远程控制命令 - 严格按图片格式：{"cmd": "open", "value": ""}
+        const doorTopic = 'door/access/event';
+        const doorPayload = `{"cmd": "${msg.cmd}", "value": ""}`;
+        console.log(`[门禁控制] ┌─────────────────────────────────`);
+        console.log(`[门禁控制] │ 前端请求: ${msg.cmd}`);
+        console.log(`[门禁控制] │ 发布账号: ${MQTT_PUBLISHER_USER}`);
+        console.log(`[门禁控制] │ 目标主题: ${doorTopic}`);
+        console.log(`[门禁控制] │ 发送内容: ${doorPayload}`);
+        console.log(`[门禁控制] │ QoS: 1`);
+        console.log(`[门禁控制] └─────────────────────────────────`);
+        mqttPublisher.publish(doorTopic, doorPayload, { qos: 1 }, (err) => {
+          if (err) {
+            console.error('[门禁控制] ❌ 发送失败:', err.message);
+            ws.send(JSON.stringify({
+              type: 'door-control-result',
+              success: false,
+              cmd: msg.cmd,
+              message: '发送失败: ' + err.message
+            }));
+          } else {
+            console.log('[门禁控制] ✅ publish 回调成功 (消息已提交给 EMQX)');
+            ws.send(JSON.stringify({
+              type: 'door-control-result',
+              success: true,
+              cmd: msg.cmd,
+              message: msg.cmd === 'open' ? '远程开门命令已发送' : '远程关门命令已发送'
+            }));
+          }
+        });
       }
     } catch (e) {
       console.error('消息解析失败:', e);
@@ -127,16 +163,67 @@ wss.on('connection', (ws) => {
 const mqttClient = mqtt.connect(`mqtt://${MQTT_HOST}:${MQTT_PORT}`, {
   username: MQTT_USER,
   password: MQTT_PASS,
-  connectTimeout: 10000
+  connectTimeout: 10000,
+  reconnectPeriod: 3000
 });
 
 mqttClient.on('connect', () => {
-  console.log('MQTT连接成功');
-  mqttClient.subscribe(MQTT_TOPIC, (err) => {
-    if (!err) {
-      console.log(`已订阅主题: ${MQTT_TOPIC}`);
+  console.log('[订阅端] ✅ 连接成功 用户=lgd');
+  console.log(`[订阅端] 地址=mqtt://${MQTT_HOST}:${MQTT_PORT}`);
+  // 只订阅门禁控制主题（其他主题无权限，不订阅避免被EMQX踢下线）
+  const DOOR_CONTROL_TOPIC = 'door/access/event';
+  mqttClient.subscribe(DOOR_CONTROL_TOPIC, { qos: 1 }, (err, granted) => {
+    if (err) {
+      console.error(`[订阅端] ❌ 订阅失败 主题=${DOOR_CONTROL_TOPIC}:`, err.message);
+    } else {
+      console.log(`[订阅端] ✅ 已订阅 主题=${DOOR_CONTROL_TOPIC}`);
     }
   });
+});
+
+mqttClient.on('error', (err) => {
+  console.error('[订阅端] ❌ 错误:', err.message);
+});
+
+mqttClient.on('close', () => {
+  console.log('[订阅端] ⚠️  连接已关闭');
+});
+
+mqttClient.on('reconnect', () => {
+  console.log('[订阅端] 🔄 正在重连...');
+});
+
+mqttClient.on('offline', () => {
+  console.log('[订阅端] 📴 已离线');
+});
+
+// === 第二个 MQTT 连接：专门用于发送控制命令（使用 lgd2 用户，有 publish door/access/event 权限） ===
+const mqttPublisher = mqtt.connect(`mqtt://${MQTT_HOST}:${MQTT_PORT}`, {
+  username: MQTT_PUBLISHER_USER,
+  password: MQTT_PUBLISHER_PASS,
+  connectTimeout: 10000,
+  reconnectPeriod: 3000
+});
+
+mqttPublisher.on('connect', () => {
+  console.log('[发布端] ✅ 连接成功 用户=lgd2');
+  console.log(`[发布端] 地址=mqtt://${MQTT_HOST}:${MQTT_PORT}`);
+});
+
+mqttPublisher.on('error', (err) => {
+  console.error('[发布端] ❌ 错误:', err.message);
+});
+
+mqttPublisher.on('close', () => {
+  console.log('[发布端] ⚠️  连接已关闭');
+});
+
+mqttPublisher.on('reconnect', () => {
+  console.log('[发布端] 🔄 正在重连...');
+});
+
+mqttPublisher.on('offline', () => {
+  console.log('[发布端] 📴 已离线');
 });
 
 mqttClient.on('message', (topic, message) => {
@@ -144,8 +231,17 @@ mqttClient.on('message', (topic, message) => {
   const timestamp = new Date().toLocaleString('zh-CN');
   const now = Date.now();
 
-  // 识别模块并更新在线状态
-  const moduleId = identifyModule(msgStr);
+  // 原始消息日志 — 收到的第一行日志
+  console.log(`[消息] 📥 主题=${topic} 内容=${msgStr}`);
+
+  // 根据主题优先识别模块（door/access/event 主题直接判定为门禁）
+  let moduleId = null;
+  if (topic === 'door/access/event') {
+    moduleId = 'door';
+  } else {
+    moduleId = identifyModule(msgStr);
+  }
+
   if (moduleId) {
     const wasOnline = deviceStatus[moduleId].online;
     deviceStatus[moduleId].online = true;
@@ -169,7 +265,7 @@ mqttClient.on('message', (topic, message) => {
     messages.shift();
   }
 
-  console.log(`[${timestamp}] 收到消息 [${moduleId || 'unknown'}]: ${msgStr}`);
+  console.log(`[${timestamp}] 收到消息 [${topic}] [${moduleId || 'unknown'}]: ${msgStr}`);
 
   wss.clients.forEach((client) => {
     if (client.readyState === WebSocket.OPEN) {

@@ -87,7 +87,7 @@
           description: 'AHT20 环境温湿度实时监测',
           path: '/device/temp-humidity',
           online: false,
-          icon: '<defs><linearGradient id="hub-temp" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-temp)" fill-opacity="0.15" stroke="url(#hub-temp)" stroke-width="2"></circle><path d="M24 14v20" stroke="url(#hub-temp)" stroke-width="3" stroke-linecap="round"></path><circle cx="24" cy="38" r="5" fill="url(#hub-temp)" fill-opacity="0.4" stroke="url(#hub-temp)" stroke-width="2"></circle><circle cx="24" cy="38" r="2" fill="url(#hub-temp)"></circle>'
+          icon: '<defs><linearGradient id="hub-temp" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8C4C4"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-temp)" fill-opacity="0.15" stroke="url(#hub-temp)" stroke-width="2"></circle><path d="M24 14v20" stroke="url(#hub-temp)" stroke-width="3" stroke-linecap="round"></path><circle cx="24" cy="38" r="5" fill="url(#hub-temp)" fill-opacity="0.4" stroke="url(#hub-temp)" stroke-width="2"></circle><circle cx="24" cy="38" r="2" fill="url(#hub-temp)"></circle>'
         },
         {
           id: 'gas',
@@ -95,7 +95,7 @@
           description: 'MQ-2 可燃气体浓度与报警监测',
           path: '/device/gas',
           online: false,
-          icon: '<defs><linearGradient id="hub-gas" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-gas)" fill-opacity="0.15" stroke="url(#hub-gas)" stroke-width="2"></circle><path d="M18 30c2-4 10-4 12 0" fill="url(#hub-gas)" fill-opacity="0.3" stroke="url(#hub-gas)" stroke-width="2"></path><path d="M20 24c1-2 7-2 8 0" fill="url(#hub-gas)" fill-opacity="0.2" stroke="url(#hub-gas)" stroke-width="2"></path><circle cx="24" cy="16" r="2" fill="url(#hub-gas)"></circle>'
+          icon: '<defs><linearGradient id="hub-gas" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8C4C4"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-gas)" fill-opacity="0.15" stroke="url(#hub-gas)" stroke-width="2"></circle><path d="M18 30c2-4 10-4 12 0" fill="url(#hub-gas)" fill-opacity="0.3" stroke="url(#hub-gas)" stroke-width="2"></path><path d="M20 24c1-2 7-2 8 0" fill="url(#hub-gas)" fill-opacity="0.2" stroke="url(#hub-gas)" stroke-width="2"></path><circle cx="24" cy="16" r="2" fill="url(#hub-gas)"></circle>'
         },
         {
           id: 'light',
@@ -103,7 +103,7 @@
           description: '人体感应 + 环境光线自动控制',
           path: '/device/light',
           online: false,
-          icon: '<defs><linearGradient id="hub-light" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-light)" fill-opacity="0.15" stroke="url(#hub-light)" stroke-width="2"></circle><circle cx="24" cy="22" r="8" fill="url(#hub-light)" fill-opacity="0.3" stroke="url(#hub-light)" stroke-width="2"></circle><line x1="24" y1="32" x2="24" y2="36" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><line x1="18" y1="38" x2="30" y2="38" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><circle cx="24" cy="22" r="3" fill="url(#hub-light)"></circle>'
+          icon: '<defs><linearGradient id="hub-light" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8C4C4"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-light)" fill-opacity="0.15" stroke="url(#hub-light)" stroke-width="2"></circle><circle cx="24" cy="22" r="8" fill="url(#hub-light)" fill-opacity="0.3" stroke="url(#hub-light)" stroke-width="2"></circle><line x1="24" y1="32" x2="24" y2="36" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><line x1="18" y1="38" x2="30" y2="38" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><circle cx="24" cy="22" r="3" fill="url(#hub-light)"></circle>'
         },
         {
           id: 'door',
@@ -111,7 +111,7 @@
           description: '智能门锁状态与开门记录',
           path: '/device/door',
           online: false,
-          icon: '<defs><linearGradient id="hub-door" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-door)" fill-opacity="0.15" stroke="url(#hub-door)" stroke-width="2"></circle><rect x="18" y="14" width="12" height="22" rx="1" fill="url(#hub-door)" fill-opacity="0.2" stroke="url(#hub-door)" stroke-width="2"></rect><circle cx="27" cy="26" r="1.5" fill="url(#hub-door)"></circle><path d="M20 42h8" stroke="url(#hub-door)" stroke-width="2" stroke-linecap="round"></path>'
+          icon: '<defs><linearGradient id="hub-door" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-door)" fill-opacity="0.15" stroke="url(#hub-door)" stroke-width="2"></circle><rect x="18" y="14" width="12" height="22" rx="1" fill="url(#hub-door)" fill-opacity="0.2" stroke="url(#hub-door)" stroke-width="2"></rect><circle cx="27" cy="26" r="1.5" fill="url(#hub-door)"></circle><path d="M20 42h8" stroke="url(#hub-door)" stroke-width="2" stroke-linecap="round"></path>'
         },
         {
           id: 'ac',
@@ -119,7 +119,7 @@
           description: '运行模式、设定温度远程控制',
           path: '/device/ac',
           online: false,
-          icon: '<defs><linearGradient id="hub-ac" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-ac)" fill-opacity="0.15" stroke="url(#hub-ac)" stroke-width="2"></circle><rect x="12" y="16" width="24" height="12" rx="2" fill="url(#hub-ac)" fill-opacity="0.2" stroke="url(#hub-ac)" stroke-width="2"></rect><line x1="15" y1="22" x2="33" y2="22" stroke="url(#hub-ac)" stroke-width="1.5"></line><line x1="18" y1="20" x2="21" y2="20" stroke="url(#hub-ac)" stroke-width="1.5"></line><path d="M18 34l2 4M24 34l2 4M30 34l2 4" stroke="url(#hub-ac)" stroke-width="2" stroke-linecap="round"></path>'
+          icon: '<defs><linearGradient id="hub-ac" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-ac)" fill-opacity="0.15" stroke="url(#hub-ac)" stroke-width="2"></circle><rect x="12" y="16" width="24" height="12" rx="2" fill="url(#hub-ac)" fill-opacity="0.2" stroke="url(#hub-ac)" stroke-width="2"></rect><line x1="15" y1="22" x2="33" y2="22" stroke="url(#hub-ac)" stroke-width="1.5"></line><line x1="18" y1="20" x2="21" y2="20" stroke="url(#hub-ac)" stroke-width="1.5"></line><path d="M18 34l2 4M24 34l2 4M30 34l2 4" stroke="url(#hub-ac)" stroke-width="2" stroke-linecap="round"></path>'
         }
       ])
 

@@ -187,17 +187,58 @@
         catch (e) { return def }
       }
 
-      const latestLightState = Vue.computed(() => getLatest('light', '--'))
-      const latestBrightness = Vue.computed(() => getLatest('brightness', '--'))
-      const latestMotion = Vue.computed(() => getLatest('motion', '无人'))
+      const latestLightState = Vue.computed(() => {
+        if (messages.value.length === 0) return '--'
+        try {
+          const p = JSON.parse(messages.value[0].payload)
+          if (p.state !== undefined) return p.state === 'ON' ? '开启' : p.state === 'OFF' ? '关闭' : String(p.state)
+          return p.light || '--'
+        } catch (e) { return '--' }
+      })
+      const latestBrightness = Vue.computed(() => {
+        if (messages.value.length === 0) return '--'
+        try {
+          const p = JSON.parse(messages.value[0].payload)
+          if (p.r !== undefined && p.g !== undefined && p.b !== undefined) {
+            const avg = Math.round((Number(p.r) + Number(p.g) + Number(p.b)) / 30)
+            return avg > 0 ? avg : '--'
+          }
+          return p.brightness !== undefined ? p.brightness : '--'
+        } catch (e) { return '--' }
+      })
+      const latestMotion = Vue.computed(() => {
+        if (messages.value.length === 0) return '无人'
+        try {
+          const p = JSON.parse(messages.value[0].payload)
+          if (p.pir !== undefined) return p.pir === 'YES' ? '有人' : p.pir === 'NO' ? '无人' : String(p.pir)
+          return p.motion || '无人'
+        } catch (e) { return '无人' }
+      })
       const latestLux = Vue.computed(() => getLatest('lux', '--'))
-      const latestLightLevel = Vue.computed(() => getLatest('lightLevel', '适中'))
+      const latestLightLevel = Vue.computed(() => {
+        if (messages.value.length === 0) return '适中'
+        try {
+          const p = JSON.parse(messages.value[0].payload)
+          if (p.light !== undefined) return p.light === 'BRIGHT' ? '明亮' : p.light === 'DARK' ? '昏暗' : String(p.light)
+          return p.lightLevel || '适中'
+        } catch (e) { return '适中' }
+      })
 
       const displayMessages = Vue.computed(function() {
         return messages.value.slice(0, 50).map(function(msg) {
           try {
             const p = JSON.parse(msg.payload)
-            return { light: p.light || '--', brightness: p.brightness !== undefined ? p.brightness + ' %' : '--', motion: p.motion || '无人', lux: p.lux || '--', delay: p.delay ? p.delay + 's' : '--', time: p.time || msg.timestamp, _key: msg.id }
+            let light = p.state !== undefined ? (p.state === 'ON' ? '开启' : p.state === 'OFF' ? '关闭' : String(p.state)) : (p.light || '--')
+            let brightness = '--'
+            if (p.r !== undefined && p.g !== undefined && p.b !== undefined) {
+              brightness = Math.round((Number(p.r) + Number(p.g) + Number(p.b)) / 30) + ' %'
+            } else if (p.brightness !== undefined) {
+              brightness = p.brightness + ' %'
+            }
+            let motion = p.pir !== undefined ? (p.pir === 'YES' ? '有人' : p.pir === 'NO' ? '无人' : String(p.pir)) : (p.motion || '无人')
+            let lux = p.lux || '--'
+            let delay = p.delay ? p.delay + 's' : '--'
+            return { light: light, brightness: brightness, motion: motion, lux: lux, delay: delay, time: p.time || msg.timestamp, _key: msg.id }
           } catch (e) { return { light: '--', brightness: '--', motion: '--', lux: '--', delay: '--', time: msg.timestamp, _key: msg.id } }
         })
       })

@@ -84,7 +84,7 @@
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="thGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#B1B5E0"></stop>
+                  <stop offset="0%" stop-color="#E8C4C4"></stop>
                   <stop offset="100%" stop-color="#F7B8A8"></stop>
                 </linearGradient>
               </defs>
@@ -103,7 +103,7 @@
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="rawGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#B1B5E0"></stop>
+                  <stop offset="0%" stop-color="#E8C4C4"></stop>
                   <stop offset="100%" stop-color="#F7B8A8"></stop>
                 </linearGradient>
               </defs>
@@ -144,7 +144,7 @@
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="parseGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#B1B5E0"></stop>
+                  <stop offset="0%" stop-color="#E8C4C4"></stop>
                   <stop offset="100%" stop-color="#F7B8A8"></stop>
                 </linearGradient>
               </defs>
@@ -230,7 +230,8 @@
         if (messages.value.length === 0) return '--'
         try {
           const parsed = JSON.parse(messages.value[0].payload)
-          return parsed.temperature ? Number(parsed.temperature).toFixed(1) : '--'
+          const temp = parsed.temperature !== undefined ? parsed.temperature : parsed.temp
+          return temp !== undefined && temp !== '' ? Number(temp).toFixed(1) : '--'
         } catch (e) {
           return '--'
         }
@@ -240,7 +241,8 @@
         if (messages.value.length === 0) return '--'
         try {
           const parsed = JSON.parse(messages.value[0].payload)
-          return parsed.humidity ? Number(parsed.humidity).toFixed(1) : '--'
+          const hum = parsed.humidity !== undefined ? parsed.humidity : parsed.humi
+          return hum !== undefined && hum !== '' ? Number(hum).toFixed(1) : '--'
         } catch (e) {
           return '--'
         }
@@ -250,9 +252,11 @@
         return messages.value.slice(0, 50).map(function(msg) {
           try {
             const parsed = JSON.parse(msg.payload)
+            const tempVal = parsed.temperature !== undefined ? parsed.temperature : parsed.temp
+            const humVal = parsed.humidity !== undefined ? parsed.humidity : parsed.humi
             return {
-              temperature: (parsed.temperature !== undefined ? Number(parsed.temperature).toFixed(1) : '--') + ' ℃',
-              humidity: (parsed.humidity !== undefined ? Number(parsed.humidity).toFixed(1) : '--') + ' %RH',
+              temperature: (tempVal !== undefined && tempVal !== '' ? Number(tempVal).toFixed(1) : '--') + ' ℃',
+              humidity: (humVal !== undefined && humVal !== '' ? Number(humVal).toFixed(1) : '--') + ' %RH',
               statusText: parsed.status || '正常',
               time: parsed.time || msg.timestamp,
               _key: msg.id
