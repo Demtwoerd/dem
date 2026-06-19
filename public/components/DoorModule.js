@@ -68,65 +68,121 @@
             </div>
           </div>
 
-          <div class="control-section">
-            <div class="control-title">远程控制</div>
-
-            <!-- 开门控制卡片 -->
-            <div class="control-card control-card-open">
-              <div class="control-card-header">
-                <div class="control-card-icon">🔓</div>
-                <div class="control-card-title">远程开门</div>
+          <div class="door-control-master">
+            <div class="door-control-header">
+              <div class="door-control-title">
+                <svg class="door-control-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21V5l9-2 9 2v16"/><path d="M3 21h18"/><path d="M12 5v16"/><circle cx="17" cy="13" r="1"/></svg>
+                <span>远程控制</span>
               </div>
-              <div class="control-card-body">
-                <div class="control-format-label">发送到主题 door/access/event：</div>
-                <pre class="control-format">{"cmd": "open", "value": ""}</pre>
-                <button class="btn btn-success btn-lg" @click="remoteOpen" :disabled="isSendingControl">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"></path><rect x="6" y="10" width="12" height="4" rx="1" stroke="currentColor" stroke-width="2"></rect></svg>
-                  发送开门命令
-                </button>
-              </div>
+              <p class="door-control-subtitle">为家人开启一扇温暖的门，或锁定一份安心的守护</p>
             </div>
 
-            <!-- 关门控制卡片 -->
-            <div class="control-card control-card-close">
-              <div class="control-card-header">
-                <div class="control-card-icon">🔒</div>
-                <div class="control-card-title">远程关门</div>
+            <div class="door-control-panels">
+              <div class="door-panel door-panel-open">
+                <div class="door-panel-glow"></div>
+                <div class="door-panel-visual">
+                  <svg class="door-visual-svg" viewBox="0 0 120 140">
+                    <defs>
+                      <linearGradient id="warmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFF5E6"/>
+                        <stop offset="100%" stop-color="#FFE4C4"/>
+                      </linearGradient>
+                      <radialGradient id="sunGrad">
+                        <stop offset="0%" stop-color="#FFD89B" stop-opacity="0.9"/>
+                        <stop offset="100%" stop-color="#FFD89B" stop-opacity="0"/>
+                      </radialGradient>
+                    </defs>
+                    <rect x="8" y="8" width="104" height="124" rx="6" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+                    <g transform="skewY(-8)" opacity="0.9">
+                      <rect x="18" y="18" width="46" height="104" rx="3" fill="url(#warmGrad)" stroke="currentColor" stroke-width="1.5"/>
+                      <line x1="30" y1="40" x2="30" y2="110" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                      <line x1="48" y1="40" x2="48" y2="110" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                      <circle cx="56" cy="70" r="2.5" fill="currentColor" opacity="0.7"/>
+                    </g>
+                    <circle cx="90" cy="60" r="30" fill="url(#sunGrad)"/>
+                    <circle cx="90" cy="60" r="8" fill="#FFD89B"/>
+                  </svg>
+                </div>
+                <div class="door-panel-content">
+                  <div class="door-panel-label">远程开门</div>
+                  <div class="door-panel-desc">一键为家人打开大门，阳光与温暖即刻涌入</div>
+                  <button class="door-action-btn door-action-btn-open" @click="remoteOpen" :disabled="isSendingControl">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>立即开门</span>
+                  </button>
+                </div>
+                <div class="door-panel-meta">
+                  <span class="meta-dot meta-dot-open"></span>
+                  <span>MQTT: door/access/event</span>
+                  <span class="meta-code">{"cmd": "open", "value": ""}</span>
+                </div>
               </div>
-              <div class="control-card-body">
-                <div class="control-format-label">发送到主题 door/access/event：</div>
-                <pre class="control-format">{"cmd": "close", "value": ""}</pre>
-                <button class="btn btn-primary btn-lg" @click="remoteLock" :disabled="isSendingControl">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="10" width="10" height="10" rx="1" stroke="currentColor" stroke-width="2"></rect><path d="M9 10V7a3 3 0 016 0v3"></path></svg>
-                  发送关门命令
-                </button>
-              </div>
-            </div>
 
-            <!-- 操作反馈 -->
-            <div v-if="controlMessage" :class="['control-feedback', controlSuccess ? 'success' : 'error']">
-              <div class="feedback-icon">{{ controlSuccess ? '✅' : '❌' }}</div>
-              <div class="feedback-content">
-                <div class="feedback-title">{{ controlSuccess ? '发送成功' : '发送失败' }}</div>
-                <div class="feedback-message">{{ controlMessage }}</div>
-                <div v-if="lastSentPayload" class="feedback-payload">
-                  <span class="feedback-payload-label">已发送数据:</span>
-                  <pre class="feedback-payload-text">{{ lastSentPayload }}</pre>
+              <div class="door-panel door-panel-close">
+                <div class="door-panel-glow"></div>
+                <div class="door-panel-visual">
+                  <svg class="door-visual-svg" viewBox="0 0 120 140">
+                    <defs>
+                      <linearGradient id="coolGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#E8E4F0"/>
+                        <stop offset="100%" stop-color="#C8C3E0"/>
+                      </linearGradient>
+                      <radialGradient id="shieldGrad">
+                        <stop offset="0%" stop-color="#9BB5FF" stop-opacity="0.4"/>
+                        <stop offset="100%" stop-color="#9BB5FF" stop-opacity="0"/>
+                      </radialGradient>
+                    </defs>
+                    <rect x="8" y="8" width="104" height="124" rx="6" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+                    <rect x="18" y="18" width="84" height="104" rx="3" fill="url(#coolGrad)" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="40" y1="30" x2="40" y2="110" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+                    <line x1="60" y1="30" x2="60" y2="110" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+                    <line x1="80" y1="30" x2="80" y2="110" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+                    <circle cx="72" cy="70" r="2.5" fill="currentColor" opacity="0.7"/>
+                    <circle cx="90" cy="55" r="18" fill="url(#shieldGrad)"/>
+                    <path d="M90 42l8 3v7c0 7-4 13-8 16-4-3-8-9-8-16v-7l8-3z" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+                    <circle cx="90" cy="52" r="2" fill="currentColor" opacity="0.6"/>
+                    <rect x="88" y="52" width="4" height="8" rx="1" fill="currentColor" opacity="0.6"/>
+                  </svg>
+                </div>
+                <div class="door-panel-content">
+                  <div class="door-panel-label">远程锁定</div>
+                  <div class="door-panel-desc">一键锁定家中大门，为每一位家人筑起安全的屏障</div>
+                  <button class="door-action-btn door-action-btn-close" @click="remoteLock" :disabled="isSendingControl">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="11" width="10" height="9" rx="1"/><path d="M9 11V7a3 3 0 016 0v4"/></svg>
+                    <span>立即锁定</span>
+                  </button>
+                </div>
+                <div class="door-panel-meta">
+                  <span class="meta-dot meta-dot-close"></span>
+                  <span>MQTT: door/access/event</span>
+                  <span class="meta-code">{"cmd": "close", "value": ""}</span>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- MQTT 连接信息 -->
-            <div class="mqtt-info">
-              <div class="info-title">MQTT 连接参数</div>
-              <div class="info-grid">
-                <div class="info-item"><span class="info-key">Broker:</span><span class="info-value">10.42.76.240</span></div>
-                <div class="info-item"><span class="info-key">Port:</span><span class="info-value">1883</span></div>
-                <div class="info-item"><span class="info-key">主题:</span><span class="info-value">door/access/event</span></div>
-                <div class="info-item"><span class="info-key">发送用户:</span><span class="info-value">lgd</span></div>
-                <div class="info-item"><span class="info-key">订阅用户:</span><span class="info-value">lgd2</span></div>
+          <div v-if="controlMessage" :class="['door-feedback', pendingCmd ? 'pending' : (controlSuccess ? 'success' : 'error')]">
+            <svg class="feedback-icon-svg feedback-spin" v-if="pendingCmd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="4 4"/><path d="M12 3v5l3 2"/></svg>
+            <svg class="feedback-icon-svg" v-else-if="controlSuccess" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            <svg class="feedback-icon-svg" v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            <div class="door-feedback-content">
+              <div class="door-feedback-title">{{ pendingCmd ? '处理中' : (controlSuccess ? '发送成功' : '发送失败') }}</div>
+              <div class="door-feedback-message">{{ controlMessage }}</div>
+              <div v-if="lastSentPayload && !pendingCmd" class="door-feedback-payload">
+                <span>已发送：</span><code>{{ lastSentPayload }}</code>
               </div>
             </div>
+          </div>
+
+          <div class="door-status-info">
+            <svg class="door-status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+            <div class="door-status-text">
+              <div class="door-status-title">门禁控制服务已就绪</div>
+              <div class="door-status-desc">系统已连接，可随时远程开关门</div>
+            </div>
+            <span :class="['door-status-badge', isConnected ? 'online' : 'offline']">
+              {{ isConnected ? '在线' : '离线' }}
+            </span>
           </div>
 
           <div v-if="messages.length === 0" class="empty-state">
@@ -184,7 +240,9 @@
       const controlSuccess = Vue.ref(true)
       const isSendingControl = Vue.ref(false)
       const lastSentPayload = Vue.ref('')
+      const pendingCmd = Vue.ref(null)
       let ws = null
+      let responseTimer = null
 
       function connectWebSocket() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -198,45 +256,56 @@
             } else if (msg.type === 'new' && msg.data.module === MODULE_ID) {
               messages.value.unshift(msg.data);
               if (messages.value.length > 50) messages.value.pop();
-              // 收到门禁设备响应消息时，也更新提示
               try {
                 const parsed = JSON.parse(msg.data.payload);
-                if (parsed.cmd === 'open') {
-                  controlMessage.value = '✅ 门禁设备已响应，门已打开';
-                  controlSuccess.value = true;
-                } else if (parsed.cmd === 'close') {
-                  controlMessage.value = '✅ 门禁设备已响应，门已锁定';
-                  controlSuccess.value = true;
-                } else if (parsed.type !== undefined) {
-                  // 兼容其他格式的开门/关门事件
-                  const eventDesc = parsed.type === 'open' ? '检测到开门事件' : parsed.type === 'close' ? '检测到关门事件' : '收到门禁消息';
-                  controlMessage.value = `✅ ${eventDesc}`;
-                  controlSuccess.value = true;
+                // 如果当前有等待响应的命令，检查这条消息是否是对应的设备响应
+                if (pendingCmd.value) {
+                  const cmd = pendingCmd.value;
+                  const isDeviceResponse =
+                    (parsed.cmd === cmd) ||
+                    (parsed.type === cmd) ||
+                    (parsed.event === cmd) ||
+                    (parsed.action === cmd);
+                  if (isDeviceResponse) {
+                    controlMessage.value = cmd === 'open' ? '✅ 门禁设备已响应，门已打开' : '✅ 门禁设备已响应，门已锁定';
+                    controlSuccess.value = true;
+                    pendingCmd.value = null;
+                    isSendingControl.value = false;
+                    if (responseTimer) { clearTimeout(responseTimer); responseTimer = null; }
+                    setTimeout(() => { controlMessage.value = ''; }, 5000);
+                    console.log(`[${MODULE_ID}] ✅ 收到设备响应消息 (cmd=${cmd})`);
+                  }
+                } else {
+                  // 没有等待中的命令，只是更新一下消息列表，不影响控制提示
+                  if (parsed.cmd === 'open' || parsed.cmd === 'close' || parsed.type !== undefined) {
+                    const eventDesc =
+                      parsed.cmd === 'open' ? '检测到开门事件' :
+                      parsed.cmd === 'close' ? '检测到关门事件' :
+                      parsed.type === 'open' ? '检测到开门事件' :
+                      parsed.type === 'close' ? '检测到关门事件' : '收到门禁消息';
+                    // 没有等待中的命令时不覆盖用户控制提示
+                  }
                 }
-                // 5秒后自动清除
-                setTimeout(() => {
-                  controlMessage.value = '';
-                }, 5000);
               } catch (e) {}
             } else if (msg.type === 'status') {
               isConnected.value = msg.data[MODULE_ID] ? msg.data[MODULE_ID].online : false;
             } else if (msg.type === 'cleared') {
               messages.value = [];
             } else if (msg.type === 'door-control-result') {
-              // 处理门禁控制命令的返回结果
-              controlMessage.value = msg.message;
-              controlSuccess.value = msg.success;
-              if (msg.success) {
+              console.log(`[${MODULE_ID}] 控制结果 (MQTT): ${msg.success ? '✅ 成功' : '❌ 失败'} - ${msg.message}`);
+              if (!msg.success) {
+                // MQTT 发布失败：直接结束
+                controlMessage.value = '❌ 发送失败：' + msg.message;
+                controlSuccess.value = false;
+                pendingCmd.value = null;
+                isSendingControl.value = false;
+                if (responseTimer) { clearTimeout(responseTimer); responseTimer = null; }
+              } else {
+                // MQTT 发布成功：显示中间状态，继续等待设备响应
+                controlMessage.value = `📤 命令已发送到 MQTT (${msg.cmd === 'open' ? '开门' : '关门'})，等待设备响应...`;
+                controlSuccess.value = true;
                 lastSentPayload.value = `{"cmd": "${msg.cmd}", "value": ""}`;
               }
-              console.log(`[${MODULE_ID}] 控制结果: ${msg.success ? '✅ 成功' : '❌ 失败'} - ${msg.message}`);
-              console.log(`[${MODULE_ID}] 📦 已发送数据: ${lastSentPayload.value}`);
-              // 3秒后自动清除提示（但如果收到设备响应会重新更新）
-              setTimeout(() => {
-                if (controlMessage.value === msg.message) {
-                  controlMessage.value = '';
-                }
-              }, 5000);
             }
           } catch (e) { console.error(`[${MODULE_ID}] 消息解析失败:`, e); }
         };
@@ -257,7 +326,6 @@
         { id: 'parsed', label: '解析数据' }
       ]
 
-      // 判断是否为纯控制命令（只有 cmd/value，没有实际设备信息）
       function isPureControlCommand(p) {
         if (p.cmd === undefined) return false
         const keys = Object.keys(p)
@@ -272,11 +340,8 @@
         if (messages.value.length === 0) return '--'
         try {
           const p = JSON.parse(messages.value[0].payload)
-          // 纯控制命令不视为设备状态
           if (isPureControlCommand(p)) return '等待设备上报...'
-          // 优先 type 字段（设备状态上报）
           if (p.type !== undefined) return p.type === 'open' ? '已开锁' : p.type === 'close' ? '已锁定' : p.type
-          // 其次 lockState/state
           return p.lockState || p.state || '--'
         } catch (e) { return '--' }
       })
@@ -284,7 +349,6 @@
         if (messages.value.length === 0) return '--'
         try {
           const p = JSON.parse(messages.value[0].payload)
-          // 纯控制命令不视为实际开门
           if (isPureControlCommand(p)) return '--'
           if (p.terminal !== undefined) return p.terminal
           return p.method || '无记录'
@@ -300,13 +364,11 @@
         return messages.value.slice(0, 50).map(function(msg) {
           try {
             const p = JSON.parse(msg.payload)
-            // 纯控制命令不显示为开门记录
             if (isPureControlCommand(p)) return null
             let lockState = '未知'
             let method = '未知'
             let user = '设备'
 
-            // lockState 解析：优先 type（硬件主动上报：open/close）
             if (p.type !== undefined) {
               lockState = p.type === 'open' ? '已开锁' : p.type === 'close' ? '已锁定' : p.type
               if (p.terminal !== undefined) method = p.terminal
@@ -317,10 +379,8 @@
               else if (p.method !== undefined) method = p.method
             }
 
-            // user 字段：uid -> user -> staffName -> 设备
             if (p.uid !== undefined) {
               const uidStr = String(p.uid)
-              // 超过 16 位时首尾展示，避免表格过宽
               if (uidStr.length > 16) {
                 user = uidStr.substring(0, 10) + '…' + uidStr.substring(uidStr.length - 4)
               } else {
@@ -331,7 +391,7 @@
 
             return { lockState: lockState, method: method, user: user, time: p.time || msg.timestamp, _key: msg.id }
           } catch (e) { return null }
-        }).filter(Boolean) // 过滤掉 null（纯控制命令）
+        }).filter(Boolean)
       })
 
       function sendDoorCommand(cmd) {
@@ -343,12 +403,14 @@
           return
         }
 
+        // 设置状态：记录当前等待响应的命令
         isSendingControl.value = true
+        pendingCmd.value = cmd
         const payload = `{"cmd": "${cmd}", "value": ""}`
+        lastSentPayload.value = payload
         controlMessage.value = `正在发送${cmd === 'open' ? '开门' : '关门'}命令...`
         controlSuccess.value = true
 
-        // 打印发送数据格式到控制台
         console.log(`[${MODULE_ID}] ========================================`)
         console.log(`[${MODULE_ID}] 📤 发送门禁控制命令`)
         console.log(`[${MODULE_ID}] 主题: door/access/event`)
@@ -362,13 +424,23 @@
           console.error(`[${MODULE_ID}] 发送命令失败:`, e)
           controlMessage.value = '发送失败: ' + e.message
           controlSuccess.value = false
+          pendingCmd.value = null
+          isSendingControl.value = false
           setTimeout(() => { controlMessage.value = '' }, 3000)
+          return
         }
 
-        // 发送后重置状态
-        setTimeout(() => {
-          isSendingControl.value = false
-        }, 500)
+        // 10 秒超时：如果未收到设备响应则提示
+        if (responseTimer) clearTimeout(responseTimer)
+        responseTimer = setTimeout(() => {
+          if (pendingCmd.value === cmd) {
+            console.log(`[${MODULE_ID}] ⏱ 超时：10秒内未收到设备响应`)
+            controlMessage.value = `⚠️ 命令已发送到 MQTT，但 10 秒内未收到设备响应，请检查设备是否在线`
+            controlSuccess.value = false
+            pendingCmd.value = null
+            isSendingControl.value = false
+          }
+        }, 10000)
       }
 
       function remoteOpen() {
@@ -384,7 +456,7 @@
       function refreshData() { console.log('Refresh door data') }
       function clearMessages() { messages.value = [] }
 
-      return { messages, isConnected, activeTab, tabs, openCount, latestLockState, latestMethod, latestTime, displayMessages, remoteOpen, remoteLock, refreshData, clearMessages, controlMessage, controlSuccess, isSendingControl, lastSentPayload }
+      return { messages, isConnected, activeTab, tabs, openCount, latestLockState, latestMethod, latestTime, displayMessages, remoteOpen, remoteLock, refreshData, clearMessages, controlMessage, controlSuccess, isSendingControl, lastSentPayload, pendingCmd }
     }
   }
   window.DoorModule = DoorModule

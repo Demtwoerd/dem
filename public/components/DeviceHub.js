@@ -162,30 +162,6 @@
             `<line x1="14" y1="23" x2="22" y2="23" stroke="url(#hub-oled)" stroke-width="1.5" opacity="0.55"></line>` +
             `<line x1="14" y1="26" x2="30" y2="26" stroke="url(#hub-oled)" stroke-width="1.5" opacity="0.7"></line>` +
             `<rect x="22" y="32" width="4" height="2" fill="url(#hub-oled)" fill-opacity="0.55"></rect>`
-        },
-        {
-          id: 'warm-home',
-          name: '温馨家的光',
-          description: '柔和暖光 · 让家随你而动',
-          path: '/',
-          online: true,
-          isAnimation: true,
-          icon: `<defs>` +
-            `<linearGradient id="hub-warm" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient>` +
-            `<radialGradient id="hub-glow" cx="50%" cy="50%" r="45%"><stop offset="0%" stop-color="#B1B5E0" stop-opacity="0.55"></stop><stop offset="60%" stop-color="#B1B5E0" stop-opacity="0.2"></stop><stop offset="100%" stop-color="#B1B5E0" stop-opacity="0"></stop></radialGradient>` +
-            `</defs>` +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-glow)" class="animation-icon-glow"></circle>` +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-warm)" fill-opacity="0.15" stroke="url(#hub-warm)" stroke-width="2"></circle>` +
-            `<g class="house-svg">` +
-              `<path d="M14 26 L14 38 L34 38 L34 26" fill="url(#hub-warm)" fill-opacity="0.25" stroke="url(#hub-warm)" stroke-width="2" stroke-linejoin="round"></path>` +
-              `<path d="M12 27 L24 16 L36 27" fill="url(#hub-warm)" fill-opacity="0.3" stroke="url(#hub-warm)" stroke-width="2" stroke-linejoin="round"></path>` +
-              `<rect x="22" y="30" width="4" height="8" rx="0.5" class="door-knob" fill="url(#hub-warm)" fill-opacity="0.55"></rect>` +
-              `<rect x="16" y="28" width="4" height="4" class="window" fill="url(#hub-warm)" fill-opacity="0.75"></rect>` +
-              `<rect x="28" y="28" width="4" height="4" class="window window-right" fill="url(#hub-warm)" fill-opacity="0.75"></rect>` +
-            `</g>` +
-            `<circle cx="36" cy="16" r="3" class="sun" fill="url(#hub-warm)" fill-opacity="0.4" stroke="url(#hub-warm)" stroke-width="1.8"></circle>` +
-            `<g class="cloud cloud-1" opacity="0.55"><ellipse cx="14" cy="34" rx="4" ry="2.2" fill="#B1B5E0" fill-opacity="0.35"></ellipse></g>` +
-            `<g class="cloud cloud-2" opacity="0.7"><ellipse cx="37" cy="38" rx="3" ry="1.7" fill="#B1B5E0" fill-opacity="0.35"></ellipse></g>`
         }
       ])
 
