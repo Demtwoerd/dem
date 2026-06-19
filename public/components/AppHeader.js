@@ -84,12 +84,15 @@
       }
 
       function handleLogout() {
+        // 清理登录态——必须与 auth.html 写入的字段完全对应
         localStorage.removeItem('smarthome_token')
         localStorage.removeItem('smarthome_username')
         localStorage.removeItem('auth_user')
+        localStorage.removeItem('auth_name')
         isLoggedIn.value = false
         username.value = ''
-        router.push('/login')
+        // 登录页是独立 HTML，不走 Vue 路由，故用 window.location.href 跳转
+        window.location.href = '/auth.html'
       }
 
       Vue.watch(function() { return route.path }, function(newPath) {

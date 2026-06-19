@@ -30,7 +30,8 @@ const deviceStatus = {
   'gas':           { online: false, lastMessageTime: 0 },
   'light':         { online: false, lastMessageTime: 0 },
   'door':          { online: false, lastMessageTime: 0 },
-  'ac':            { online: false, lastMessageTime: 0 }
+  'ac':            { online: false, lastMessageTime: 0 },
+  'oled':          { online: false, lastMessageTime: 0 }
 };
 
 // 根据 payload 字段识别消息属于哪个模块
@@ -71,6 +72,10 @@ function identifyModule(payload) {
   // 空调：power/targettemp/mode/envtemp
   if (keys.some(k => ['power', 'targettemp', 'mode', 'envtemp'].includes(k))) {
     return 'ac';
+  }
+  // OLED 显示屏：含 page/screen 等显示相关字段（兜底：有 module: "oled" 已在上方优先识别）
+  if (keys.some(k => ['page', 'screen', 'screenon', 'display'].includes(k))) {
+    return 'oled';
   }
 
   return null;
@@ -152,6 +157,69 @@ wss.on('connection', (ws) => {
             }));
           }
         });
+      } else if (msg.type === 'command') {
+        // 通用设备控制命令：{ type: "command", module: "oled", action: "switchPage"/"turnOn"/"turnOff", page: "主菜单" }
+        // - 按模块路由到对应的 MQTT 主题：
+        //   * oled → device/oled/cmd
+        const moduleName = msg.module;
+        const action = msg.action;
+        const moduleTopicMap = {
+          'oled': 'device/oled/cmd'
+        };
+        const commandTopic = moduleTopicMap[moduleName];
+        if (!commandTopic) {
+          console.warn(`[命令] ⚠️ 未注册主题的模块: ${moduleName}（忽略）`);
+          ws.send(JSON.stringify({
+            type: 'command-result',
+            success: false,
+            module: moduleName,
+            action: action,
+            message: `模块未注册: ${moduleName}`
+          }));
+          return;
+        }
+
+        // 构造硬件端可识别的 payload
+        const payloadObj = { module: moduleName, action: action };
+        if (msg.page !== undefined) payloadObj.page = msg.page;
+        if (msg.value !== undefined) payloadObj.value = msg.value;
+        const payloadStr = JSON.stringify(payloadObj);
+
+        console.log(`[命令] ┌─────────────────────────────────`);
+        console.log(`[命令] │ 模块: ${moduleName} 动作: ${action} 页面: ${msg.page || '-'}`);
+        console.log(`[命令] │ 发布账号: ${MQTT_PUBLISHER_USER}`);
+        console.log(`[命令] │ 目标主题: ${commandTopic}`);
+        console.log(`[命令] │ 发送内容: ${payloadStr}`);
+        console.log(`[命令] │ QoS: 1`);
+        console.log(`[命令] └─────────────────────────────────`);
+
+        mqttPublisher.publish(commandTopic, payloadStr, { qos: 1 }, (err) => {
+          if (err) {
+            console.error(`[命令] ❌ ${moduleName}/${action} 发送失败:`, err.message);
+            ws.send(JSON.stringify({
+              type: 'command-result',
+              success: false,
+              module: moduleName,
+              action: action,
+              message: '发送失败: ' + err.message
+            }));
+          } else {
+            console.log(`[命令] ✅ ${moduleName}/${action} 已提交到 EMQX`);
+            ws.send(JSON.stringify({
+              type: 'command-result',
+              success: true,
+              module: moduleName,
+              action: action,
+              message: `命令已发送 (${action})`
+            }));
+          }
+        });
+      } else if (msg.type === 'refresh') {
+        // refresh: 客户端请求重新推送指定模块的历史消息（用于切页时刷新）
+        const filterModule = msg.module;
+        const history = messages.filter(m => filterModule ? m.module === filterModule : true);
+        ws.send(JSON.stringify({ type: 'history', data: history }));
+        console.log(`[刷新] ✅ 已推送 ${history.length} 条历史消息${filterModule ? '（模块: ' + filterModule + '）' : ''}`);
       }
     } catch (e) {
       console.error('消息解析失败:', e);

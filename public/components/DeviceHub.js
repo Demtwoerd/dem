@@ -150,6 +150,20 @@
             `<path d="M18 34l2 4M24 34l2 4M30 34l2 4" stroke="url(#hub-ac)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>`
         },
         {
+          id: 'oled',
+          name: 'OLED 显示屏',
+          description: '远程切换页面 · 点亮/熄灭屏幕',
+          path: '/device/oled',
+          online: false,
+          icon: gradientDef('hub-oled') +
+            `<circle cx="24" cy="24" r="20" fill="url(#hub-oled)" fill-opacity="0.15" stroke="url(#hub-oled)" stroke-width="2"></circle>` +
+            `<rect x="12" y="16" width="24" height="14" rx="2" fill="url(#hub-oled)" fill-opacity="0.25" stroke="url(#hub-oled)" stroke-width="2"></rect>` +
+            `<line x1="14" y1="20" x2="26" y2="20" stroke="url(#hub-oled)" stroke-width="1.5" opacity="0.7"></line>` +
+            `<line x1="14" y1="23" x2="22" y2="23" stroke="url(#hub-oled)" stroke-width="1.5" opacity="0.55"></line>` +
+            `<line x1="14" y1="26" x2="30" y2="26" stroke="url(#hub-oled)" stroke-width="1.5" opacity="0.7"></line>` +
+            `<rect x="22" y="32" width="4" height="2" fill="url(#hub-oled)" fill-opacity="0.55"></rect>`
+        },
+        {
           id: 'warm-home',
           name: '温馨家的光',
           description: '柔和暖光 · 让家随你而动',

@@ -488,7 +488,7 @@
               <path d="M5 20c1.2-3.5 3.5-5.5 7-5.5s5.8 2 7 5.5"/>
               <circle cx="12" cy="8" r="0.8" fill="currentColor"/>
             </svg>
-            <input type="text" placeholder="请输入用户名" required />
+            <input type="text" placeholder="请输入用户名（3-20 位字母/数字/下划线）" required data-field="login-username" />
           </label>
 
           <label class="input-row">
@@ -498,7 +498,7 @@
               <circle cx="12" cy="15.5" r="1.3"/>
               <path d="M12 14v2"/>
             </svg>
-            <input type="password" placeholder="请输入密码" required />
+            <input type="password" placeholder="请输入密码（至少 8 位）" required data-field="login-password" />
           </label>
 
           <div class="form-extra">
@@ -522,7 +522,7 @@
               <path d="M5 20c1.2-3.5 3.5-5.5 7-5.5s5.8 2 7 5.5"/>
               <circle cx="12" cy="8" r="0.8" fill="currentColor"/>
             </svg>
-            <input type="text" placeholder="姓名" required />
+            <input type="text" placeholder="姓名（1-20 位中英文/数字）" required data-field="reg-name" />
           </label>
 
           <label class="input-row">
@@ -531,7 +531,7 @@
               <path d="M3 9h18"/>
               <path d="M7 13h4"/>
             </svg>
-            <input type="text" placeholder="用户名" required />
+            <input type="text" placeholder="用户名（3-20 位字母/数字/下划线）" required data-field="reg-username" />
           </label>
 
           <label class="input-row">
@@ -541,7 +541,7 @@
               <circle cx="12" cy="15.5" r="1.3"/>
               <path d="M12 14v2"/>
             </svg>
-            <input type="password" placeholder="请设置密码" required />
+            <input type="password" placeholder="密码（8-32 位，含大小写字母和数字）" required data-field="reg-password" />
           </label>
 
           <label class="input-row">
@@ -553,7 +553,7 @@
               <path d="M12 15h2"/>
               <circle cx="12" cy="15" r=".6" fill="currentColor"/>
             </svg>
-            <input type="password" placeholder="请再次确认密码" required />
+            <input type="password" placeholder="请再次确认密码" required data-field="reg-confirm" />
           </label>
 
           <button class="primary-btn" type="submit">立即注册</button>
@@ -573,62 +573,122 @@
   //   smarthome_token    (登录态标志)
   //   smarthome_username (顶部栏显示的用户名)
   //   smarthome_users    (注册用户列表：[{ username, password, name }])
-  function doAuthLogin(form) {
-    var inputs = form.querySelectorAll('input');
-    var username = (inputs[0].value || '').trim();
-    var password = (inputs[1].value || '').trim();
-    if (!username) { alert('请输入用户名'); return false; }
-    if (!password) { alert('请输入密码'); return false; }
+  // --- 通用字段 / 正则 / 错误提示（严格商业级校验） ---
+  var USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;              // 3-20 位字母/数字/下划线
+  var PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z0-9_!@#$%^&*]{8,32}$/; // 8-32 位，必须含大小写字母与数字
+  var NAME_RE     = /^[\u4e00-\u9fa5A-Za-z0-9_\- ]{1,20}$/; // 1-20 位中英文/数字/空格/下划线/连字符
 
-    // 登录态写入（与 LoginPage.js 一致）
+  function _loadUsers() {
+    try { return JSON.parse(localStorage.getItem('smarthome_users') || '[]'); }
+    catch (e) { return []; }
+  }
+  function _saveUsers(users) {
+    localStorage.setItem('smarthome_users', JSON.stringify(users));
+  }
+  function _showFieldError(form, fieldName, message) {
+    var target = form.querySelector('[data-field="' + fieldName + '"]');
+    if (!target) { alert(message); return; }
+    var parent = target.parentElement;
+    var tip = parent.querySelector('.auth-error-text');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'auth-error-text';
+      tip.style.cssText = 'color:#e53e3e;font-size:13px;margin-top:6px;line-height:1.4;';
+      parent.appendChild(tip);
+    }
+    tip.textContent = message;
+    target.style.borderColor = '#e53e3e';
+    target.focus();
+  }
+  function _clearFieldErrors(form) {
+    form.querySelectorAll('.auth-error-text').forEach(function(el){ el.remove(); });
+    form.querySelectorAll('input').forEach(function(el){ el.style.borderColor = ''; });
+  }
+  function _writeSession(username, name) {
     var token = 'token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
     localStorage.setItem('smarthome_token', token);
     localStorage.setItem('smarthome_username', username);
-    // 同时写入 auth_user 兼容字段，确保不同入口都能识别
     localStorage.setItem('auth_user', username);
-
-    // 跳转到 Vue SPA 首页（index.html）
-    window.location.href = '/index.html';
-    return false;
+    if (name) localStorage.setItem('auth_name', name);
   }
 
-  function doAuthRegister(form) {
-    var inputs = form.querySelectorAll('input');
-    var name     = (inputs[0].value || '').trim();
-    var username = (inputs[1].value || '').trim();
-    var password = (inputs[2].value || '').trim();
-    var confirm  = (inputs[3].value || '').trim();
+  // --- 登录：用户名 + 密码格式校验 + 用户存在性 + 密码匹配 ---
+  function doAuthLogin(form) {
+    _clearFieldErrors(form);
+    var usernameInput = form.querySelector('[data-field="login-username"]');
+    var passwordInput = form.querySelector('[data-field="login-password"]');
+    var username = (usernameInput ? usernameInput.value : '').trim();
+    var password = (passwordInput ? passwordInput.value : '').trim();
 
-    if (!username) { alert('请填写用户名'); return false; }
-    if (!password) { alert('请填写密码'); return false; }
-    if (password !== confirm) { alert('两次输入的密码不一致'); return false; }
+    if (!username)                   { _showFieldError(form, 'login-username', '请输入用户名'); return false; }
+    if (!USERNAME_RE.test(username)){ _showFieldError(form, 'login-username', '用户名必须为 3-20 位字母、数字或下划线'); return false; }
+    if (!password)                 { _showFieldError(form, 'login-password', '请输入密码'); return false; }
+    if (password.length < 8)      { _showFieldError(form, 'login-password', '密码至少 8 位'); return false; }
 
-    // 写入注册用户列表（与 RegisterPage.js 一致）
-    var users = [];
-    try { users = JSON.parse(localStorage.getItem('smarthome_users') || '[]'); } catch (e) {}
-    if (users.some(function(u) { return u.username === username; })) {
-      alert('该用户名已被注册，请直接登录');
+    var users = _loadUsers();
+    var user = users.find(function(u){ return u.username === username; });
+    if (!user) {
+      _showFieldError(form, 'login-username', '该账号尚未注册，请先注册');
       return false;
     }
-    users.push({ name: name, username: username, password: password, createdAt: new Date().toISOString() });
-    localStorage.setItem('smarthome_users', JSON.stringify(users));
+    if (user.password !== password) {
+      _showFieldError(form, 'login-password', '用户名或密码错误');
+      return false;
+    }
 
-    // 写入登录态
-    var token = 'token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
-    localStorage.setItem('smarthome_token', token);
-    localStorage.setItem('smarthome_username', username);
-    localStorage.setItem('auth_user', username);
-    localStorage.setItem('auth_name', name);
-
-    // 跳转到 Vue SPA 首页
+    _writeSession(user.username, user.name);
     window.location.href = '/index.html';
     return false;
   }
 
-  // 页面加载完成后给两个表单绑定 submit 处理
+  // --- 注册：姓名 + 用户名 + 密码 + 确认密码 + 用户名唯一 ---
+  function doAuthRegister(form) {
+    _clearFieldErrors(form);
+    var nameInput     = form.querySelector('[data-field="reg-name"]');
+    var usernameInput = form.querySelector('[data-field="reg-username"]');
+    var passwordInput = form.querySelector('[data-field="reg-password"]');
+    var confirmInput  = form.querySelector('[data-field="reg-confirm"]');
+    var name     = (nameInput ? nameInput.value : '').trim();
+    var username = (usernameInput ? usernameInput.value : '').trim();
+    var password = (passwordInput ? passwordInput.value : '').trim();
+    var confirm  = (confirmInput ? confirmInput.value : '').trim();
+
+    if (!name)                      { _showFieldError(form, 'reg-name',     '请填写姓名'); return false; }
+    if (!NAME_RE.test(name))         { _showFieldError(form, 'reg-name',     '姓名 1-20 位，仅支持中英文、数字、空格、下划线和连字符'); return false; }
+    if (!username)                  { _showFieldError(form, 'reg-username', '请填写用户名'); return false; }
+    if (!USERNAME_RE.test(username)){ _showFieldError(form, 'reg-username', '用户名必须为 3-20 位字母、数字或下划线'); return false; }
+    if (!password)                  { _showFieldError(form, 'reg-password', '请填写密码'); return false; }
+    if (!PASSWORD_RE.test(password)){ _showFieldError(form, 'reg-password', '密码 8-32 位，必须包含大小写字母和数字，可使用 _ ! @ # $ % ^ & *'); return false; }
+    if (!confirm)                   { _showFieldError(form, 'reg-confirm',  '请再次输入密码'); return false; }
+    if (password !== confirm)         { _showFieldError(form, 'reg-confirm',  '两次输入的密码不一致'); return false; }
+
+    var users = _loadUsers();
+    if (users.some(function(u){ return u.username === username; })) {
+      _showFieldError(form, 'reg-username', '该用户名已被注册，请直接登录或更换用户名');
+      return false;
+    }
+
+    users.push({ name: name, username: username, password: password, createdAt: new Date().toISOString() });
+    _saveUsers(users);
+    _writeSession(username, name);
+    window.location.href = '/index.html';
+    return false;
+  }
+
+  // --- 页面加载完成后给两个表单绑定 submit 处理；输入时清除对应字段的错误提示 ---
   document.addEventListener('DOMContentLoaded', function() {
     var loginForm = document.querySelector('.form-panel.login form');
     var registerForm = document.querySelector('.form-panel.register form');
+    [loginForm, registerForm].forEach(function(form){
+      if (!form) return;
+      form.querySelectorAll('input').forEach(function(input){
+        input.addEventListener('input', function(){
+          var tip = input.parentElement && input.parentElement.querySelector('.auth-error-text');
+          if (tip) tip.remove();
+          input.style.borderColor = '';
+        });
+      });
+    });
     if (loginForm) {
       loginForm.addEventListener('submit', function(ev) {
         ev.preventDefault();
