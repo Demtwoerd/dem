@@ -46,7 +46,7 @@
           <div
             v-for="module in modules"
             :key="module.id"
-            :class="['device-card', module.isAnimation && 'device-card-animation']"
+            class="device-card"
             @click="goToModule(module.path)"
           >
             <div class="device-header">
@@ -64,10 +64,7 @@
               <span :class="['status-tag', module.online ? 'connected' : 'disconnected']">
                 {{ module.online ? '在线' : '离线' }}
               </span>
-              <button
-                class="btn btn-primary"
-                @click.stop="goToModule(module.path)"
-              >
+              <button class="btn btn-primary" @click.stop="goToModule(module.path)">
                 进入模块
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="9 18 15 12 9 6"></polyline>
@@ -83,9 +80,6 @@
       const router = VueRouter.useRouter()
       let ws = null
 
-      // 统一图标渐变: B1B5E0 -> C4C4E8 (冷紫 -> 淡紫)
-      const gradientDef = (id) => `<defs><linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient></defs>`
-
       const modules = Vue.ref([
         {
           id: 'temp-humidity',
@@ -93,11 +87,7 @@
           description: 'AHT20 环境温湿度实时监测',
           path: '/device/temp-humidity',
           online: false,
-          icon: gradientDef('hub-temp') +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-temp)" fill-opacity="0.15" stroke="url(#hub-temp)" stroke-width="2"></circle>` +
-            `<path d="M24 14v20" stroke="url(#hub-temp)" stroke-width="2.2" stroke-linecap="round"></path>` +
-            `<circle cx="24" cy="38" r="5" fill="url(#hub-temp)" fill-opacity="0.3" stroke="url(#hub-temp)" stroke-width="2"></circle>` +
-            `<circle cx="24" cy="38" r="2" fill="url(#hub-temp)" fill-opacity="0.55"></circle>`
+          icon: '<defs><linearGradient id="hub-temp" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8C4C4"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-temp)" fill-opacity="0.15" stroke="url(#hub-temp)" stroke-width="2"></circle><path d="M24 14v20" stroke="url(#hub-temp)" stroke-width="3" stroke-linecap="round"></path><circle cx="24" cy="38" r="5" fill="url(#hub-temp)" fill-opacity="0.4" stroke="url(#hub-temp)" stroke-width="2"></circle><circle cx="24" cy="38" r="2" fill="url(#hub-temp)"></circle>'
         },
         {
           id: 'gas',
@@ -105,11 +95,7 @@
           description: 'MQ-2 可燃气体浓度与报警监测',
           path: '/device/gas',
           online: false,
-          icon: gradientDef('hub-gas') +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-gas)" fill-opacity="0.15" stroke="url(#hub-gas)" stroke-width="2"></circle>` +
-            `<path d="M18 30c2-4 10-4 12 0" fill="url(#hub-gas)" fill-opacity="0.3" stroke="url(#hub-gas)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>` +
-            `<path d="M20 24c1-2 7-2 8 0" fill="url(#hub-gas)" fill-opacity="0.25" stroke="url(#hub-gas)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>` +
-            `<circle cx="24" cy="16" r="2" fill="url(#hub-gas)" fill-opacity="0.55"></circle>`
+          icon: '<defs><linearGradient id="hub-gas" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8C4C4"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-gas)" fill-opacity="0.15" stroke="url(#hub-gas)" stroke-width="2"></circle><path d="M18 30c2-4 10-4 12 0" fill="url(#hub-gas)" fill-opacity="0.3" stroke="url(#hub-gas)" stroke-width="2"></path><path d="M20 24c1-2 7-2 8 0" fill="url(#hub-gas)" fill-opacity="0.2" stroke="url(#hub-gas)" stroke-width="2"></path><circle cx="24" cy="16" r="2" fill="url(#hub-gas)"></circle>'
         },
         {
           id: 'light',
@@ -117,12 +103,7 @@
           description: '人体感应 + 环境光线自动控制',
           path: '/device/light',
           online: false,
-          icon: gradientDef('hub-light') +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-light)" fill-opacity="0.15" stroke="url(#hub-light)" stroke-width="2"></circle>` +
-            `<circle cx="24" cy="22" r="8" fill="url(#hub-light)" fill-opacity="0.25" stroke="url(#hub-light)" stroke-width="2"></circle>` +
-            `<line x1="24" y1="32" x2="24" y2="36" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line>` +
-            `<line x1="18" y1="38" x2="30" y2="38" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line>` +
-            `<circle cx="24" cy="22" r="3" fill="url(#hub-light)" fill-opacity="0.55"></circle>`
+          icon: '<defs><linearGradient id="hub-light" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8C4C4"></stop><stop offset="100%" stop-color="#F7B8A8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-light)" fill-opacity="0.15" stroke="url(#hub-light)" stroke-width="2"></circle><circle cx="24" cy="22" r="8" fill="url(#hub-light)" fill-opacity="0.3" stroke="url(#hub-light)" stroke-width="2"></circle><line x1="24" y1="32" x2="24" y2="36" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><line x1="18" y1="38" x2="30" y2="38" stroke="url(#hub-light)" stroke-width="2" stroke-linecap="round"></line><circle cx="24" cy="22" r="3" fill="url(#hub-light)"></circle>'
         },
         {
           id: 'door',
@@ -130,11 +111,7 @@
           description: '智能门锁状态与开门记录',
           path: '/device/door',
           online: false,
-          icon: gradientDef('hub-door') +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-door)" fill-opacity="0.15" stroke="url(#hub-door)" stroke-width="2"></circle>` +
-            `<rect x="18" y="14" width="12" height="22" rx="1" fill="url(#hub-door)" fill-opacity="0.25" stroke="url(#hub-door)" stroke-width="2"></rect>` +
-            `<circle cx="27" cy="26" r="1.5" fill="url(#hub-door)" fill-opacity="0.65"></circle>` +
-            `<path d="M20 42h8" stroke="url(#hub-door)" stroke-width="2" stroke-linecap="round"></path>`
+          icon: '<defs><linearGradient id="hub-door" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-door)" fill-opacity="0.15" stroke="url(#hub-door)" stroke-width="2"></circle><rect x="18" y="14" width="12" height="22" rx="1" fill="url(#hub-door)" fill-opacity="0.2" stroke="url(#hub-door)" stroke-width="2"></rect><circle cx="27" cy="26" r="1.5" fill="url(#hub-door)"></circle><path d="M20 42h8" stroke="url(#hub-door)" stroke-width="2" stroke-linecap="round"></path>'
         },
         {
           id: 'ac',
@@ -142,39 +119,11 @@
           description: '运行模式、设定温度远程控制',
           path: '/device/ac',
           online: false,
-          icon: gradientDef('hub-ac') +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-ac)" fill-opacity="0.15" stroke="url(#hub-ac)" stroke-width="2"></circle>` +
-            `<rect x="12" y="16" width="24" height="12" rx="2" fill="url(#hub-ac)" fill-opacity="0.25" stroke="url(#hub-ac)" stroke-width="2"></rect>` +
-            `<line x1="15" y1="22" x2="33" y2="22" stroke="url(#hub-ac)" stroke-width="1.8" stroke-linecap="round"></line>` +
-            `<line x1="18" y1="20" x2="21" y2="20" stroke="url(#hub-ac)" stroke-width="1.8" stroke-linecap="round"></line>` +
-            `<path d="M18 34l2 4M24 34l2 4M30 34l2 4" stroke="url(#hub-ac)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>`
-        },
-        {
-          id: 'warm-home',
-          name: '温馨家的光',
-          description: '柔和暖光 · 让家随你而动',
-          path: '/',
-          online: true,
-          isAnimation: true,
-          icon: `<defs>` +
-            `<linearGradient id="hub-warm" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient>` +
-            `<radialGradient id="hub-glow" cx="50%" cy="50%" r="45%"><stop offset="0%" stop-color="#B1B5E0" stop-opacity="0.55"></stop><stop offset="60%" stop-color="#B1B5E0" stop-opacity="0.2"></stop><stop offset="100%" stop-color="#B1B5E0" stop-opacity="0"></stop></radialGradient>` +
-            `</defs>` +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-glow)" class="animation-icon-glow"></circle>` +
-            `<circle cx="24" cy="24" r="20" fill="url(#hub-warm)" fill-opacity="0.15" stroke="url(#hub-warm)" stroke-width="2"></circle>` +
-            `<g class="house-svg">` +
-              `<path d="M14 26 L14 38 L34 38 L34 26" fill="url(#hub-warm)" fill-opacity="0.25" stroke="url(#hub-warm)" stroke-width="2" stroke-linejoin="round"></path>` +
-              `<path d="M12 27 L24 16 L36 27" fill="url(#hub-warm)" fill-opacity="0.3" stroke="url(#hub-warm)" stroke-width="2" stroke-linejoin="round"></path>` +
-              `<rect x="22" y="30" width="4" height="8" rx="0.5" class="door-knob" fill="url(#hub-warm)" fill-opacity="0.55"></rect>` +
-              `<rect x="16" y="28" width="4" height="4" class="window" fill="url(#hub-warm)" fill-opacity="0.75"></rect>` +
-              `<rect x="28" y="28" width="4" height="4" class="window window-right" fill="url(#hub-warm)" fill-opacity="0.75"></rect>` +
-            `</g>` +
-            `<circle cx="36" cy="16" r="3" class="sun" fill="url(#hub-warm)" fill-opacity="0.4" stroke="url(#hub-warm)" stroke-width="1.8"></circle>` +
-            `<g class="cloud cloud-1" opacity="0.55"><ellipse cx="14" cy="34" rx="4" ry="2.2" fill="#B1B5E0" fill-opacity="0.35"></ellipse></g>` +
-            `<g class="cloud cloud-2" opacity="0.7"><ellipse cx="37" cy="38" rx="3" ry="1.7" fill="#B1B5E0" fill-opacity="0.35"></ellipse></g>`
+          icon: '<defs><linearGradient id="hub-ac" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hub-ac)" fill-opacity="0.15" stroke="url(#hub-ac)" stroke-width="2"></circle><rect x="12" y="16" width="24" height="12" rx="2" fill="url(#hub-ac)" fill-opacity="0.2" stroke="url(#hub-ac)" stroke-width="2"></rect><line x1="15" y1="22" x2="33" y2="22" stroke="url(#hub-ac)" stroke-width="1.5"></line><line x1="18" y1="20" x2="21" y2="20" stroke="url(#hub-ac)" stroke-width="1.5"></line><path d="M18 34l2 4M24 34l2 4M30 34l2 4" stroke="url(#hub-ac)" stroke-width="2" stroke-linecap="round"></path>'
         }
       ])
 
+      // 根据服务端推送更新各模块在线状态
       function updateModuleStatus(statusData) {
         modules.value.forEach((m) => {
           if (statusData[m.id]) {
@@ -183,51 +132,55 @@
         })
       }
 
+      // 检查系统整体连接状态（只要有一个设备在线就判定系统正常）
       function updateSystemConnected() {
         isConnected.value = modules.value.some(m => m.online)
       }
 
+      // 建立 WebSocket 连接
       function connectWebSocket() {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-        ws = new WebSocket(`${protocol}//${window.location.host}`)
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${protocol}//${window.location.host}`);
 
         ws.onopen = () => {
-          console.log('[DeviceHub] WebSocket 已连接')
-        }
+          console.log('[DeviceHub] WebSocket 已连接');
+        };
 
         ws.onmessage = (event) => {
           try {
-            const msg = JSON.parse(event.data)
+            const msg = JSON.parse(event.data);
             if (msg.type === 'status') {
-              updateModuleStatus(msg.data)
-              updateSystemConnected()
+              updateModuleStatus(msg.data);
+              updateSystemConnected();
             }
           } catch (e) {
-            console.error('[DeviceHub] 消息解析失败:', e)
+            console.error('[DeviceHub] 消息解析失败:', e);
           }
-        }
+        };
 
         ws.onclose = () => {
-          console.log('[DeviceHub] WebSocket 已断开，3秒后重连...')
-          isConnected.value = false
-          setTimeout(connectWebSocket, 3000)
-        }
+          console.log('[DeviceHub] WebSocket 已断开，3秒后重连...');
+          isConnected.value = false;
+          setTimeout(connectWebSocket, 3000);
+        };
 
         ws.onerror = (err) => {
-          console.error('[DeviceHub] WebSocket 错误:', err)
-        }
+          console.error('[DeviceHub] WebSocket 错误:', err);
+        };
       }
 
+      // 组件挂载时启动连接
       Vue.onMounted(() => {
-        connectWebSocket()
-      })
+        connectWebSocket();
+      });
 
+      // 组件卸载时关闭连接
       Vue.onBeforeUnmount(() => {
         if (ws) {
-          ws.close()
-          ws = null
+          ws.close();
+          ws = null;
         }
-      })
+      });
 
       function goToModule(path) {
         router.push(path)

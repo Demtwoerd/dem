@@ -1,4 +1,6 @@
 const routes = [
+  { path: '/login', name: 'Login', component: LoginPage },
+  { path: '/register', name: 'Register', component: RegisterPage },
   { path: '/', name: 'Home', component: HomePage },
   { path: '/device', name: 'DeviceHub', component: DeviceHub },
   { path: '/device/temp-humidity', name: 'TempHumidityModule', component: TempHumidityModule },
@@ -14,25 +16,37 @@ const router = VueRouter.createRouter({
 })
 
 // 路由守卫：检查登录状态
-// 1) 未登录访问任何业务页 -> 跳 /auth.html（独立登录页）
-// 2) 已登录 -> 正常访问
-// 兼容两套登录态字段：smarthome_token 与 auth_user
+// 1) 访问登录/注册页：已登录 -> 跳首页；未登录 -> 正常访问
+// 2) 访问其他页面：已登录 -> 正常访问；未登录 -> 跳登录页
+// 兼容两套登录态字段：smarthome_token（Vue组件登录）与 auth_user（auth.html 登录）
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('smarthome_token')
   const user = localStorage.getItem('auth_user')
   const isLoggedIn = !!(token || user)
+  const isAuthPage = to.path === '/login' || to.path === '/register'
 
-  if (isLoggedIn) {
-    next()
+  if (isAuthPage) {
+    if (isLoggedIn) {
+      next('/')
+    } else {
+      next()
+    }
   } else {
-    window.location.href = '/auth.html'
+    if (isLoggedIn) {
+      next()
+    } else {
+      next('/login')
+    }
   }
 })
 
-// 根组件：统一布局（登录页已移除，改为独立 HTML）
+// 根组件：登录/注册页使用独立全屏布局，其余页面保留原布局
 const App = Vue.defineComponent({
   template: `
-    <div class="app-container">
+    <div v-if="isAuthPage" class="auth-wrapper">
+      <router-view />
+    </div>
+    <div v-else class="app-container">
       <app-header />
       <main class="main-content">
         <router-view />
@@ -41,6 +55,12 @@ const App = Vue.defineComponent({
   `,
   components: {
     'app-header': AppHeader
+  },
+  computed: {
+    isAuthPage() {
+      const path = this.$route.path
+      return path === '/login' || path === '/register'
+    }
   }
 })
 

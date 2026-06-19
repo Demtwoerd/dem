@@ -97,11 +97,6 @@ body::after {
 }
 
 /* 浅色背景光球缓慢位移动画 */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 @keyframes soft-glow {
   0%, 100% {
     background-position: 15% 25%, 78% 75%, 18% 80%, 82% 22%;
@@ -429,61 +424,6 @@ body::after {
 .header-right .status-tag.disconnected .dot {
   background: #E8A5A5;
   animation: none;
-}
-
-/* 右上角用户信息区：头像 + 用户名 + 退出登录 */
-.user-section {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 6px 6px 14px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.85) 0%, rgba(248, 246, 242, 0.75) 100%);
-  border: 1px solid rgba(177, 181, 224, 0.18);
-  border-radius: 26px;
-  box-shadow: 0 3px 10px rgba(142, 148, 210, 0.08);
-}
-
-.user-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.user-icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.user-name {
-  font-size: 14px;
-  color: #5A5A7A;
-  max-width: 80px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.logout-btn {
-  padding: 6px 14px;
-  font-size: 13px;
-  color: #8E94D2;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(142, 148, 210, 0.25);
-  border-radius: 18px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.logout-btn:hover {
-  color: #F7B8A8;
-  border-color: rgba(247, 184, 168, 0.35);
-  background: rgba(247, 184, 168, 0.08);
 }
 
 .time-label {
@@ -4752,8 +4692,8 @@ button.btn:disabled {
 .device-hub-page .page-header-card::before {
   /* ����ϸ�����ĸ߶� */
   height: 4px;
-  background: linear-gradient(90deg, rgba(177, 181, 224, 0.55), rgba(196, 196, 232, 0.7), rgba(142, 148, 210, 0.45));
-  opacity: 0.75;
+  background: linear-gradient(90deg, rgba(244, 198, 168, 0.7), rgba(184, 181, 224, 0.7), rgba(247, 184, 168, 0.5));
+  opacity: 0.65;
 }
 
 .device-hub-page .page-header {
@@ -4889,7 +4829,7 @@ button.btn:disabled {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, rgba(177, 181, 224, 0.45), rgba(196, 196, 232, 0.55), rgba(142, 148, 210, 0.35));
+  background: linear-gradient(90deg, rgba(244, 198, 168, 0.45), rgba(184, 181, 224, 0.55), rgba(247, 184, 168, 0.35));
   opacity: 0.8;
 }
 
@@ -4925,7 +4865,7 @@ button.btn:disabled {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: linear-gradient(145deg, rgba(177, 181, 224, 0.22), rgba(196, 196, 232, 0.18));
+  background: linear-gradient(145deg, rgba(244, 198, 168, 0.20), rgba(184, 181, 224, 0.18));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4958,8 +4898,8 @@ button.btn:disabled {
 .device-hub-page .device-preview {
   padding: 12px 14px;
   border-radius: 12px;
-  background: linear-gradient(145deg, rgba(177, 181, 224, 0.10), rgba(196, 196, 232, 0.08));
-  border: 1px solid rgba(177, 181, 224, 0.18);
+  background: linear-gradient(145deg, rgba(184, 181, 224, 0.08), rgba(247, 184, 168, 0.06));
+  border: 1px solid rgba(184, 181, 224, 0.16);
   margin-bottom: 16px;
   position: relative;
   z-index: 1;
@@ -5004,12 +4944,12 @@ button.btn:disabled {
 }
 
 .device-hub-page .device-footer .status-tag.connected {
-  background: linear-gradient(145deg, rgba(177, 181, 224, 0.24), rgba(196, 196, 232, 0.22));
+  background: linear-gradient(145deg, rgba(244, 198, 168, 0.24), rgba(184, 181, 224, 0.22));
   color: #5A64B0;
 }
 
 .device-hub-page .device-footer .status-tag.connected::before {
-  background: linear-gradient(145deg, #8E94D2, #B1B5E0);
+  background: linear-gradient(145deg, #8E94D2, #F7B8A8);
   box-shadow: 0 0 6px rgba(142, 148, 210, 0.45);
   animation: pulse-dot 2s ease-in-out infinite;
 }
@@ -5042,112 +4982,20 @@ button.btn:disabled {
 
 /* ---------- 7) "��ܰС��"������Ƭ����������Ƭ�ߴ���ȫһ�� ---------- */
 .device-hub-page .device-card-animation {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(248, 246, 242, 0.88));
-  border: 1px solid rgba(177, 181, 224, 0.22);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(255, 246, 240, 0.90));
+  border: 1px solid rgba(247, 184, 168, 0.30);
   box-shadow:
-    0 2px 10px rgba(177, 181, 224, 0.10),
+    0 2px 10px rgba(247, 184, 168, 0.10),
     0 10px 28px rgba(177, 181, 224, 0.12);
 }
 
 .device-hub-page .device-card-animation .device-icon {
-  background: linear-gradient(145deg, rgba(177, 181, 224, 0.18), rgba(196, 196, 232, 0.20));
+  background: linear-gradient(145deg, rgba(247, 184, 168, 0.22), rgba(244, 198, 168, 0.18));
 }
 
 .device-hub-page .device-card-animation .device-icon svg {
   width: 32px;
   height: 32px;
-}
-
-/* ---------- 6) 温馨模块 SVG 动画：呼吸光晕、窗户闪烁、阳光脉动、云朵漂移 ---------- */
-@keyframes glow-pulse {
-  0%, 100% { opacity: 0.4; transform-origin: center; }
-  50% { opacity: 0.95; }
-}
-
-@keyframes house-sway {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.5px); }
-}
-
-@keyframes window-twinkle {
-  0%, 100% { opacity: 0.75; }
-  50% { opacity: 1; }
-}
-
-@keyframes window-twinkle-alt {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.75; }
-}
-
-@keyframes door-knob-pulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 0.9; }
-}
-
-@keyframes sun-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.55; }
-  50% { transform: scale(1.18); opacity: 0.85; }
-}
-
-@keyframes cloud-float {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(5px); }
-  100% { transform: translateX(0); }
-}
-
-@keyframes cloud-float-alt {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(-4px); }
-  100% { transform: translateX(0); }
-}
-
-.device-hub-page .device-card-animation .animation-icon-glow {
-  animation: glow-pulse 2.8s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.device-hub-page .device-card-animation .house-svg {
-  animation: house-sway 4s ease-in-out infinite;
-  transform-origin: center bottom;
-}
-
-.device-hub-page .device-card-animation .window {
-  animation: window-twinkle 1.8s ease-in-out infinite;
-}
-
-.device-hub-page .device-card-animation .window-right {
-  animation: window-twinkle-alt 2.2s ease-in-out infinite;
-}
-
-.device-hub-page .device-card-animation .door-knob {
-  animation: door-knob-pulse 2.4s ease-in-out infinite;
-}
-
-.device-hub-page .device-card-animation .sun {
-  animation: sun-pulse 3s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.device-hub-page .device-card-animation .cloud-1 {
-  animation: cloud-float 5s ease-in-out infinite;
-}
-
-.device-hub-page .device-card-animation .cloud-2 {
-  animation: cloud-float-alt 6s ease-in-out infinite;
-}
-
-/* 温馨标签：统一冷紫色调 */
-.device-hub-page .warm-badge {
-  padding: 8px 16px;
-  font-size: 13px;
-  color: #6A70B8;
-  background: linear-gradient(135deg, rgba(177, 181, 224, 0.18) 0%, rgba(196, 196, 232, 0.14) 100%);
-  border: 1px solid rgba(177, 181, 224, 0.35);
-  border-radius: 14px;
-  letter-spacing: 0.5px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* ---------- ����㶯����ͳһ���壬�����ظ��� ---------- */

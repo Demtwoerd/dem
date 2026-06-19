@@ -156,36 +156,8 @@
                   查看全部记录
                 </button>
               </div>
-              <!-- 正在发送中：旋转齿轮图标 + 浅紫底 -->
-              <div v-if="doorControlMessage && doorControlSuccess === null" style="margin-top:10px; padding:10px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(177,181,224,0.18), rgba(196,196,232,0.12)); border:1px solid rgba(177,181,224,0.30); color:#4A4A6A; display:flex; align-items:center; gap:10px;">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6A70B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1.4s linear infinite; flex-shrink:0;">
-                  <circle cx="12" cy="12" r="3" fill="#6A70B8" fill-opacity="0.2"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"></path>
-                </svg>
-                <span style="font-weight:500;">{{ doorControlMessage }}</span>
-              </div>
-              <!-- 成功：对勾盾牌图标 + 冷紫底 -->
-              <div v-else-if="doorControlMessage && doorControlSuccess === true" style="margin-top:10px; padding:10px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(177,181,224,0.22), rgba(142,148,210,0.16)); border:1px solid rgba(142,148,210,0.38); color:#3A3F6A; display:flex; align-items:center; gap:10px; box-shadow:0 2px 8px rgba(142,148,210,0.15);">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" style="flex-shrink:0;">
-                  <defs>
-                    <linearGradient id="door-success-g" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#6A70B8"></stop>
-                      <stop offset="100%" stop-color="#8E94D2"></stop>
-                    </linearGradient>
-                  </defs>
-                  <path d="M12 2 L21 6 v6 c0 5 -4 9 -9 10 C7 21 3 17 3 12 V6 Z" fill="url(#door-success-g)" fill-opacity="0.22" stroke="url(#door-success-g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <polyline points="7.5 12.5 11 16 17 9.5" fill="none" stroke="#5A64B0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
-                </svg>
-                <span style="font-weight:600;">{{ doorControlMessage }}</span>
-              </div>
-              <!-- 失败/超时：警告三角图标 + 暖橙浅底 -->
-              <div v-else-if="doorControlMessage && doorControlSuccess === false" style="margin-top:10px; padding:10px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(247,184,168,0.20), rgba(232,196,196,0.14)); border:1px solid rgba(232,196,196,0.42); color:#7A4A3A; display:flex; align-items:center; gap:10px;">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" style="flex-shrink:0;">
-                  <path d="M12 3 L22 20 H2 Z" fill="#E8A594" fill-opacity="0.28" stroke="#E8A594" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <line x1="12" y1="9" x2="12" y2="14" stroke="#C97A5A" stroke-width="2.2" stroke-linecap="round"></line>
-                  <circle cx="12" cy="17" r="1.2" fill="#C97A5A"></circle>
-                </svg>
-                <span style="font-weight:500;">{{ doorControlMessage }}</span>
+              <div v-if="doorControlMessage" style="margin-top:10px; padding:8px 12px; border-radius:6px; font-size:13px; background:rgba(177,181,224,0.12); border:1px solid rgba(177,181,224,0.25); color:#4A4A6A;">
+                <span>{{ doorControlSuccess ? '✅ ' : '❌ ' }}{{ doorControlMessage }}</span>
               </div>
             </div>
           </div>
@@ -728,7 +700,7 @@
 
         isSendingDoor.value = true
         doorControlMessage.value = '正在发送开门命令...'
-        doorControlSuccess.value = null
+        doorControlSuccess.value = true
         doorModule.displayValue = '等待设备响应...'
 
         try {
@@ -737,18 +709,9 @@
           doorControlMessage.value = '发送失败: ' + e.message
           doorControlSuccess.value = false
           doorModule.displayValue = '发送失败'
-          isSendingDoor.value = false
-          return
         }
 
-        // 10 秒超时容错：若一直没收到 door-control-result 则提示超时并恢复按钮
-        if (doorMsgTimer) clearTimeout(doorMsgTimer)
-        doorMsgTimer = setTimeout(() => {
-          doorControlMessage.value = '请求超时，请重试'
-          doorControlSuccess.value = false
-          isSendingDoor.value = false
-          setTimeout(() => { doorControlMessage.value = '' }, 3000)
-        }, 10000)
+        setTimeout(() => { isSendingDoor.value = false }, 500)
       }
 
       function adjustTemp(delta) {
@@ -845,19 +808,16 @@
                 m.displayValue = '暂无数据'
               })
             } else if (data.type === 'door-control-result') {
-              // 首页门禁控制命令的回传结果：成功显示"成功开门"，失败显示错误信息
-              isSendingDoor.value = false  // 按钮恢复为"开门"
+              // 首页门禁控制命令的回传结果
+              doorControlMessage.value = data.message
+              doorControlSuccess.value = data.success
               if (data.success) {
-                doorControlMessage.value = '成功开门'
-                doorControlSuccess.value = true
-                doorModule.displayValue = '远程开门命令已发送'
+                doorModule.displayValue = data.cmd === 'open' ? '远程开门命令已发送' : '远程关门命令已发送'
               } else {
-                doorControlMessage.value = data.message || '发送失败，请稍后重试'
-                doorControlSuccess.value = false
                 doorModule.displayValue = '发送失败'
               }
               if (doorMsgTimer) clearTimeout(doorMsgTimer)
-              doorMsgTimer = setTimeout(() => { doorControlMessage.value = '' }, 3000)
+              doorMsgTimer = setTimeout(() => { doorControlMessage.value = '' }, 5000)
             }
           } catch (e) {
             console.error('HomePage WebSocket 消息解析失败:', e)
