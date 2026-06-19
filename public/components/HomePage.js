@@ -224,10 +224,107 @@
             </div>
           </div>
         </div>
+
+        <!-- 底部系统概览 -->
+        <div class="overview-row">
+          <div class="overview-item">
+            <div class="overview-icon" style="background: linear-gradient(135deg, rgba(177,181,224,0.2), rgba(196,196,232,0.12));">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#878CB5" stroke-width="1.8" stroke-linecap="round">
+                <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                <line x1="8" y1="20" x2="16" y2="20"></line>
+                <line x1="12" y1="16" x2="12" y2="20"></line>
+              </svg>
+            </div>
+            <div class="overview-info">
+              <div class="overview-label">在线设备</div>
+              <div class="overview-value">{{ onlineCount }}<span class="overview-unit">/ 5 台</span></div>
+            </div>
+          </div>
+
+          <div class="overview-item">
+            <div class="overview-icon" style="background: linear-gradient(135deg, rgba(232,196,196,0.2), rgba(247,184,168,0.12));">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#C88D7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+              </svg>
+            </div>
+            <div class="overview-info">
+              <div class="overview-label">环境温度</div>
+              <div v-if="acCurrentTemp !== '--'" class="overview-value">{{ acCurrentTemp }}<span class="overview-unit">°C</span></div>
+              <div v-else class="overview-value overview-empty">暂无数据</div>
+            </div>
+          </div>
+
+          <div class="overview-item">
+            <div class="overview-icon" style="background: linear-gradient(135deg, rgba(177,181,224,0.2), rgba(196,196,232,0.12));">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#878CB5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 018 0v3"></path>
+                <circle cx="12" cy="15" r="1.2" fill="#878CB5" stroke="none"></circle>
+              </svg>
+            </div>
+            <div class="overview-info">
+              <div class="overview-label">今日开门</div>
+              <div v-if="doorRecords.length > 0" class="overview-value">{{ doorRecords.length }}<span class="overview-unit">次</span></div>
+              <div v-else class="overview-value overview-empty">暂无数据</div>
+            </div>
+          </div>
+
+          <div class="overview-item">
+            <div class="overview-icon" :class="isSendingDoor ? 'pulse' : ''" style="background: linear-gradient(135deg, rgba(247,184,168,0.24), rgba(232,196,196,0.12));">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#C88D7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a6 6 0 016 6c0 4-6 10-6 10S6 12 6 8a6 6 0 016-6z"></path>
+                <circle cx="12" cy="8" r="1.8" fill="#C88D7A" stroke="none"></circle>
+              </svg>
+            </div>
+            <div class="overview-info">
+              <div class="overview-label">门禁状态</div>
+              <div v-if="doorModule.latestData" class="overview-value"><span :class="['status-pill-v2', doorModule.online ? 'online' : 'offline']">{{ doorLockState }}</span></div>
+              <div v-else class="overview-value overview-empty">暂无数据</div>
+            </div>
+          </div>
+
+          <div class="overview-item overview-item-wide">
+            <div class="overview-icon" style="background: linear-gradient(135deg, rgba(232,196,196,0.2), rgba(247,184,168,0.12));">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#C88D7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h4l3-8 4 16 3-8h4"></path>
+              </svg>
+            </div>
+            <div class="overview-info">
+              <div class="overview-label">实时消息</div>
+              <div v-if="messageCount > 0" class="overview-value">{{ messageCount }}<span class="overview-unit">条 / 近 60 秒</span></div>
+              <div v-else class="overview-value overview-empty">暂无数据</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部 footer -->
+        <div class="home-footer">
+          <span>© OpenHarmony 家居控制中心 · 基于鸿蒙操作系统</span>
+          <span class="footer-sep">·</span>
+          <span>版本 v1.0</span>
+        </div>
       </div>
     `,
     setup() {
-      const messageCount = Vue.ref(0)
+      // 最近 60 秒内收到的消息时间戳列表（仅保留时间戳）
+      const recentMessages = Vue.ref([])
+      const messageCount = Vue.computed(() => recentMessages.value.length)
+
+      // 把一条消息加入最近 60 秒列表（消息对象里的 id 是 Date.now() 毫秒时间戳）
+      function pushRecentMessage(msg) {
+        if (!msg) return
+        const ts = (msg.id && Number.isFinite(msg.id)) ? msg.id : Date.now()
+        recentMessages.value.push(ts)
+        _cleanupOldMessages()
+      }
+      function _cleanupOldMessages() {
+        const cutoff = Date.now() - 60 * 1000
+        while (recentMessages.value.length && recentMessages.value[0] < cutoff) {
+          recentMessages.value.shift()
+        }
+      }
+
       const isConnected = Vue.ref(false)
       const currentTime = Vue.ref('')
       const router = VueRouter.useRouter()
@@ -355,6 +452,12 @@
       })
 
       const acModeText = Vue.computed(() => acModes[acModeIndex.value])
+
+      // 总在线设备数
+      const onlineCount = Vue.computed(() => {
+        const all = [tempHumidityModule, gasModule, lightModule, doorModule, acModule]
+        return all.filter(m => m.online).length
+      })
 
       // 当前室温：从温湿度传感器模块的真实数据读取，没有数据不显示假数据
       const acCurrentTemp = Vue.computed(() => {
@@ -499,12 +602,13 @@
 
         const now = new Date()
         // 支持多种真实设备上报格式：
-        // 1. 状态上报: { time, type, terminal, uid, ... }
+        // 1. 硬件主动上报: { time, type, terminal, uid, ... }（class/iot26/checkin 主题）
+        //    示例：{"time":"08:55:01","type":"open","terminal":"NFC","uid":"0200A4040007D276000085010100"}
         // 2. 老格式: { method, user, ... }
         let method = '未知'
         let user = '设备'
 
-        // terminal/method/lockMethod 字段
+        // terminal/method/lockMethod 字段（NFC / 密码 / 指纹 等）
         if (payload.terminal !== undefined) {
           method = payload.terminal
         } else if (payload.method !== undefined) {
@@ -513,9 +617,15 @@
           method = payload.lockMethod
         }
 
-        // user 字段: uid -> user -> staffName -> 设备
+        // user 字段: uid（完整展示，如 NFC UID） -> user -> staffName -> 设备
         if (payload.uid !== undefined) {
-          user = '卡号 ' + String(payload.uid).substring(0, 8)
+          const uidStr = String(payload.uid)
+          // 超过 16 位时首尾展示，避免卡片过长
+          if (uidStr.length > 16) {
+            user = uidStr.substring(0, 10) + '…' + uidStr.substring(uidStr.length - 4)
+          } else {
+            user = uidStr
+          }
         } else if (payload.user !== undefined) {
           user = payload.user
         } else if (payload.staffName !== undefined) {
@@ -524,7 +634,8 @@
 
         // 如果有 type（open/close），补充到 method 中
         if (payload.type !== undefined) {
-          method = method + '（' + (payload.type === 'open' ? '开门' : payload.type === 'close' ? '关门' : payload.type) + '）'
+          const typeMap = { 'open': '开门', 'close': '关门' }
+          method = method + ' · ' + (typeMap[payload.type] || payload.type)
         }
 
         const record = {
@@ -622,6 +733,8 @@
         const m = String(now.getMinutes()).padStart(2, '0')
         const s = String(now.getSeconds()).padStart(2, '0')
         currentTime.value = `${h}:${m}:${s}`
+        // 顺带清理超过 60 秒的实时消息计数
+        _cleanupOldMessages()
       }
 
       function initWebSocket() {
@@ -637,7 +750,15 @@
             const data = JSON.parse(event.data)
             const allModules = [tempHumidityModule, gasModule, lightModule, doorModule, acModule]
             if (data.type === 'history') {
-              messageCount.value = data.data.length
+              // 只把"最近 60 秒内"的历史消息计入"实时消息"列表
+              const now = Date.now()
+              for (let i = 0; i < data.data.length; i++) {
+                const msg = data.data[i]
+                const ts = (msg.id && Number.isFinite(msg.id)) ? msg.id : now
+                if (now - ts < 60 * 1000) {
+                  pushRecentMessage(msg)
+                }
+              }
               const byModule = {}
               for (let i = data.data.length - 1; i >= 0; i--) {
                 const msg = data.data[i]
@@ -660,7 +781,7 @@
                 }
               })
             } else if (data.type === 'new') {
-              messageCount.value++
+              pushRecentMessage(data.data)
               if (data.data && data.data.module) {
                 const mod = allModules.find(m => m.id === data.data.module)
                 if (mod) {
@@ -681,7 +802,7 @@
                 })
               }
             } else if (data.type === 'cleared') {
-              messageCount.value = 0
+              recentMessages.value = []
               allModules.forEach((m) => {
                 m.latestData = null
                 m.displayValue = '暂无数据'
@@ -743,6 +864,7 @@
         acPower,
         acModeText,
         acCurrentTemp,
+        onlineCount,
         acTargetTemp,
         showDetailModal,
         activeModule,

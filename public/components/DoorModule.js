@@ -306,9 +306,9 @@
             let method = '未知'
             let user = '设备'
 
-            // lockState 解析：优先 type，最后 lockState/state
+            // lockState 解析：优先 type（硬件主动上报：open/close）
             if (p.type !== undefined) {
-              lockState = p.type === 'open' ? '已开锁' : p.type === 'close' ? '已锁定' : '未知'
+              lockState = p.type === 'open' ? '已开锁' : p.type === 'close' ? '已锁定' : p.type
               if (p.terminal !== undefined) method = p.terminal
               else if (p.method !== undefined) method = p.method
             } else {
@@ -318,8 +318,15 @@
             }
 
             // user 字段：uid -> user -> staffName -> 设备
-            if (p.uid !== undefined) user = '卡号 ' + String(p.uid).substring(0, 8)
-            else if (p.user !== undefined) user = p.user
+            if (p.uid !== undefined) {
+              const uidStr = String(p.uid)
+              // 超过 16 位时首尾展示，避免表格过宽
+              if (uidStr.length > 16) {
+                user = uidStr.substring(0, 10) + '…' + uidStr.substring(uidStr.length - 4)
+              } else {
+                user = uidStr
+              }
+            } else if (p.user !== undefined) user = p.user
             else if (p.staffName !== undefined) user = p.staffName
 
             return { lockState: lockState, method: method, user: user, time: p.time || msg.timestamp, _key: msg.id }

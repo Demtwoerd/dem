@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1200" />
+<title>OpenHarmony 智能家居 · 登录 / 注册</title>
+<style>
+  /* ========== 色卡变量 ========== */
+  :root {
+    --soft-periwinkle: #D8D8F0;      /* 浅薰衣草紫 */
+    --periwinkle: #8E94D2;            /* 淡紫 */
+    --peach-fuzz: #F4C6A8;            /* 蜜桃暖杏 */
+    --antique-white: #F5F0E8;         /* 奶米白 */
+    --classic-white: #FFFFFF;         /* 纯白 */
+    --ink-soft: #7A7A9A;              /* 文字柔色 */
+    --ink-strong: #5A5A7A;            /* 文字深色 */
+    --ink-mute: #9A9AB5;              /* 文字极淡 */
+    --ease: cubic-bezier(.65, .02, .3, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink-soft);
+    background: linear-gradient(120deg,
+      rgba(216, 216, 240, .75) 0%,
+      rgba(245, 240, 232, .45) 45%,
+      rgba(244, 198, 168, .72) 100%);
+    overflow-x: hidden;
+  }
+
+  /* ========== 背景装饰：3 个柔光呼吸球 ========== */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-orb.orb-1 {
+    top: -12%; left: -10%;
+    width: 52vw; height: 52vw;
+    background: radial-gradient(circle, rgba(216,216,240,.9) 0%, transparent 70%);
+    animation: orbA 14s ease-in-out infinite;
+  }
+  .bg-orb.orb-2 {
+    bottom: -16%; right: -8%;
+    width: 56vw; height: 56vw;
+    background: radial-gradient(circle, rgba(244,198,168,.85) 0%, transparent 70%);
+    animation: orbB 16s ease-in-out infinite;
+  }
+  .bg-orb.orb-3 {
+    top: 40%; left: 50%;
+    width: 34vw; height: 34vw;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,255,255,.55) 0%, transparent 70%);
+    animation: orbC 18s ease-in-out infinite;
+  }
+  @keyframes orbA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6%,8%) scale(1.08); } }
+  @keyframes orbB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-8%,-6%) scale(1.1); } }
+  @keyframes orbC { 0%,100% { opacity: .55; } 50% { opacity: .85; } }
+
+  /* ========== 主舞台：异形圆角左右拼接卡片 ========== */
+  .stage {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    z-index: 2;
+  }
+
+  .auth-card {
+    position: relative;
+    width: 1060px;
+    max-width: 95%;
+    height: 560px;
+    background: var(--classic-white);
+    border-radius: 44px;
+    box-shadow:
+      0 12px 44px rgba(142,148,210,.22),
+      0 4px 16px rgba(244,198,168,.16),
+      inset 0 1px 2px rgba(255,255,255,.9);
+    overflow: hidden;
+    display: flex;
+    /* 新拟态内发光边 */
+    border: 1px solid rgba(142,148,210,.14);
+  }
+
+  /* === 左侧（渐变侧边栏）：异形圆角，浮在表单上方滑动 === */
+  .auth-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 44%;
+    height: 100%;
+    background: linear-gradient(135deg,
+      var(--soft-periwinkle) 0%,
+      var(--peach-fuzz) 100%);
+    border-radius: 44px;
+    overflow: hidden;
+    transition: transform 1.05s var(--ease), box-shadow 1.05s var(--ease);
+    z-index: 50;
+    color: var(--ink-strong);
+    pointer-events: auto;
+    /* 让渐变条在「滑过」表单时产生浮在卡片上层的立体感 */
+    box-shadow:
+      0 28px 60px rgba(142, 148, 210, .35),
+      0 10px 30px rgba(244, 198, 168, .28),
+      inset 0 1px 2px rgba(255, 255, 255, .5);
+    will-change: transform;
+  }
+  /* overlay 内部的两个面板（一个显示登录提示，一个显示注册提示），切换时淡入淡出 */
+  .overlay-panel {
+    position: absolute;
+    inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 56px 48px 48px;
+    text-align: center;
+    transition: opacity .75s var(--ease), transform .75s var(--ease);
+    pointer-events: none;
+  }
+  .overlay-panel.panel-left  { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .overlay-panel.panel-right { opacity: 0; transform: translateX(60px); }
+
+  /* 高级图标徽章容器 */
+  .overlay-icon {
+    width: 96px; height: 96px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 32px;
+    background:
+      radial-gradient(ellipse at 30% 25%,
+        rgba(255,255,255,.85) 0%,
+        rgba(255,255,255,.35) 45%,
+        rgba(216,216,240,.2) 100%);
+    border: 1px solid rgba(255,255,255,.65);
+    box-shadow:
+      0 12px 34px rgba(142,148,210,.28),
+      0 4px 14px rgba(244,198,168,.22),
+      inset 0 1px 2px rgba(255,255,255,.9);
+    position: relative;
+    z-index: 1;
+  }
+  .overlay-icon::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg,
+      rgba(255,255,255,.6) 0%,
+      transparent 40%,
+      rgba(244,198,168,.45) 100%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    padding: 1px;
+    pointer-events: none;
+  }
+  .overlay-icon svg {
+    width: 48px; height: 48px;
+    color: var(--ink-strong);
+    fill: none; stroke: currentColor; stroke-width: 1.4;
+    stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 2px 6px rgba(142,148,210,.25));
+  }
+
+  /* 装饰光斑（overlay 内部柔雾） */
+  .auth-overlay::before {
+    content: '';
+    position: absolute;
+    top: -30%; left: -20%;
+    width: 80%; height: 80%;
+    background: radial-gradient(circle, rgba(255,255,255,.45), transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .auth-overlay::after {
+    content: '';
+    position: absolute;
+    bottom: -30%; right: -20%;
+    width: 70%; height: 70%;
+    background: radial-gradient(circle, rgba(216,216,240,.5), transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  .overlay-panel h2 {
+    position: relative; z-index: 1;
+    font-size: 26px; font-weight: 700;
+    color: var(--ink-strong);
+    margin: 0 0 14px 0;
+    letter-spacing: .5px;
+    text-shadow: 0 2px 10px rgba(255,255,255,.5);
+  }
+  .overlay-panel p {
+    position: relative; z-index: 1;
+    font-size: 14px; line-height: 1.8;
+    color: var(--ink-strong);
+    opacity: .78;
+    margin: 0 0 32px 0;
+    max-width: 320px;
+  }
+  .overlay-btn {
+    position: relative; z-index: 1;
+    width: 220px; height: 50px;
+    font-size: 14px; font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--ink-strong);
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 26px;
+    cursor: pointer;
+    box-shadow:
+      0 4px 14px rgba(142,148,210,.22),
+      inset 0 1px 1px rgba(255,255,255,.8);
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .overlay-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 22px rgba(142,148,210,.28),
+      0 2px 6px rgba(244,198,168,.24);
+  }
+  .overlay-btn:active { transform: translateY(0); }
+
+  /* === 右侧（白色表单区）：两张独立的表单卡片，登录默认在右、注册默认在左 === */
+  .auth-forms {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+  .form-panel {
+    position: absolute;
+    top: 0;
+    width: 56%;
+    height: 100%;
+    padding: 52px 72px;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    transition: left 1.05s var(--ease), opacity .9s var(--ease);
+    pointer-events: none;
+    opacity: 0;
+  }
+  /* 登录表单：默认在右侧（left:44%），注册模式时滑向左侧并淡出 */
+  .form-panel.login {
+    left: 44%;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* 注册表单：默认隐藏在右侧外侧，注册模式时滑入左侧 0% 区域 */
+  .form-panel.register {
+    left: 100%;
+    opacity: 0;
+  }
+
+  .form-panel h3 {
+    font-size: 22px; font-weight: 700;
+    color: var(--ink-strong);
+    margin: 0 0 8px 0;
+    letter-spacing: .5px;
+  }
+  .form-panel .sub {
+    font-size: 13px; color: var(--ink-mute);
+    margin: 0 0 28px 0; line-height: 1.6;
+  }
+
+  /* 输入框组 */
+  .input-row {
+    position: relative;
+    display: flex; align-items: center;
+    width: 100%;
+    height: 50px;
+    background: var(--antique-white);
+    border-radius: 18px;
+    padding: 0 22px;
+    margin-bottom: 16px;
+    box-shadow:
+      0 2px 8px rgba(142,148,210,.10),
+      inset 0 1px 2px rgba(255,255,255,.8);
+    border: 1px solid rgba(142,148,210,.12);
+    transition: box-shadow .3s var(--ease), border-color .3s var(--ease);
+  }
+  .input-row:focus-within {
+    border-color: rgba(142,148,210,.35);
+    box-shadow:
+      0 0 0 2.5px rgba(216,216,240,.55),
+      0 0 18px rgba(244,198,168,.22);
+  }
+  .input-row svg {
+    width: 20px; height: 20px;
+    color: #9D9DC8;
+    margin-right: 12px;
+    flex-shrink: 0;
+    fill: none; stroke: currentColor; stroke-width: 1.5;
+  }
+  .input-row input {
+    flex: 1;
+    height: 100%;
+    background: transparent;
+    border: none; outline: none;
+    font-size: 14px; color: var(--ink-strong);
+    font-family: inherit;
+  }
+  .input-row input::placeholder { color: var(--ink-mute); }
+
+  /* 主按钮（渐变浅紫 → 蜜桃杏） */
+  .primary-btn {
+    width: 100%; height: 52px;
+    margin-top: 14px;
+    border: 1px solid rgba(142,148,210,.18);
+    border-radius: 26px;
+    font-size: 14.5px; font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--ink-strong);
+    background: linear-gradient(90deg,
+      var(--soft-periwinkle) 0%,
+      #E4DEE8 50%,
+      var(--peach-fuzz) 100%);
+    cursor: pointer;
+    box-shadow:
+      0 4px 14px rgba(200,196,226,.22),
+      0 2px 6px rgba(244,198,168,.18),
+      inset 0 1px 1px rgba(255,255,255,.55);
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 22px rgba(200,196,226,.3),
+      0 4px 10px rgba(244,198,168,.22),
+      0 0 22px rgba(244,198,168,.18);
+  }
+  .primary-btn:active { transform: translateY(0); }
+
+  /* 登录特有：忘记密码 / 第三方 */
+  .form-extra {
+    display: flex; justify-content: flex-end;
+    font-size: 12.5px; color: var(--ink-mute);
+    margin: 4px 4px 0 0;
+  }
+  .form-extra a {
+    color: #9D9DC8;
+    text-decoration: none; cursor: pointer;
+    transition: color .2s;
+  }
+  .form-extra a:hover { color: var(--peach-fuzz); }
+
+  /* ========== 切换状态：当切到注册模式（.auth-card.signup-mode） ========== */
+  /* 左侧 overlay 移动到右侧（width 44% → 从 56% 的位置起） */
+  .auth-card.signup-mode .auth-overlay {
+    transform: translateX(127.3%);  /* 100 / 44 * 56 ≈ 127.3%：44% 宽向右移动 56% */
+  }
+  /* 登录表单：从右侧 (44%) 滑出左侧 (-56%) 并淡出 */
+  .auth-card.signup-mode .form-panel.login {
+    left: -56%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* 注册表单：从右侧外侧滑入左侧 (0%) 并淡入 */
+  .auth-card.signup-mode .form-panel.register {
+    left: 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* overlay 内部两面板互换 */
+  .auth-card.signup-mode .overlay-panel.panel-left {
+    opacity: 0; transform: translateX(-60px); pointer-events: none;
+  }
+  .auth-card.signup-mode .overlay-panel.panel-right {
+    opacity: 1; transform: translateX(0); pointer-events: auto;
+  }
+
+  /* ========== 页脚标语 ========== */
+  .footer-slogan {
+    position: relative;
+    text-align: center;
+    padding: 12px 20px 22px;
+    font-size: 12.5px;
+    color: var(--ink-mute);
+    letter-spacing: 1.5px;
+    z-index: 3;
+  }
+  .footer-slogan::before,
+  .footer-slogan::after {
+    content: '';
+    display: inline-block;
+    width: 7px; height: 7px;
+    margin: 0 10px;
+    vertical-align: middle;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, var(--soft-periwinkle), var(--peach-fuzz));
+    border-radius: 2px;
+    opacity: .85;
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景装饰球 -->
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+
+
+
+<!-- 主舞台 -->
+<div class="stage">
+  <div class="auth-card" id="authCard">
+
+    <!-- 左侧：渐变侧边栏（切换时会滑到右侧） -->
+    <div class="auth-overlay">
+      <!-- 左侧面板（默认显示：当前是"已登录视图"，提示切换去注册） -->
+      <div class="overlay-panel panel-left">
+        <!-- 同心智能环：大圆外框 + 中心小房子 + 四角光点，象征"智能连接家" -->
+        <div class="overlay-icon">
+          <svg viewBox="0 0 32 32">
+            <!-- 最外大圆 -->
+            <circle cx="16" cy="16" r="12"/>
+            <!-- 内侧次圆 -->
+            <circle cx="16" cy="16" r="8.5" opacity=".55"/>
+            <!-- 中心小房子 -->
+            <path d="M11 19v-3l5-3.5 5 3.5V19"/>
+            <path d="M13 19v-2.5h6v2.5"/>
+            <circle cx="16" cy="17" r="0.6" fill="currentColor" stroke="none"/>
+            <!-- 四角光点装饰 -->
+            <circle cx="16" cy="4" r="0.8" fill="currentColor" stroke="none"/>
+            <circle cx="16" cy="28" r="0.8" fill="currentColor" stroke="none" opacity=".7"/>
+            <circle cx="4" cy="16" r="0.8" fill="currentColor" stroke="none" opacity=".55"/>
+            <circle cx="28" cy="16" r="0.8" fill="currentColor" stroke="none" opacity=".55"/>
+          </svg>
+        </div>
+        <h2>欢迎回来</h2>
+        <p>还没有账号？加入智能家居大家庭，让家随你而动。</p>
+        <button class="overlay-btn" id="btnToSignup">立即注册</button>
+      </div>
+      <!-- 右侧面板（当 overlay 移到右边时显示，提示切回登录） -->
+      <div class="overlay-panel panel-right">
+        <!-- 同心心形：外层两个大圆做柔光装饰，最小的圆里藏一颗小心形 -->
+        <div class="overlay-icon">
+          <svg viewBox="0 0 32 32">
+            <!-- 最外层大圆（柔光） -->
+            <circle cx="16" cy="16" r="12" opacity=".35"/>
+            <!-- 中层圆（稍实一点） -->
+            <circle cx="16" cy="16" r="8.5" opacity=".55"/>
+            <!-- 最内层小圆（主体），里面藏一颗小心形 -->
+            <circle cx="16" cy="16" r="4.8"/>
+            <!-- 小心形（在最小的圆内居中） -->
+            <path d="M16 15.3c-1-1.5-3-1.5-3.4.2-.4 1.7 2.4 3 3.4 3s3.8-1.3 3.4-3c-.4-1.7-2.4-1.7-3.4-.2z" fill="currentColor" stroke="none"/>
+            <!-- 4 方向小光点装饰 -->
+            <circle cx="16" cy="3" r="0.8" fill="currentColor" stroke="none" opacity=".55"/>
+            <circle cx="16" cy="29" r="0.8" fill="currentColor" stroke="none" opacity=".55"/>
+            <circle cx="3" cy="16" r="0.8" fill="currentColor" stroke="none" opacity=".45"/>
+            <circle cx="29" cy="16" r="0.8" fill="currentColor" stroke="none" opacity=".45"/>
+            <!-- 4 对角小圆点，让画面更有层次 -->
+            <circle cx="6" cy="6" r="0.6" fill="currentColor" stroke="none" opacity=".4"/>
+            <circle cx="26" cy="6" r="0.6" fill="currentColor" stroke="none" opacity=".4"/>
+            <circle cx="6" cy="26" r="0.6" fill="currentColor" stroke="none" opacity=".3"/>
+            <circle cx="26" cy="26" r="0.6" fill="currentColor" stroke="none" opacity=".3"/>
+          </svg>
+        </div>
+        <h2>准备好加入我们</h2>
+        <p>已有账号？直接登录，进入您的智能家居控制中心。</p>
+        <button class="overlay-btn" id="btnToLogin">返回登录</button>
+      </div>
+    </div>
+
+    <!-- 右侧：表单区（登录 + 注册叠加） -->
+    <div class="auth-forms">
+
+      <!-- 登录表单 -->
+      <div class="form-panel login">
+        <h3>账号登录</h3>
+        <p class="sub">请输入您的用户名与密码，进入智能家居控制中心</p>
+
+        <form>
+          <label class="input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path d="M5 20c1.2-3.5 3.5-5.5 7-5.5s5.8 2 7 5.5"/>
+              <circle cx="12" cy="8" r="0.8" fill="currentColor"/>
+            </svg>
+            <input type="text" placeholder="请输入用户名" required />
+          </label>
+
+          <label class="input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2"/>
+              <path d="M8 11V7.5a4 4 0 018 0V11"/>
+              <circle cx="12" cy="15.5" r="1.3"/>
+              <path d="M12 14v2"/>
+            </svg>
+            <input type="password" placeholder="请输入密码" required />
+          </label>
+
+          <div class="form-extra">
+            <a href="javascript:;">忘记密码？</a>
+          </div>
+
+          <button class="primary-btn" type="submit">立即登录</button>
+        </form>
+
+      </div>
+
+      <!-- 注册表单 -->
+      <div class="form-panel register">
+        <h3>创建账号</h3>
+        <p class="sub">填写您的基本信息，一键加入智能家居控制中心</p>
+
+        <form>
+          <label class="input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path d="M5 20c1.2-3.5 3.5-5.5 7-5.5s5.8 2 7 5.5"/>
+              <circle cx="12" cy="8" r="0.8" fill="currentColor"/>
+            </svg>
+            <input type="text" placeholder="姓名" required />
+          </label>
+
+          <label class="input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 9h18"/>
+              <path d="M7 13h4"/>
+            </svg>
+            <input type="text" placeholder="用户名" required />
+          </label>
+
+          <label class="input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2"/>
+              <path d="M8 11V7.5a4 4 0 018 0V11"/>
+              <circle cx="12" cy="15.5" r="1.3"/>
+              <path d="M12 14v2"/>
+            </svg>
+            <input type="password" placeholder="请设置密码" required />
+          </label>
+
+          <label class="input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2"/>
+              <path d="M8 11V7.5a4 4 0 018 0V11"/>
+              <path d="M10 15h2"/>
+              <path d="M12 15v3"/>
+              <path d="M12 15h2"/>
+              <circle cx="12" cy="15" r=".6" fill="currentColor"/>
+            </svg>
+            <input type="password" placeholder="请再次确认密码" required />
+          </label>
+
+          <button class="primary-btn" type="submit">立即注册</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 页脚标语 -->
+<div class="footer-slogan">从今天起，让家更懂你</div>
+
+<script>
+  // --- 登录 / 注册表单逻辑（与 Vue SPA 组件保持字段一致） ---
+  // 使用 localStorage 字段：
+  //   smarthome_token    (登录态标志)
+  //   smarthome_username (顶部栏显示的用户名)
+  //   smarthome_users    (注册用户列表：[{ username, password, name }])
+  function doAuthLogin(form) {
+    var inputs = form.querySelectorAll('input');
+    var username = (inputs[0].value || '').trim();
+    var password = (inputs[1].value || '').trim();
+    if (!username) { alert('请输入用户名'); return false; }
+    if (!password) { alert('请输入密码'); return false; }
+
+    // 登录态写入（与 LoginPage.js 一致）
+    var token = 'token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+    localStorage.setItem('smarthome_token', token);
+    localStorage.setItem('smarthome_username', username);
+    // 同时写入 auth_user 兼容字段，确保不同入口都能识别
+    localStorage.setItem('auth_user', username);
+
+    // 跳转到 Vue SPA 首页（index.html）
+    window.location.href = '/index.html';
+    return false;
+  }
+
+  function doAuthRegister(form) {
+    var inputs = form.querySelectorAll('input');
+    var name     = (inputs[0].value || '').trim();
+    var username = (inputs[1].value || '').trim();
+    var password = (inputs[2].value || '').trim();
+    var confirm  = (inputs[3].value || '').trim();
+
+    if (!username) { alert('请填写用户名'); return false; }
+    if (!password) { alert('请填写密码'); return false; }
+    if (password !== confirm) { alert('两次输入的密码不一致'); return false; }
+
+    // 写入注册用户列表（与 RegisterPage.js 一致）
+    var users = [];
+    try { users = JSON.parse(localStorage.getItem('smarthome_users') || '[]'); } catch (e) {}
+    if (users.some(function(u) { return u.username === username; })) {
+      alert('该用户名已被注册，请直接登录');
+      return false;
+    }
+    users.push({ name: name, username: username, password: password, createdAt: new Date().toISOString() });
+    localStorage.setItem('smarthome_users', JSON.stringify(users));
+
+    // 写入登录态
+    var token = 'token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+    localStorage.setItem('smarthome_token', token);
+    localStorage.setItem('smarthome_username', username);
+    localStorage.setItem('auth_user', username);
+    localStorage.setItem('auth_name', name);
+
+    // 跳转到 Vue SPA 首页
+    window.location.href = '/index.html';
+    return false;
+  }
+
+  // 页面加载完成后给两个表单绑定 submit 处理
+  document.addEventListener('DOMContentLoaded', function() {
+    var loginForm = document.querySelector('.form-panel.login form');
+    var registerForm = document.querySelector('.form-panel.register form');
+    if (loginForm) {
+      loginForm.addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        doAuthLogin(loginForm);
+      });
+    }
+    if (registerForm) {
+      registerForm.addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        doAuthRegister(registerForm);
+      });
+    }
+  });
+
+  // --- 左右切换动画 ---
+  const card = document.getElementById('authCard');
+  const btnToSignup = document.getElementById('btnToSignup');
+  const btnToLogin = document.getElementById('btnToLogin');
+
+  btnToSignup.addEventListener('click', () => card.classList.add('signup-mode'));
+  btnToLogin.addEventListener('click', () => card.classList.remove('signup-mode'));
+
+  // 响应式：窗口小于 1024 时禁用丝滑动画，改为上下布局
+  (function responsive() {
+    const adjust = () => {
+      if (window.innerWidth < 1024) {
+        card.style.height = 'auto';
+        card.style.flexDirection = 'column';
+      }
+    };
+    adjust();
+    window.addEventListener('resize', adjust);
+  })();
+</script>
+
+</body>
+</html>

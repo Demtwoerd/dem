@@ -1,21 +1,21 @@
 :root {
-  /* === 严格按色卡：Ghost White / Antique White / Peach Fuzz / Periwinkle / Soft Periwinkle === */
-  --ghost-white: #F8F8FF;
+  /* === 严格按色卡：Soft Periwinkle / Periwinkle / Peach Fuzz / Antique White / Classic White === */
+  --classic-white: #FFFFFF;
   --antique-white: #F5F0E8;
   --peach-fuzz: #F4C6A8;
   --periwinkle: #B8B5E0;
   --soft-periwinkle: #D8D8F0;
 
-  /* 基于色卡派生的语义变量 */
+  /* 基于色卡派生的语义变量（不得引入新色系） */
   --primary: #B8B5E0;           /* Periwinkle */
   --primary-light: #D8D8F0;     /* Soft Periwinkle */
-  --primary-dark: #9D9DC8;      /* 略深 Periwinkle */
+  --primary-dark: #9D9DC8;      /* 略深 Periwinkle（在色卡范围内变暗） */
   --accent: #F4C6A8;            /* Peach Fuzz */
   --accent-light: #F8D8C0;      /* 略浅 Peach Fuzz */
   --accent-dark: #E0A888;       /* 略深 Peach Fuzz */
-  --bg-primary: #F8F8FF;        /* Ghost White */
+  --bg-primary: #FFFFFF;        /* Classic White */
   --bg-secondary: #F5F0E8;      /* Antique White */
-  --bg-card: rgba(248, 248, 255, 0.75);
+  --bg-card: rgba(255, 255, 255, 0.72);
   --text-primary: #5A5A7A;
   --text-secondary: #7A7A9A;
   --text-muted: #9A9AB5;
@@ -165,38 +165,74 @@ body::after {
   }
 }
 
-/* 登录/注册页外层全屏容器：透明复用 body 的统一背景，仅负责居中 + 允许气泡溢出 */
+/* 登录/注册页外层全屏容器：淡紫裸粉柔雾渐变背景，负责居中 + 允许气泡溢出 */
 .auth-wrapper {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 100px; /* 左右各留 100px 给气泡 */
-  background: transparent;
-  overflow: visible; /* 允许气泡完全悬浮在卡片外 */
+  padding: 40px 100px;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(216, 216, 240, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(248, 216, 204, 0.45) 0%, transparent 55%),
+    linear-gradient(135deg,
+      rgba(248, 248, 255, 0.95) 0%,
+      rgba(236, 232, 250, 0.88) 45%,
+      rgba(252, 232, 222, 0.85) 100%);
+  overflow: visible;
+  position: relative;
+}
+
+/* 登录/注册页外层的额外光球装饰（柔雾氛围） */
+.auth-wrapper::before,
+.auth-wrapper::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.auth-wrapper::before {
+  top: -10%;
+  left: -5%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(177, 181, 224, 0.45) 0%, transparent 70%);
+}
+
+.auth-wrapper::after {
+  bottom: -15%;
+  right: -5%;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(247, 184, 168, 0.35) 0%, transparent 70%);
 }
 
 /* 登录/注册页内部 .login-page-wrapper 不再渲染背景，仅作为内容容器 */
 .auth-wrapper .login-page-wrapper {
-  position: static;
+  position: relative;
+  z-index: 1;
   min-height: auto;
   padding: 0;
   background: transparent;
   overflow: visible;
 }
 
-/* 登录/注册页内部的光斑装饰层（原 bg-decor）使用相对定位，叠加在统一背景上 */
+/* 登录/注册页内部的光斑装饰层（原 bg-decor）—— 精简为纯透明，外层已提供氛围 */
 .auth-wrapper .bg-decor {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  opacity: 0.7;
 }
 
 /* 登录/注册页卡片保持相对层级，确保不被装饰层覆盖 */
 .auth-wrapper .main-card {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .app-container {
@@ -1758,53 +1794,52 @@ body::after {
   }
 }
 
-/* ========== 设备模块网格布局 ========== */
+/* ========== 设备模块网格布局：自适应 ========== */
 .device-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 320px));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
   padding: 0;
   margin-top: 16px;
-  justify-content: center;
-  justify-items: stretch;
+  justify-content: start;
+  align-content: start;
 }
 
-/* 每个卡片使用 grid 填充整列宽度 */
 .device-grid .device-card {
   width: 100%;
-  max-width: none;
   min-width: 0;
+  box-sizing: border-box;
 }
 
-/* 超宽屏：保持3列 + 适中间距 */
-@media (min-width: 1600px) {
+/* 较大屏幕：优先保持每列有合理宽度，自动填充 */
+@media (min-width: 1400px) {
   .device-grid {
-    grid-template-columns: repeat(3, 340px);
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
   }
 }
 
-/* 中等屏幕：3列（默认） */
+/* 中等屏幕（桌面默认） */
 @media (max-width: 1200px) {
   .device-grid {
-    grid-template-columns: repeat(3, minmax(0, 300px));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
   }
 }
 
 /* 平板：2列 */
 @media (max-width: 900px) {
   .device-grid {
-    grid-template-columns: repeat(2, minmax(0, 280px));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
 /* 手机：1列 */
 @media (max-width: 600px) {
   .device-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 }
 
@@ -1902,6 +1937,118 @@ body::after {
   width: 22px;
   height: 22px;
   transition: transform 0.3s ease;
+}
+
+/* ====== 右下角温馨动画卡片 ====== */
+.device-card-animation {
+  cursor: default;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 246, 240, 0.92) 100%);
+  border: 1px solid rgba(247, 184, 168, 0.28);
+  box-shadow:
+    0 2px 8px rgba(247, 184, 168, 0.10),
+    0 8px 24px rgba(177, 181, 224, 0.12);
+}
+
+.device-card-animation .animation-icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+}
+
+/* 小房子 SVG（整体上下轻微浮动） */
+.device-card-animation .house-svg {
+  width: 30px;
+  height: 30px;
+  animation: house-bob 4s ease-in-out infinite;
+}
+
+/* 窗户亮光：缓慢明暗呼吸 */
+.device-card-animation .window {
+  animation: window-glow 3s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.device-card-animation .window-right {
+  animation-delay: 1.2s;
+}
+
+/* 门把手轻微脉冲 */
+.device-card-animation .door-knob {
+  animation: knob-pulse 2.2s ease-in-out infinite;
+}
+
+/* 背景太阳（右上角发光圆） */
+.device-card-animation .sun {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFD28C 0%, #FFE0A8 60%, transparent 75%);
+  opacity: 0.85;
+  animation: sun-pulse 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 飘过的两朵云 */
+.device-card-animation .cloud {
+  position: absolute;
+  width: 22px;
+  height: 8px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  opacity: 0;
+  box-shadow:
+    -6px 2px 0 -2px #FFFFFF,
+    6px 2px 0 -1px #FFFFFF,
+    2px -2px 0 -1px #FFFFFF;
+  pointer-events: none;
+}
+
+.device-card-animation .cloud-1 {
+  top: -2px;
+  left: -10px;
+  animation: cloud-drift 9s ease-in-out infinite;
+}
+
+.device-card-animation .cloud-2 {
+  top: 6px;
+  left: -14px;
+  animation: cloud-drift 12s ease-in-out infinite;
+  animation-delay: 3s;
+  transform: scale(0.75);
+  opacity: 0.75;
+}
+
+/* ====== 关键帧 ====== */
+@keyframes house-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes window-glow {
+  0%, 100% { fill: #FFF2D6; }
+  50% { fill: #FFE17A; }
+}
+
+@keyframes knob-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.7; }
+}
+
+@keyframes sun-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes cloud-drift {
+  0% { transform: translateX(0) scale(0.75); opacity: 0; }
+  20% { opacity: 0.65; }
+  50% { transform: translateX(22px) scale(0.85); opacity: 0.85; }
+  80% { opacity: 0.4; }
+  100% { transform: translateX(42px) scale(0.75); opacity: 0; }
 }
 
 .device-header h3 {
@@ -2908,7 +3055,7 @@ button.btn:disabled {
 .home-page-v2 {
   max-width: min(1400px, 94vw);
   margin: 0 auto;
-  padding: 14px 20px 22px;
+  padding: 14px 20px 14px;
 }
 
 /* 顶部标题栏 */
@@ -2916,8 +3063,8 @@ button.btn:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 20px;
-  margin-bottom: 14px;
+  padding: 16px 24px;
+  margin-bottom: 20px;
   background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,246,242,0.92) 100%);
   border-radius: 14px;
   border: 1px solid rgba(177,181,224,0.15);
@@ -3008,18 +3155,18 @@ button.btn:disabled {
 .home-page-v2 .summary-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .home-page-v2 .summary-card {
   background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,246,242,0.92) 100%);
   border-radius: 12px;
   border: 1px solid rgba(177,181,224,0.15);
-  padding: 12px 16px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 2px 6px rgba(142,148,210,0.06);
@@ -3125,7 +3272,8 @@ button.btn:disabled {
 .home-page-v2 .main-cards-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 20px;
+  margin-bottom: 8px;
 }
 
 /* 大卡片通用样式 */
@@ -3497,6 +3645,112 @@ button.btn:disabled {
   }
 }
 
+/* 底部系统概览 */
+.home-page-v2 .overview-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+  margin-bottom: 0;
+}
+
+.home-page-v2 .overview-item {
+  background: linear-gradient(145deg, rgba(255,255,255,0.92) 0%, rgba(248,246,242,0.88) 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(177,181,224,0.18);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 3px 10px rgba(142,148,210,0.06);
+  transition: all 0.3s ease;
+}
+
+.home-page-v2 .overview-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(142,148,210,0.1);
+  border-color: rgba(177,181,224,0.28);
+}
+
+.home-page-v2 .overview-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 3px rgba(255,255,255,0.8), 0 2px 6px rgba(142,148,210,0.08);
+}
+
+.home-page-v2 .overview-icon.pulse {
+  animation: pulse-soft 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { box-shadow: inset 0 1px 3px rgba(255,255,255,0.8), 0 2px 6px rgba(247,184,168,0.25); }
+  50% { box-shadow: inset 0 1px 3px rgba(255,255,255,0.9), 0 2px 14px rgba(247,184,168,0.55); }
+}
+
+.home-page-v2 .overview-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-page-v2 .overview-label {
+  font-size: 11px;
+  color: #8E91B5;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.home-page-v2 .overview-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #5A5A7A;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.1;
+}
+
+.home-page-v2 .overview-unit {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8E91B5;
+}
+
+.home-page-v2 .overview-item-wide .overview-value {
+  font-size: 15px;
+}
+
+.home-page-v2 .overview-empty {
+  font-size: 13px;
+  font-weight: 500;
+  color: #B5B8D0;
+  opacity: 0.75;
+  letter-spacing: 1px;
+}
+
+/* 底部 footer */
+.home-page-v2 .home-footer {
+  margin-top: 12px;
+  padding: 10px 20px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #8E91B5;
+  letter-spacing: 1px;
+  border-top: 1px solid rgba(177,181,224,0.14);
+  opacity: 0.85;
+}
+
+.home-page-v2 .home-footer .footer-sep {
+  margin: 0 8px;
+  color: rgba(142,145,181,0.4);
+}
+
 /* 响应式 - 平板 */
 @media (max-width: 960px) {
   .home-page-v2 {
@@ -3508,9 +3762,13 @@ button.btn:disabled {
     gap: 16px;
   }
 
-  .home-page-v2 .summary-row {
+  .home-page-v2 .overview-row {
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 14px;
+  }
+
+  .home-page-v2 .overview-item-wide {
+    grid-column: span 1;
   }
 }
 
@@ -3520,55 +3778,28 @@ button.btn:disabled {
     padding: 12px;
   }
 
-  .home-page-v2 .page-header-v2 {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px;
-  }
-
-  .home-page-v2 .header-right-v2 {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
   .home-page-v2 .summary-row {
     grid-template-columns: 1fr;
     gap: 10px;
   }
 
-  .home-page-v2 .main-cards-row {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .home-page-v2 .overview-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 
-  .home-page-v2 .big-card-header {
-    padding: 18px 20px 14px;
+  .home-page-v2 .overview-item {
+    padding: 10px 12px;
   }
 
-  .home-page-v2 .big-card-body {
-    padding: 0 20px 20px;
+  .home-page-v2 .overview-value {
+    font-size: 15px;
   }
 
-  .home-page-v2 .big-card-icon {
-    width: 52px;
-    height: 52px;
-  }
-
-  .home-page-v2 .big-card-icon svg {
-    width: 32px;
-    height: 32px;
-  }
-
-  .home-page-v2 .big-card-title h2 {
-    font-size: 18px;
-  }
-
-  .home-page-v2 .temp-num {
-    font-size: 36px;
+  .home-page-v2 .home-footer {
+    font-size: 11px;
   }
 }
-
 
 /* ============ 数据详情弹窗 ============ */
 .modal-overlay {
@@ -3812,804 +4043,139 @@ button.btn:disabled {
  *  - 按钮：低饱和淡紫渐变 + hover 上浮动画
  * ============================================================ */
 
-/* -------- 登录/注册页外层容器：透明复用 body 全局背景，仅负责 flex 居中 -------- */
+
+/* ============================================================
+ *  登录 / 注册页（OpenHarmony 智能家居控制系统）
+ *  - 严格色卡：Soft Periwinkle / Periwinkle / Peach Fuzz / Antique White / Classic White
+ *  - 冷色（Periwinkle）保障物联网系统的专业感
+ *  - 暖色（Peach Fuzz / Antique White）烘托居家柔和氛围
+ *  - 轻量化玻璃磨砂 + 大圆角 + 悬浮气泡装饰
+ * ============================================================ */
+
+/* -------- 外层容器：全视口高度，flex 居中 -------- */
 .login-page-wrapper {
   position: relative;
+  width: 100%;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 30px;
-  background: transparent;
+  padding: 32px 16px;
+  box-sizing: border-box;
   overflow: hidden;
 }
 
-/* -------- 背景装饰层：多层漫射光球 + 漂浮动画（冷/暖两色系） -------- */
+/* -------- 背景装饰层：横向柔雾渐变（Soft Periwinkle → Peach Fuzz）+ 3 光球 -------- */
 .bg-decor {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  background: linear-gradient(100deg,
+    rgba(216, 216, 240, 0.55) 0%,
+    rgba(245, 240, 232, 0.35) 45%,
+    rgba(244, 198, 168, 0.55) 100%);
 }
 
-/* 基础光球样式（将被具体 .orb-* 覆盖尺寸/颜色/动画） */
-.light-orb {
+/* 左上 — 淡薰衣草紫柔光球（Soft Periwinkle） */
+.light-orb.orb-1 {
   position: absolute;
+  top: -15%;
+  left: -10%;
+  width: clamp(380px, 52vw, 720px);
+  height: clamp(380px, 52vw, 720px);
   border-radius: 50%;
-  will-change: transform, opacity;
-}
-
-/* ========== 主色层：3 个大尺寸核心光球 ========== */
-
-/* 左上 - 粉橙渐变大光球 */
-.orb-1 {
-  width: clamp(450px, 58vw, 850px);
-  height: clamp(450px, 58vw, 850px);
-  top: clamp(-300px, -25vw, -160px);
-  left: clamp(-260px, -20vw, -120px);
   background: radial-gradient(circle,
-    rgba(255, 130, 180, 0.65) 0%,
-    rgba(255, 170, 130, 0.45) 20%,
-    rgba(255, 200, 160, 0.2) 45%,
-    transparent 70%);
-  filter: blur(20px);
-  animation: orb-drift-1 18s ease-in-out infinite;
-}
-
-/* 右下 - 蓝紫渐变大光球 */
-.orb-2 {
-  width: clamp(500px, 62vw, 950px);
-  height: clamp(500px, 62vw, 950px);
-  bottom: clamp(-320px, -26vw, -180px);
-  right: clamp(-280px, -22vw, -140px);
-  background: radial-gradient(circle,
-    rgba(120, 110, 255, 0.6) 0%,
-    rgba(100, 150, 255, 0.4) 25%,
-    rgba(140, 180, 255, 0.18) 50%,
+    rgba(216, 216, 240, 0.7) 0%,
+    rgba(184, 181, 224, 0.3) 40%,
     transparent 72%);
-  filter: blur(25px);
-  animation: orb-drift-2 22s ease-in-out infinite;
+  filter: blur(110px);
+  opacity: 0.85;
 }
 
-/* 居中 - 粉紫渐变柔光球 */
-.orb-3 {
-  width: clamp(320px, 42vw, 620px);
-  height: clamp(320px, 42vw, 620px);
-  top: 35%;
-  left: 42%;
-  background: radial-gradient(circle,
-    rgba(255, 150, 200, 0.4) 0%,
-    rgba(180, 130, 255, 0.25) 35%,
-    transparent 70%);
-  filter: blur(40px);
-  animation: orb-pulse 9s ease-in-out infinite;
-}
-
-/* ========== 中景层：2 个中尺寸光球 ========== */
-
-/* 右上 - 青蓝光球 */
-.orb-mid-1 {
-  width: clamp(200px, 28vw, 420px);
-  height: clamp(200px, 28vw, 420px);
-  top: 12%;
-  right: 10%;
-  background: radial-gradient(circle,
-    rgba(100, 200, 255, 0.45) 0%,
-    rgba(120, 180, 255, 0.2) 40%,
-    transparent 75%);
-  filter: blur(30px);
-  animation: orb-drift-3 14s ease-in-out infinite;
-}
-
-/* 左下 - 紫粉光球 */
-.orb-mid-2 {
-  width: clamp(240px, 32vw, 480px);
-  height: clamp(240px, 32vw, 480px);
-  bottom: 15%;
-  left: 5%;
-  background: radial-gradient(circle,
-    rgba(180, 120, 255, 0.4) 0%,
-    rgba(220, 150, 220, 0.22) 40%,
-    transparent 75%);
-  filter: blur(35px);
-  animation: orb-drift-4 16s ease-in-out infinite;
-}
-
-/* ========== 点缀层：2 个小尺寸高亮点 ========== */
-
-.orb-sparkle-1,
-.orb-sparkle-2 {
-  width: clamp(100px, 14vw, 220px);
-  height: clamp(100px, 14vw, 220px);
-  border-radius: 50%;
-  filter: blur(20px);
-}
-
-.orb-sparkle-1 {
-  top: 22%;
-  right: 28%;
-  background: radial-gradient(circle,
-    rgba(255, 180, 200, 0.55) 0%,
-    rgba(255, 150, 180, 0.2) 40%,
-    transparent 70%);
-  animation: orb-sparkle 7s ease-in-out infinite;
-}
-
-.orb-sparkle-2 {
-  bottom: 30%;
-  left: 25%;
-  background: radial-gradient(circle,
-    rgba(150, 200, 255, 0.5) 0%,
-    rgba(120, 180, 255, 0.2) 40%,
-    transparent 70%);
-  animation: orb-sparkle 9s ease-in-out infinite 1.5s;
-}
-
-/* ========== 动画层：漂浮 + 呼吸淡入淡出 ========== */
-
-/* 大光球漂浮动画1：缓慢的大轨道平移 + 缩放 */
-@keyframes orb-drift-1 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.9;
-  }
-  25% {
-    transform: translate(80px, 60px) scale(1.08);
-    opacity: 1;
-  }
-  50% {
-    transform: translate(40px, 120px) scale(0.95);
-    opacity: 0.85;
-  }
-  75% {
-    transform: translate(-60px, 80px) scale(1.05);
-    opacity: 0.95;
-  }
-}
-
-/* 大光球漂浮动画2：更大的位移幅度与不规则节奏 */
-@keyframes orb-drift-2 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.95;
-  }
-  20% {
-    transform: translate(-100px, 50px) scale(1.1);
-    opacity: 1;
-  }
-  40% {
-    transform: translate(-60px, -80px) scale(0.98);
-    opacity: 0.9;
-  }
-  60% {
-    transform: translate(80px, -40px) scale(1.05);
-    opacity: 0.85;
-  }
-  80% {
-    transform: translate(120px, 60px) scale(1.02);
-    opacity: 0.92;
-  }
-}
-
-/* 中光球漂浮动画3：较快的横向摇摆 */
-@keyframes orb-drift-3 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.8;
-  }
-  33% {
-    transform: translate(50px, -40px) scale(1.15);
-    opacity: 1;
-  }
-  66% {
-    transform: translate(-40px, 30px) scale(0.9);
-    opacity: 0.7;
-  }
-}
-
-/* 中光球漂浮动画4：斜向移动 */
-@keyframes orb-drift-4 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.9;
-  }
-  25% {
-    transform: translate(-70px, 40px) scale(1.06);
-    opacity: 0.75;
-  }
-  50% {
-    transform: translate(30px, 60px) scale(0.96);
-    opacity: 1;
-  }
-  75% {
-    transform: translate(60px, -30px) scale(1.08);
-    opacity: 0.85;
-  }
-}
-
-/* 呼吸式淡入淡出（居中光球） */
-@keyframes orb-pulse {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.75;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.25);
-    opacity: 1;
-  }
-}
-
-/* 闪烁动画（点缀光点） */
-@keyframes orb-sparkle {
-  0%, 100% {
-    transform: scale(0.6);
-    opacity: 0.4;
-  }
-  40% {
-    transform: scale(1.4);
-    opacity: 1;
-  }
-  60% {
-    transform: scale(0.9);
-    opacity: 0.6;
-  }
-  80% {
-    transform: scale(1.1);
-    opacity: 0.8;
-  }
-}
-
-/* -------- 主内容区：左右双栏等高对齐 -------- */
-.login-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 40px;
-  align-items: stretch; /* 左右区块等高对齐 */
-  max-width: 1120px;
-  width: 100%;
-  justify-content: center;
-}
-
-/* -------- 左侧装饰面板：磨砂玻璃卡片 -------- */
-.decoration-panel {
-  flex: 1 1 480px;
-  max-width: 480px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 40px 36px;
-  /* 与右侧玻璃卡片统一圆角/阴影 */
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 24px;
-  box-shadow:
-    0 6px 22px rgba(170, 160, 200, 0.1),
-    0 14px 44px rgba(170, 160, 200, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-}
-
-.decor-title {
-  text-align: center;
-}
-
-/* 房屋图标：缩小到 48px，降低权重 */
-.decor-logo {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg,
-    rgba(200, 196, 226, 0.18) 0%,
-    rgba(247, 196, 176, 0.18) 100%);
-  border-radius: 14px;
-  padding: 10px;
-  box-shadow: 0 2px 8px rgba(170, 160, 200, 0.08);
-}
-
-.decor-logo svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* 缩小主标题字号，与右侧 "欢迎回来" 层级匹配 */
-.decor-h2 {
-  font-size: 22px;
-  font-weight: 700;
-  color: #5A5A7A;
-  margin: 0 0 10px 0;
-  letter-spacing: 0.5px;
-}
-
-.decor-p {
-  font-size: 13px;
-  color: #9A9AB0;
-  margin: 0;
-  line-height: 1.6;
-}
-
-/* 6 个功能模块卡片网格：缩小单卡片尺寸，加大间距 */
-.decor-icons {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  padding: 10px 0;
-}
-
-.decor-item {
-  background: rgba(255, 255, 255, 0.55);
-  border-radius: 14px;
-  padding: 14px 6px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(170, 160, 200, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-}
-
-.decor-item:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.75);
-  box-shadow: 0 6px 18px rgba(170, 160, 200, 0.12);
-}
-
-.decor-item svg {
-  width: 24px;
-  height: 24px;
-}
-
-.decor-item span {
-  font-size: 12px;
-  font-weight: 500;
-  color: #7A7A9A;
-  text-align: center;
-}
-
-/* 底部标语：降低视觉权重 */
-.decor-footer {
-  text-align: center;
-  font-size: 12px;
-  color: #B0B0C5;
-  letter-spacing: 0.5px;
-}
-
-/* -------- 右侧毛玻璃登录卡片（与左侧统一圆角阴影） -------- */
-.glass-card {
-  flex: 1 1 480px;
-  max-width: 480px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  /* Ghost White 底色，配合背景光球 */
-  background: rgba(248, 248, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 24px;
-  padding: 42px 48px 40px;
-  /* Periwinkle 柔和阴影 */
-  box-shadow:
-    0 6px 22px rgba(184, 181, 224, 0.18),
-    0 14px 44px rgba(184, 181, 224, 0.15);
-  border: 1px solid rgba(216, 216, 240, 0.6);
-}
-
-/* 注册卡片与登录卡片同样宽度 */
-.register-card {
-  max-width: 480px;
-}
-
-/* -------- 卡片头部：品牌 logo + 欢迎语 -------- */
-.card-header {
-  text-align: center;
-  margin-bottom: 28px;
-}
-
-.brand-logo {
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* 色卡色系：Soft Periwinkle → Peach Fuzz */
-  background: linear-gradient(135deg,
-    rgba(216, 216, 240, 0.3) 0%,
-    rgba(244, 198, 168, 0.3) 100%);
-  border-radius: 18px;
-  padding: 12px;
-  box-shadow:
-    0 2px 10px rgba(184, 181, 224, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.brand-logo svg {
-  width: 100%;
-  height: 100%;
-}
-
-.welcome-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #5A5A7A;
-  margin: 0 0 8px 0;
-  letter-spacing: 0.5px;
-}
-
-.welcome-subtitle {
-  font-size: 13px;
-  color: #9A9AB0;
-  margin: 0;
-  line-height: 1.6;
-}
-
-/* -------- Element Plus 表单样式覆盖：统一暖色调标签 -------- */
-.login-form {
-  margin-bottom: 4px;
-}
-
-/* 表单 label：统一暖色调，字体柔和 */
-.glass-card .el-form-item__label {
-  color: #7A7A9A !important;
-  font-weight: 600 !important;
-  font-size: 13px !important;
-}
-
-/* -------- 糖果感输入框（Antique White / Periwinkle 配色） -------- */
-.warm-input .el-input__wrapper {
-  background: rgba(248, 248, 255, 0.75) !important;
-  border-radius: 14px !important;
-  box-shadow:
-    0 2px 8px rgba(184, 181, 224, 0.2),
-    inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
-  padding: 2px 14px !important;
-  height: 40px;
-  box-sizing: border-box;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid rgba(184, 181, 224, 0.35);
-}
-
-.warm-input .el-input__inner {
-  color: #5A5A7A !important;
-  font-size: 13.5px !important;
-  height: 38px !important;
-  background: transparent !important;
-}
-
-.warm-input .el-input__inner::placeholder {
-  color: #A8A8C8 !important;
-}
-
-.warm-input .el-input__prefix {
-  color: #B8B5E0 !important;
-}
-
-/* 聚焦状态：粉橘光晕 */
-.warm-input .el-input__wrapper.is-focus {
-  background: rgba(255, 255, 255, 0.85) !important;
-  box-shadow:
-    0 0 0 2.5px rgba(244, 198, 168, 0.45),
-    0 0 18px rgba(244, 198, 168, 0.3) !important;
-  border-color: rgba(244, 198, 168, 0.5);
-}
-
-/* hover 状态 */
-.warm-input:hover .el-input__wrapper {
-  box-shadow:
-    0 0 0 2px rgba(184, 181, 224, 0.35),
-    0 2px 8px rgba(184, 181, 224, 0.15) !important;
-}
-
-/* -------- 糖果感主按钮（Periwinkle → Peach Fuzz 渐变糖果） -------- */
-.warm-primary-btn {
-  margin-top: 6px;
-  width: 100%;
-  height: 48px;
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  letter-spacing: 4px !important;
-  border-radius: 16px !important;
-  /* 色卡色系：Periwinkle → Peach Fuzz 渐变 */
-  background: linear-gradient(135deg,
-    #C8C5E8 0%,
-    #B8B5E0 40%,
-    #F4C6A8 80%,
-    #E8B098 100%) !important;
-  border: none !important;
-  color: #5A5A7A !important;
-  box-shadow:
-    0 4px 16px rgba(184, 181, 224, 0.3),
-    0 2px 8px rgba(244, 198, 168, 0.25),
-    inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  position: relative;
-  overflow: hidden;
-}
-
-/* 按钮糖霜高光 */
-.warm-primary-btn::before {
-  content: '';
+/* 右下 — 蜜桃暖杏柔光球（Peach Fuzz） */
+.light-orb.orb-2 {
   position: absolute;
-  top: 1px;
-  left: 10%;
-  right: 10%;
-  height: 40%;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.25), rgba(255,255,255,0));
-  border-radius: 100px 100px 80px 80px;
-  pointer-events: none;
-}
-
-/* hover：糖果上浮，粉橘光晕扩散 */
-.warm-primary-btn:hover:not(:disabled) {
-  transform: translateY(-3px) !important;
-  box-shadow:
-    0 8px 24px rgba(184, 181, 224, 0.4),
-    0 4px 12px rgba(244, 198, 168, 0.3),
-    0 0 24px rgba(244, 198, 168, 0.25),
-    inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
-}
-
-.warm-primary-btn:active:not(:disabled) {
-  transform: translateY(-1px) !important;
-  box-shadow:
-    0 2px 8px rgba(184, 181, 224, 0.25),
-    inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
-}
-
-.warm-primary-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* -------- 卡片底部：路由跳转文字 -------- */
-.card-footer {
-  text-align: center;
-  margin-top: 20px;
-  font-size: 13px;
-  color: #9898C0;
-}
-
-.link-text {
-  color: #B8A8E0;
-  font-weight: 600;
-  text-decoration: none;
-  margin-left: 6px;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.link-text:hover {
-  color: #FF9FC0;
-  text-decoration: underline;
-}
-
-/* ============================================================
- *  头部用户信息样式（登录后显示）
- * ============================================================ */
-
-/* -------- 头部用户信息：暖奶杏色调与全局统一 -------- */
-.app-header .header-right {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.user-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-icon {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(200, 196, 226, 0.15);
+  bottom: -20%;
+  right: -10%;
+  width: clamp(420px, 56vw, 780px);
+  height: clamp(420px, 56vw, 780px);
   border-radius: 50%;
-  flex-shrink: 0;
+  background: radial-gradient(circle,
+    rgba(244, 198, 168, 0.65) 0%,
+    rgba(224, 168, 136, 0.25) 40%,
+    transparent 72%);
+  filter: blur(110px);
+  opacity: 0.85;
 }
 
-.user-icon svg {
-  width: 22px;
-  height: 22px;
+/* 居中 — 极淡奶白（Antique White），呼吸动画 */
+.light-orb.orb-3 {
+  position: absolute;
+  top: 40%;
+  left: 48%;
+  width: clamp(240px, 34vw, 480px);
+  height: clamp(240px, 34vw, 480px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(245, 240, 232, 0.55) 0%,
+    rgba(216, 216, 240, 0.22) 35%,
+    transparent 70%);
+  filter: blur(110px);
+  opacity: 0.55;
+  animation: orb-pulse 12s ease-in-out infinite;
 }
 
-.user-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: #5A5A7A;
+@keyframes orb-pulse {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 0.82; }
 }
 
-.logout-btn {
-  padding: 8px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #8A84B8;
-  background: rgba(200, 196, 226, 0.12);
-  border: 1.5px solid rgba(200, 196, 226, 0.3);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.logout-btn:hover {
-  background: rgba(200, 196, 226, 0.2);
-  border-color: #C8C0DB;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(200, 196, 226, 0.18);
-}
-
-/* ============================================================
- *  Element Plus Message 全局弹窗暖色调定制
- * ============================================================ */
-.el-message {
-  border-radius: 14px !important;
-  padding: 14px 20px !important;
-  border: none !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.el-message--success {
-  background: rgba(232, 248, 232, 0.92) !important;
-  box-shadow: 0 6px 20px rgba(150, 200, 150, 0.18) !important;
-}
-
-.el-message--warning {
-  background: rgba(252, 235, 215, 0.92) !important;
-  box-shadow: 0 6px 20px rgba(240, 210, 170, 0.18) !important;
-}
-
-.el-message--error {
-  background: rgba(248, 220, 220, 0.92) !important;
-  box-shadow: 0 6px 20px rgba(230, 170, 170, 0.18) !important;
-}
-
-.el-message__content {
-  color: #5A5A7A !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-}
-
-/* ============================================================
- *  响应式：移动端 / 小屏适配
- * ============================================================ */
-@media screen and (max-width: 980px) {
-  .login-content {
-    flex-direction: column;
-    gap: 24px;
-    align-items: center;
-  }
-
-  .decoration-panel {
-    flex: 0 0 auto;
-    max-width: 460px;
-    width: 100%;
-    padding: 32px 28px;
-  }
-
-  .decor-icons {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .glass-card {
-    padding: 36px 32px;
-    max-width: 460px;
-  }
-}
-
-@media screen and (max-width: 560px) {
-  .login-page-wrapper {
-    padding: 24px 14px;
-  }
-
-  .welcome-title {
-    font-size: 22px;
-  }
-
-  .decor-h2 {
-    font-size: 20px;
-  }
-
-  .decor-icons {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-
-  .decor-item {
-    padding: 12px 6px 8px;
-  }
-
-  .decor-item svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .glass-card {
-    padding: 28px 22px 26px;
-    border-radius: 20px;
-  }
-
-  .brand-logo {
-    width: 56px;
-    height: 56px;
-  }
-
-  .warm-primary-btn {
-    height: 46px;
-    font-size: 14px !important;
-    letter-spacing: 3px !important;
-  }
-
-  /* 小屏隐藏左侧装饰 footer，节省空间 */
-  .decor-footer {
-    display: none;
-  }
-}
-
-/* ============================================================
- *  单卡一体化布局（登录/注册页统一风格）
- *  - 所有内容收纳在同一张磨砂玻璃暖米色大圆角卡片内
- *  - 6 个圆形悬浮气泡环绕表单四周空白区域，作为氛围装饰
- * ============================================================ */
-
-/* -------- 外层主容器：色卡色系玻璃磨砂卡片（高透、可看见背景光球） -------- */
+/* -------- 单张一体化磨砂玻璃主卡片（Classic White + 大圆角 + 微内发光）-------- */
 .main-card {
   position: relative;
-  width: clamp(520px, 72vw, 1000px);
+  width: clamp(520px, 62vw, 920px);
   max-width: 95%;
-  padding: 40px 44px 28px;
+  padding: 52px 56px 36px;
   overflow: visible;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  /* 浅色玻璃底色：Ghost White → Soft Periwinkle 透明渐变 */
-  background: linear-gradient(145deg,
-    rgba(248, 248, 255, 0.75) 0%,
+  background: linear-gradient(155deg,
+    rgba(255, 255, 255, 0.82) 0%,
     rgba(216, 216, 240, 0.55) 100%);
-  /* 边框：淡紫透明边 */
-  border: 1px solid rgba(184, 181, 224, 0.25);
-  border-radius: 32px;
-  /* 阴影：柔和投影 + 内外微光 */
+  border: 1px solid rgba(184, 181, 224, 0.28);
+  border-radius: 36px;
   box-shadow:
-    0 8px 32px rgba(184, 181, 224, 0.25),
-    0 20px 60px rgba(244, 198, 168, 0.15),
+    0 8px 32px rgba(184, 181, 224, 0.22),
+    0 22px 60px rgba(244, 198, 168, 0.14),
     inset 0 1px 1px rgba(255, 255, 255, 0.6),
-    inset 0 -1px 1px rgba(184, 181, 224, 0.1);
+    inset 0 -1px 1px rgba(184, 181, 224, 0.08);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
 }
 
-/* 顶部渐变色条（色卡色系） */
+/* 顶部极淡色条：Soft Periwinkle → Peach Fuzz → Antique White */
 .main-card::before {
   content: '';
   display: block;
   position: absolute;
   top: 0;
-  left: 40px;
-  right: 40px;
+  left: 48px;
+  right: 48px;
   height: 3px;
   border-radius: 0 0 3px 3px;
   background: linear-gradient(90deg,
+    rgba(216, 216, 240, 0.8),
     rgba(244, 198, 168, 0.7),
-    rgba(184, 181, 224, 0.7),
-    rgba(216, 216, 240, 0.7));
+    rgba(245, 240, 232, 0.5));
   opacity: 0.7;
 }
 
-/* 卡片内部文字/内容层级：确保气泡不遮挡表单与标题 */
 .main-card .brand-header,
 .main-card .form-content,
 .main-card .card-bottom-slogan {
@@ -4617,34 +4183,119 @@ button.btn:disabled {
   z-index: 2;
 }
 
-/* -------- 顶层：品牌头部（紧凑版）-------- */
+/* -------- 四角悬浮气泡（4 个，对应门禁 / 温湿度 / 燃气 / 安防监控）-------- */
+.float-bubble {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 112px;
+  height: 130px;
+  border-radius: 24px;
+  padding: 16px 10px 14px;
+  box-sizing: border-box;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse at 30% 20%,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(216, 216, 240, 0.35) 45%,
+      rgba(244, 198, 168, 0.18) 100%);
+  border: 1px solid rgba(184, 181, 224, 0.35);
+  box-shadow:
+    0 6px 20px rgba(184, 181, 224, 0.18),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: bubble-float 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 左上（门禁管理） */
+.float-bubble.bubble-1 {
+  top: 36px;
+  left: 30px;
+  animation-delay: 0s;
+}
+
+/* 右上（温湿度） */
+.float-bubble.bubble-2 {
+  top: 36px;
+  right: 30px;
+  animation-delay: 1.4s;
+}
+
+/* 左下（燃气监测） */
+.float-bubble.bubble-3 {
+  bottom: 82px;
+  left: 30px;
+  animation-delay: 2.8s;
+}
+
+/* 右下（安防监控） */
+.float-bubble.bubble-4 {
+  bottom: 82px;
+  right: 30px;
+  animation-delay: 4.2s;
+}
+
+@keyframes bubble-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-6px) rotate(0.5deg); }
+}
+
+/* 气泡内图标（统一冷色 Periwinkle，保持 IoT 专业感） */
+.float-bubble svg {
+  width: 38px;
+  height: 38px;
+  color: #8E94D2;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  flex-shrink: 0;
+}
+
+.float-bubble span {
+  font-size: 12px;
+  color: #7A7A9A;
+  text-align: center;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* 冷暖色调区分（均在色卡内） */
+.cool-metal { color: #7A7A9A; }
+.cool-metal-svg { color: #8E94D2; }
+.warm-metal { color: #A88A78; }
+.warm-metal-svg { color: #D8A890; }
+
+/* -------- 顶层：品牌头部（简净居中）-------- */
 .brand-header {
   text-align: center;
-  margin-bottom: 14px;
+  margin-bottom: 26px;
   position: relative;
   z-index: 2;
 }
 
 .brand-big-logo {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 10px;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* 浅色玻璃质地：Soft Periwinkle → Peach Fuzz 高光 */
   background: linear-gradient(135deg,
     rgba(216, 216, 240, 0.6) 0%,
     rgba(244, 198, 168, 0.4) 100%);
-  border: 1px solid rgba(184, 181, 224, 0.3);
-  border-radius: 50%;
+  border: 1px solid rgba(184, 181, 224, 0.32);
+  border-radius: 22px;
   padding: 12px;
   box-shadow:
-    0 4px 14px rgba(184, 181, 224, 0.25),
+    0 4px 14px rgba(184, 181, 224, 0.22),
     inset 0 1px 2px rgba(255, 255, 255, 0.6),
-    inset 0 -1px 1px rgba(244, 198, 168, 0.15);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+    inset 0 -1px 1px rgba(244, 198, 168, 0.18);
 }
 
 .brand-big-logo svg {
@@ -4659,899 +4310,756 @@ button.btn:disabled {
   color: #5A5A7A;
   margin: 0 0 6px 0;
   letter-spacing: 0.5px;
-  text-shadow: 0 2px 8px rgba(184, 181, 224, 0.15);
+  text-shadow: 0 2px 8px rgba(184, 181, 224, 0.12);
 }
 
 .brand-subtitle {
-  font-size: 12px;
-  color: #7A7A9A;
+  font-size: 12.5px;
+  color: #9A9AB5;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-/* -------- 中层核心：表单区域 -------- */
+/* -------- 中层核心：表单区域（玻璃磨砂卡片）-------- */
 .form-area {
   position: relative;
   padding: 4px 16px 12px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-/* 表单内容主体（居中） —— 圆形浅色玻璃磨砂卡片 */
 .form-content {
   position: relative;
   z-index: 2;
-  width: clamp(340px, 42vw, 560px);
-  height: clamp(340px, 42vw, 560px);
-  max-width: 95%;
+  width: clamp(340px, 42vw, 520px);
+  height: auto;
+  max-width: 100%;
   margin: 0 auto;
-  /* 浅色玻璃底色：Soft Periwinkle → Ghost White */
-  background:
-    linear-gradient(145deg,
-      rgba(248, 248, 255, 0.8) 0%,
-      rgba(216, 216, 240, 0.6) 100%);
-  border-radius: 50%;
-  padding: 44px 40px 40px;
+  background: linear-gradient(155deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(216, 216, 240, 0.45) 100%);
+  border-radius: 32px;
+  padding: 40px 48px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* 边缘：淡紫透明边 */
-  border: 1px solid rgba(184, 181, 224, 0.3);
-  /* 内外阴影 */
+  border: 1px solid rgba(184, 181, 224, 0.28);
   box-shadow:
-    0 10px 40px rgba(184, 181, 224, 0.25),
-    0 4px 14px rgba(244, 198, 168, 0.18),
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    0 10px 40px rgba(184, 181, 224, 0.22),
+    0 4px 14px rgba(244, 198, 168, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
     inset 0 -2px 3px rgba(184, 181, 224, 0.1);
-  backdrop-filter: blur(28px) saturate(140%);
-  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 
 .form-content::before {
-  /* 圆形高光（左上），色卡色系微光 */
+  /* 顶部柔和高光（色卡色系微光） */
   content: '';
   position: absolute;
-  top: 8%;
-  left: 15%;
-  width: 40%;
-  height: 25%;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 72px;
   background: linear-gradient(160deg,
-    rgba(244, 198, 168, 0.25),
-    rgba(184, 181, 224, 0.08),
+    rgba(244, 198, 168, 0.2),
+    rgba(184, 181, 224, 0.1),
     rgba(255, 255, 255, 0));
-  border-radius: 50%;
+  border-radius: 32px 32px 100px 100px / 32px 32px 40px 40px;
   pointer-events: none;
 }
 
 .form-title {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: #5A5A7A;
-  margin: 0 0 4px 0;
+  margin: 0 0 6px 0;
   text-align: center;
   letter-spacing: 0.5px;
-  text-shadow: 0 2px 8px rgba(184, 181, 224, 0.15);
+  text-shadow: 0 2px 8px rgba(184, 181, 224, 0.12);
 }
 
 .form-desc {
-  font-size: 11.5px;
-  color: #7A7A9A;
-  margin: 0 0 14px 0;
+  font-size: 12.5px;
+  color: #9A9AB5;
+  margin: 0 0 22px 0;
   text-align: center;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
-/* 表单样式微调：centered-form —— 适配圆形布局 */
-.centered-form {
+/* -------- Element Plus 表单样式覆盖（色卡柔雾色调）-------- */
+.login-form {
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
   width: 100%;
-  margin-bottom: 2px;
 }
 
 .centered-form .el-form-item {
-  margin-bottom: 6px;
+  margin-bottom: 20px !important;
+  padding-bottom: 4px !important;
 }
 
 .centered-form .el-form-item__label {
   color: #7A7A9A !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+  padding-bottom: 6px !important;
+  line-height: 1.5 !important;
+}
+
+.centered-form .el-form-item__error {
+  position: relative !important;
+  top: auto !important;
+  padding-top: 6px !important;
+  padding-bottom: 0 !important;
   font-size: 12px !important;
+  color: #D8A890 !important;
+  line-height: 1.5 !important;
 }
 
-/* ============================================================
- *  悬浮气泡装饰层：液态玻璃水滴效果
- *  - 高光边缘边框（左上亮、右下暗）
- *  - 内部折射/渐变
- *  - 圆润高光点
- *  - 柔和彩色阴影
- * ============================================================ */
-.float-bubble {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-  will-change: transform;
-  /* 液态玻璃核心：多层渐变模拟折射 */
-  background:
-    /* 顶部强光（模拟玻璃表面高光） */
-    radial-gradient(ellipse at 30% 15%,
-      rgba(255, 255, 255, 0.85) 0%,
-      rgba(255, 255, 255, 0.3) 20%,
-      transparent 50%),
-    /* 右下暗部（模拟玻璃厚度阴影） */
-    radial-gradient(ellipse at 75% 85%,
-      rgba(0, 0, 0, 0.08) 0%,
-      transparent 50%);
-  /* 液态玻璃边框：双层高光+阴影 */
+/* -------- 输入框：Antique White 奶米白底色 + 柔紫边框 + 左侧线性图标 -------- */
+.warm-input .el-input__wrapper {
+  background: #F5F0E8 !important;           /* Antique White 奶米白 */
+  border-radius: 18px !important;
   box-shadow:
-    /* 内阴影 - 顶部高光边 */
-    inset 2px 2px 4px rgba(255, 255, 255, 0.8),
-    /* 内阴影 - 左侧高光 */
-    inset -2px -2px 4px rgba(184, 181, 224, 0.25),
-    /* 内阴影 - 底部暗边 */
-    inset 0 -4px 8px rgba(0, 0, 0, 0.08),
-    /* 外发光 */
-    0 4px 12px rgba(184, 181, 224, 0.25),
-    0 8px 24px rgba(244, 198, 168, 0.15);
-  /* 使用 border 模拟玻璃边缘 */
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
+    0 2px 8px rgba(184, 181, 224, 0.1),
+    inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
+  padding: 4px 20px !important;
+  height: 48px;
+  box-sizing: border-box;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(184, 181, 224, 0.28);
 }
 
-/* 伪元素1：外圈彩色光晕（液态玻璃的折射色彩） */
-.float-bubble::before {
+.warm-input .el-input__inner {
+  color: #5A5A7A !important;
+  font-size: 14px !important;
+  height: 46px !important;
+  background: transparent !important;
+}
+
+.warm-input .el-input__inner::placeholder {
+  color: #9A9AB5 !important;
+}
+
+.warm-input .el-input__prefix {
+  color: #9D9DC8 !important;           /* 略深 Periwinkle（冷色） */
+  padding-right: 6px !important;
+}
+
+/* 聚焦状态：Soft Periwinkle → Peach Fuzz 柔光 */
+.warm-input .el-input__wrapper.is-focus {
+  background: #F5F0E8 !important;
+  box-shadow:
+    0 0 0 2.5px rgba(216, 216, 240, 0.55),
+    0 0 16px rgba(244, 198, 168, 0.22) !important;
+  border-color: rgba(184, 181, 224, 0.4);
+}
+
+.warm-input:hover .el-input__wrapper {
+  box-shadow:
+    0 0 0 2px rgba(200, 196, 226, 0.28),
+    0 2px 8px rgba(184, 181, 224, 0.1) !important;
+}
+
+/* -------- 主按钮：横向 Soft Periwinkle → Peach Fuzz 渐变，大圆角 -------- */
+.warm-primary-btn {
+  margin-top: 22px;
+  width: 100%;
+  height: 52px;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 3px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(90deg,
+    #D8D8F0 0%,          /* Soft Periwinkle */
+    #E4DEE8 50%,         /* 中性柔雾过渡 */
+    #F4C6A8 100%)        /* Peach Fuzz 蜜桃暖杏 */
+    !important;
+  border: 1px solid rgba(184, 181, 224, 0.2) !important;
+  color: #5A5A7A !important;
+  box-shadow:
+    0 4px 14px rgba(200, 196, 226, 0.22),
+    0 2px 6px rgba(244, 198, 168, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.warm-primary-btn::before {
+  /* 顶部柔和高光 */
   content: '';
   position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  background: linear-gradient(135deg,
-    rgba(255, 255, 255, 0.6) 0%,
-    rgba(255, 255, 255, 0.1) 30%,
-    rgba(255, 255, 255, 0.05) 60%,
-    rgba(255, 255, 255, 0.4) 100%);
+  top: 1px;
+  left: 10%;
+  right: 10%;
+  height: 40%;
+  background: linear-gradient(to bottom,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0));
+  border-radius: 100px 100px 80px 80px;
   pointer-events: none;
+}
+
+.warm-primary-btn:hover:not(:disabled) {
+  transform: translateY(-3px) !important;
+  box-shadow:
+    0 8px 22px rgba(200, 196, 226, 0.32),
+    0 4px 10px rgba(244, 198, 168, 0.22),
+    0 0 22px rgba(244, 198, 168, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+}
+
+.warm-primary-btn:active:not(:disabled) {
+  transform: translateY(-1px) !important;
+  box-shadow:
+    0 2px 8px rgba(200, 196, 226, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
+}
+
+.warm-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* -------- 卡片底部：路由跳转文字（冷色 Periwinkle 高亮）-------- */
+.card-footer {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 12.5px;
+  color: #9A9AB5;
+  position: relative;
   z-index: 1;
 }
 
-/* 伪元素2：主高光点（大而柔和的水滴高光） */
-.float-bubble::after {
-  content: '';
-  position: absolute;
-  top: 10%;
-  left: 15%;
-  width: 35%;
-  height: 25%;
-  background: radial-gradient(ellipse at center,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.6) 30%,
-    rgba(255, 255, 255, 0) 70%);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 2;
-  filter: blur(1px);
+.link-text {
+  color: #9D9DC8;           /* 略深 Periwinkle，保持 IoT 冷色专业感 */
+  font-weight: 500;
+  text-decoration: none;
+  margin-left: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
-/* 小高光点（额外的小亮点增加真实感） */
-.float-bubble span::before,
-.float-bubble svg::before {
-  content: '';
-  position: absolute;
-  top: 35%;
-  right: 22%;
-  width: 8%;
-  height: 8%;
-  background: radial-gradient(circle,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(255, 255, 255, 0) 70%);
-  border-radius: 50%;
-  pointer-events: none;
+.link-text:hover {
+  color: #E0A888;           /* hover 时暖杏色 */
+  text-decoration: underline;
 }
 
-.float-bubble svg {
-  width: clamp(26px, 2.8vw, 42px);
-  height: clamp(26px, 2.8vw, 42px);
-  color: #5A5A7A;
-  filter:
-    drop-shadow(0 1px 2px rgba(255, 255, 255, 0.9))
-    drop-shadow(0 2px 4px rgba(184, 181, 224, 0.4));
-}
-
-.float-bubble span {
-  font-size: clamp(10.5px, 1vw, 14px);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #5A5A7A;
-  text-shadow:
-    0 1px 2px rgba(255, 255, 255, 0.9),
-    0 2px 3px rgba(255, 255, 255, 0.7);
-}
-
-/* ============================================================
- *  暖色字体（Peach Fuzz 色系 - 清晰深色版本）
- * ============================================================ */
-.warm-metal {
-  color: #7A5A48 !important;
-  -webkit-text-fill-color: #7A5A48;
-  text-shadow:
-    0 1px 2px rgba(255, 255, 255, 0.9),
-    0 2px 4px rgba(255, 255, 255, 0.6),
-    0 0 8px rgba(244, 198, 168, 0.4);
-  font-weight: 700;
-}
-
-.warm-metal-svg {
-  color: #7A5A48;
-  filter:
-    drop-shadow(0 1px 2px rgba(255, 255, 255, 0.9))
-    drop-shadow(0 2px 4px rgba(244, 198, 168, 0.5));
-}
-
-/* ============================================================
- *  冷色字体（Periwinkle 色系 - 清晰深色版本）
- * ============================================================ */
-.cool-metal {
-  color: #5A5A8A !important;
-  -webkit-text-fill-color: #5A5A8A;
-  text-shadow:
-    0 1px 2px rgba(255, 255, 255, 0.9),
-    0 2px 4px rgba(255, 255, 255, 0.6),
-    0 0 8px rgba(184, 181, 224, 0.4);
-  font-weight: 700;
-}
-
-.cool-metal-svg {
-  color: #5A5A8A;
-  filter:
-    drop-shadow(0 1px 2px rgba(255, 255, 255, 0.9))
-    drop-shadow(0 2px 4px rgba(184, 181, 224, 0.5));
-}
-
-/* ============================================================
- *  6 个气泡（严格色卡色系）
- *  暖色系(1/4/5): Peach Fuzz / Antique White
- *  冷色系(2/3/6): Periwinkle / Soft Periwinkle
- * ============================================================ */
-
-/* 气泡1：左上 - Peach Fuzz色系，较大，后排（液态玻璃水滴） */
-.bubble-1 {
-  top: clamp(-55px, -3vw, -15px);
-  left: clamp(-85px, -6vw, -30px);
-  width: clamp(90px, 10vw, 160px);
-  height: clamp(90px, 10vw, 160px);
-  z-index: 0;
-  /* 液态玻璃：白色高光 + Peach Fuzz 色调 + 底部阴影 */
-  background:
-    /* 顶部强光高光 */
-    radial-gradient(ellipse at 28% 12%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 15%,
-      transparent 45%),
-    /* 右下小高光点 */
-    radial-gradient(circle at 68% 40%,
-      rgba(255, 255, 255, 0.4) 0%,
-      transparent 20%),
-    /* 主色渐变 Peach Fuzz */
-    linear-gradient(145deg,
-      rgba(255, 240, 220, 0.55) 0%,
-      rgba(244, 198, 168, 0.45) 45%,
-      rgba(245, 240, 232, 0.35) 100%),
-    /* 底部暗部（水滴厚度感） */
-    radial-gradient(ellipse at 80% 90%,
-      rgba(180, 130, 90, 0.15) 0%,
-      transparent 50%);
-  /* 液态玻璃边框：白色高光边 + 暗色底边 */
-  box-shadow:
-    /* 内阴影 - 顶部高光边 */
-    inset 3px 3px 6px rgba(255, 255, 255, 0.85),
-    /* 内阴影 - 左侧高光 */
-    inset -2px -2px 4px rgba(244, 198, 168, 0.3),
-    /* 内阴影 - 底部暗边 */
-    inset 0 -6px 12px rgba(180, 130, 90, 0.12),
-    /* 外发光 Peach Fuzz */
-    0 6px 20px rgba(244, 198, 168, 0.35),
-    0 12px 36px rgba(244, 198, 168, 0.2);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  animation: candy-float-1 5s ease-in-out infinite 0.3s;
-}
-
-/* 气泡2：右上 - Periwinkle色系，中等，后排 */
-.bubble-2 {
-  top: clamp(15px, 2vw, 50px);
-  right: clamp(-100px, -8vw, -45px);
-  width: clamp(80px, 9vw, 145px);
-  height: clamp(80px, 9vw, 145px);
-  z-index: 0;
-  /* 液态玻璃：白色高光 + Periwinkle 色调 + 底部阴影 */
-  background:
-    /* 顶部强光高光 */
-    radial-gradient(ellipse at 28% 12%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 15%,
-      transparent 45%),
-    /* 右下小高光点 */
-    radial-gradient(circle at 68% 40%,
-      rgba(255, 255, 255, 0.4) 0%,
-      transparent 20%),
-    /* 主色渐变 Periwinkle (冷色) */
-    linear-gradient(145deg,
-      rgba(248, 248, 255, 0.6) 0%,
-      rgba(184, 181, 224, 0.5) 45%,
-      rgba(216, 216, 240, 0.4) 100%),
-    /* 底部暗部（水滴厚度感） */
-    radial-gradient(ellipse at 80% 90%,
-      rgba(100, 100, 150, 0.15) 0%,
-      transparent 50%);
-  /* 液态玻璃边框 */
-  box-shadow:
-    /* 内阴影 - 顶部高光边 */
-    inset 3px 3px 6px rgba(255, 255, 255, 0.85),
-    /* 内阴影 - 左侧高光 */
-    inset -2px -2px 4px rgba(184, 181, 224, 0.3),
-    /* 内阴影 - 底部暗边 */
-    inset 0 -6px 12px rgba(100, 100, 150, 0.12),
-    /* 外发光 Periwinkle */
-    0 6px 20px rgba(184, 181, 224, 0.35),
-    0 12px 36px rgba(184, 181, 224, 0.2);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  animation: candy-float-2 6.5s ease-in-out infinite 1.1s;
-}
-
-.bubble-2 svg {
-  width: clamp(28px, 3vw, 46px);
-  height: clamp(28px, 3vw, 46px);
-}
-
-/* 气泡3：左中 - Periwinkle色系，较小，前排 */
-.bubble-3 {
-  top: clamp(130px, 12vw, 220px);
-  left: clamp(-50px, -4vw, -18px);
-  width: clamp(70px, 8vw, 130px);
-  height: clamp(70px, 8vw, 130px);
-  gap: 4px;
-  z-index: 3;
-  /* 液态玻璃：白色高光 + Periwinkle 色调 + 底部阴影 */
-  background:
-    /* 顶部强光高光 */
-    radial-gradient(ellipse at 28% 12%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 15%,
-      transparent 45%),
-    /* 右下小高光点 */
-    radial-gradient(circle at 68% 40%,
-      rgba(255, 255, 255, 0.4) 0%,
-      transparent 20%),
-    /* 主色渐变 Periwinkle (冷色) */
-    linear-gradient(145deg,
-      rgba(248, 248, 255, 0.6) 0%,
-      rgba(184, 181, 224, 0.5) 45%,
-      rgba(216, 216, 240, 0.4) 100%),
-    /* 底部暗部（水滴厚度感） */
-    radial-gradient(ellipse at 80% 90%,
-      rgba(100, 100, 150, 0.15) 0%,
-      transparent 50%);
-  /* 液态玻璃边框 */
-  box-shadow:
-    /* 内阴影 - 顶部高光边 */
-    inset 3px 3px 6px rgba(255, 255, 255, 0.85),
-    /* 内阴影 - 左侧高光 */
-    inset -2px -2px 4px rgba(184, 181, 224, 0.3),
-    /* 内阴影 - 底部暗边 */
-    inset 0 -6px 12px rgba(100, 100, 150, 0.12),
-    /* 外发光 Periwinkle */
-    0 6px 20px rgba(184, 181, 224, 0.35),
-    0 12px 36px rgba(184, 181, 224, 0.2);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  animation: candy-float-3 4.5s ease-in-out infinite 0.7s;
-}
-
-.bubble-3 svg {
-  width: clamp(26px, 2.8vw, 42px);
-  height: clamp(26px, 2.8vw, 42px);
-}
-
-.bubble-3 span {
-  font-size: clamp(11px, 1.05vw, 14px);
-}
-
-/* 气泡4：右中 - Peach Fuzz色系，较大，前排 */
-.bubble-4 {
-  top: clamp(170px, 16vw, 280px);
-  right: clamp(-60px, -5vw, -25px);
-  width: clamp(85px, 9.5vw, 155px);
-  height: clamp(85px, 9.5vw, 155px);
-  gap: 4px;
-  z-index: 3;
-  /* 液态玻璃：白色高光 + Peach Fuzz 色调 + 底部阴影 */
-  background:
-    /* 顶部强光高光 */
-    radial-gradient(ellipse at 28% 12%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 15%,
-      transparent 45%),
-    /* 右下小高光点 */
-    radial-gradient(circle at 68% 40%,
-      rgba(255, 255, 255, 0.4) 0%,
-      transparent 20%),
-    /* 主色渐变 Peach Fuzz (暖色) */
-    linear-gradient(145deg,
-      rgba(255, 240, 220, 0.55) 0%,
-      rgba(244, 198, 168, 0.45) 45%,
-      rgba(245, 240, 232, 0.35) 100%),
-    /* 底部暗部（水滴厚度感） */
-    radial-gradient(ellipse at 80% 90%,
-      rgba(180, 130, 90, 0.15) 0%,
-      transparent 50%);
-  /* 液态玻璃边框 */
-  box-shadow:
-    /* 内阴影 - 顶部高光边 */
-    inset 3px 3px 6px rgba(255, 255, 255, 0.85),
-    /* 内阴影 - 左侧高光 */
-    inset -2px -2px 4px rgba(244, 198, 168, 0.3),
-    /* 内阴影 - 底部暗边 */
-    inset 0 -6px 12px rgba(180, 130, 90, 0.12),
-    /* 外发光 Peach Fuzz */
-    0 6px 20px rgba(244, 198, 168, 0.35),
-    0 12px 36px rgba(244, 198, 168, 0.2);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  animation: candy-float-1 5.8s ease-in-out infinite 1.5s;
-}
-
-.bubble-4 svg {
-  width: clamp(28px, 3vw, 46px);
-  height: clamp(28px, 3vw, 46px);
-}
-
-.bubble-4 span {
-  font-size: clamp(11.5px, 1.1vw, 15px);
-}
-
-/* 气泡5：左下 - Peach Fuzz色系，最小，后排 */
-.bubble-5 {
-  bottom: clamp(-20px, -1.5vw, -3px);
-  left: clamp(-70px, -5vw, -30px);
-  width: clamp(65px, 7.5vw, 125px);
-  height: clamp(65px, 7.5vw, 125px);
-  gap: 3px;
-  z-index: 0;
-  /* 液态玻璃：白色高光 + Peach Fuzz 色调 + 底部阴影 */
-  background:
-    /* 顶部强光高光 */
-    radial-gradient(ellipse at 28% 12%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 15%,
-      transparent 45%),
-    /* 右下小高光点 */
-    radial-gradient(circle at 68% 40%,
-      rgba(255, 255, 255, 0.4) 0%,
-      transparent 20%),
-    /* 主色渐变 Peach Fuzz (暖色) */
-    linear-gradient(145deg,
-      rgba(255, 240, 220, 0.55) 0%,
-      rgba(244, 198, 168, 0.45) 45%,
-      rgba(245, 240, 232, 0.35) 100%),
-    /* 底部暗部（水滴厚度感） */
-    radial-gradient(ellipse at 80% 90%,
-      rgba(180, 130, 90, 0.15) 0%,
-      transparent 50%);
-  /* 液态玻璃边框 */
-  box-shadow:
-    /* 内阴影 - 顶部高光边 */
-    inset 3px 3px 6px rgba(255, 255, 255, 0.85),
-    /* 内阴影 - 左侧高光 */
-    inset -2px -2px 4px rgba(244, 198, 168, 0.3),
-    /* 内阴影 - 底部暗边 */
-    inset 0 -6px 12px rgba(180, 130, 90, 0.12),
-    /* 外发光 Peach Fuzz */
-    0 6px 20px rgba(244, 198, 168, 0.35),
-    0 12px 36px rgba(244, 198, 168, 0.2);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  animation: candy-float-2 4.8s ease-in-out infinite 2.2s;
-}
-
-.bubble-5 svg {
-  width: clamp(22px, 2.4vw, 36px);
-  height: clamp(22px, 2.4vw, 36px);
-}
-
-.bubble-5 span {
-  font-size: clamp(10px, 0.95vw, 13px);
-}
-
-/* 气泡6：右下 - Periwinkle色系，中等偏小，前排 */
-.bubble-6 {
-  bottom: clamp(-45px, -4vw, -15px);
-  right: clamp(-85px, -7vw, -40px);
-  width: clamp(78px, 8.8vw, 140px);
-  height: clamp(78px, 8.8vw, 140px);
-  gap: 3px;
-  z-index: 3;
-  /* 液态玻璃：白色高光 + Periwinkle 色调 + 底部阴影 */
-  background:
-    /* 顶部强光高光 */
-    radial-gradient(ellipse at 28% 12%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 15%,
-      transparent 45%),
-    /* 右下小高光点 */
-    radial-gradient(circle at 68% 40%,
-      rgba(255, 255, 255, 0.4) 0%,
-      transparent 20%),
-    /* 主色渐变 Periwinkle (冷色) */
-    linear-gradient(145deg,
-      rgba(248, 248, 255, 0.6) 0%,
-      rgba(184, 181, 224, 0.5) 45%,
-      rgba(216, 216, 240, 0.4) 100%),
-    /* 底部暗部（水滴厚度感） */
-    radial-gradient(ellipse at 80% 90%,
-      rgba(100, 100, 150, 0.15) 0%,
-      transparent 50%);
-  /* 液态玻璃边框 */
-  box-shadow:
-    /* 内阴影 - 顶部高光边 */
-    inset 3px 3px 6px rgba(255, 255, 255, 0.85),
-    /* 内阴影 - 左侧高光 */
-    inset -2px -2px 4px rgba(184, 181, 224, 0.3),
-    /* 内阴影 - 底部暗边 */
-    inset 0 -6px 12px rgba(100, 100, 150, 0.12),
-    /* 外发光 Periwinkle */
-    0 6px 20px rgba(184, 181, 224, 0.35),
-    0 12px 36px rgba(184, 181, 224, 0.2);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  animation: candy-float-3 5.5s ease-in-out infinite 2.8s;
-}
-
-.bubble-6 svg {
-  width: clamp(26px, 2.8vw, 42px);
-  height: clamp(26px, 2.8vw, 42px);
-}
-
-.bubble-6 span {
-  font-size: clamp(11px, 1.05vw, 14px);
-}
-
-/* 糖果气泡浮动动画：三组不同幅度的上下浮动 */
-@keyframes candy-float-1 {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-12px) scale(1.02);
-  }
-}
-
-@keyframes candy-float-2 {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-15px) scale(1.03);
-  }
-}
-
-@keyframes candy-float-3 {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-10px) scale(1.015);
-  }
-}
-
-/* -------- 底层：底部标语（色卡色系版）-------- */
+/* -------- 底层：底部标语（菱形装饰 + 浅灰小字）-------- */
 .card-bottom-slogan {
   text-align: center;
-  margin-top: 14px;
-  padding-top: 0;
-  font-size: 11.5px;
-  color: #7A7A9A;
-  letter-spacing: 0.8px;
-  border-top: none;
-  opacity: 0.85;
+  margin-top: 22px;
+  font-size: 12px;
+  color: #9A9AB5;
+  letter-spacing: 1.5px;
+  line-height: 1.6;
+  padding: 6px 12px;
   position: relative;
-  z-index: 2;
+  z-index: 1;
+}
+
+.card-bottom-slogan::before,
+.card-bottom-slogan::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 10px;
+  vertical-align: middle;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg,
+    #D8D8F0 0%,
+    #F4C6A8 100%);
+  border-radius: 2px;
+  opacity: 0.85;
 }
 
 /* ============================================================
- *  单卡一体化布局响应式（气泡放大版）
+ *  响应式：登录/注册页（保持色卡统一）
  * ============================================================ */
-@media (max-width: 1200px) {
-  /* 宽屏：给更大的左右空间给大尺寸气泡 */
-  .auth-wrapper {
-    padding: 40px 130px;
-  }
-}
-
-@media (max-width: 1100px) {
-  /* 中屏：略缩小气泡尺寸，但依然醒目 */
-  .auth-wrapper {
-    padding: 40px 110px;
-  }
-
+@media screen and (max-width: 1200px) {
   .float-bubble {
     width: 100px;
-    height: 100px;
+    height: 118px;
   }
+  .float-bubble svg { width: 34px; height: 34px; }
+  .float-bubble span { font-size: 11px; }
+}
 
-  .float-bubble svg {
-    width: 30px;
-    height: 30px;
+@media screen and (max-width: 980px) {
+  .main-card {
+    padding: 44px 48px 32px;
+    border-radius: 32px;
   }
-
-  .float-bubble span {
-    font-size: 12px;
+  .form-content {
+    padding: 36px 40px 28px;
+    border-radius: 28px;
   }
-
-  .bubble-1 {
-    width: 110px;
-    height: 110px;
-    left: -90px;
-  }
-
-  .bubble-2 {
-    width: 108px;
-    height: 108px;
-    right: -96px;
-  }
-
-  .bubble-3, .bubble-4 {
+  .float-bubble {
     width: 92px;
-    height: 92px;
+    height: 108px;
+    padding: 14px 8px 12px;
+    border-radius: 22px;
   }
+  .float-bubble svg { width: 30px; height: 30px; }
+  .float-bubble span { font-size: 10.5px; }
+}
 
-  .bubble-3 { left: -110px; }
-  .bubble-4 { right: -110px; }
-
-  .bubble-5, .bubble-6 {
-    width: 98px;
-    height: 98px;
+@media screen and (max-width: 768px) {
+  .login-page-wrapper {
+    padding: 28px 12px;
+  }
+  .main-card {
+    padding: 40px 36px 28px;
+    border-radius: 28px;
+  }
+  .brand-big-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 20px;
+  }
+  .form-content {
+    padding: 32px 30px 24px;
+    border-radius: 26px;
+  }
+  /* 小屏隐藏 4 个装饰气泡，节省空间 */
+  .float-bubble {
+    display: none;
   }
 }
 
-@media (max-width: 900px) {
-  .auth-wrapper {
-    padding: 30px 40px;
+@media screen and (max-width: 560px) {
+  .login-page-wrapper {
+    padding: 24px 12px;
   }
-
-  /* 小屏：外层容器简化，不再是圆形 */
   .main-card {
-    width: 680px;
-    max-width: 92%;
-    padding: 48px 42px 44px;
+    padding: 36px 24px 24px;
+    border-radius: 26px;
+    width: 100%;
+    max-width: 100%;
   }
-
-  /* 表单框：圆形糖果卡片，小屏缩小 */
+  .brand-main-title { font-size: 20px; }
+  .brand-subtitle { font-size: 12px; }
   .form-content {
-    width: 400px;
-    height: 400px;
-    padding: 48px 48px 40px;
-    border-radius: 50%;
+    padding: 28px 20px 22px;
+    border-radius: 24px;
+    width: 100%;
+  }
+  .warm-input .el-input__wrapper {
+    height: 46px;
+    padding: 3px 16px !important;
+  }
+  .warm-primary-btn {
+    height: 48px;
+    font-size: 14px !important;
+    letter-spacing: 2px !important;
+    border-radius: 16px !important;
+  }
+  .card-bottom-slogan {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+}
+
+.device-hub-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ---------- 2) �������������������û���ť���Ҷ��룬���׾��� ---------- */
+.device-hub-page .app-header {
+  /* �̳�ȫ�֣������ﲻ�ٸ��ǣ��� header ���� sticky Ч�� */
+}
+
+/* ---------- 3) ҳ����⿨Ƭ������ + ˢ��/��հ�ť�Ӿ����飬���ͳһ ---------- */
+.device-hub-page .page-header-card {
+  margin: 0;
+  padding: 24px 28px;
+  border-radius: 18px;
+  box-shadow:
+    0 2px 10px rgba(184, 181, 224, 0.10),
+    0 8px 24px rgba(184, 181, 224, 0.08);
+}
+
+.device-hub-page .page-header-card::before {
+  /* ����ϸ�����ĸ߶� */
+  height: 4px;
+  background: linear-gradient(90deg, rgba(244, 198, 168, 0.7), rgba(184, 181, 224, 0.7), rgba(247, 184, 168, 0.5));
+  opacity: 0.65;
+}
+
+.device-hub-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.device-hub-page .header-left {
+  flex: 1;
+  min-width: 220px;
+}
+
+.device-hub-page .header-left h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #5A5A7A;
+  margin: 0 0 6px;
+  letter-spacing: 0.4px;
+}
+
+.device-hub-page .header-left p {
+  font-size: 13.5px;
+  color: #8A8AA8;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ������ť�����Ӿ��ۺϡ����ȼ�� */
+.device-hub-page .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.device-hub-page .header-actions .btn {
+  padding: 11px 22px;
+  min-height: 44px;
+  min-width: 148px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  justify-content: center;
+}
+
+.device-hub-page .header-actions .btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- 4) ϵͳ״̬���������������������֣������������� ---------- */
+.device-hub-page .status-card {
+  padding: 14px 28px;
+  margin: 0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(248, 246, 242, 0.82));
+  border: 1px solid rgba(184, 181, 224, 0.22);
+  box-shadow: 0 2px 10px rgba(184, 181, 224, 0.10);
+}
+
+.device-hub-page .status-card::before {
+  display: none; /* ȥ���ɰ�б�⣬���ּ�� */
+}
+
+.device-hub-page .status-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.device-hub-page .status-tag {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.device-hub-page .status-tag.connected {
+  background: linear-gradient(145deg, rgba(244, 198, 168, 0.22), rgba(184, 181, 224, 0.22));
+  color: #5A64B0;
+}
+
+.device-hub-page .status-tag.disconnected {
+  background: rgba(200, 200, 216, 0.22);
+  color: #7A7A9A;
+}
+
+.device-hub-page .status-text {
+  font-size: 13.5px;
+  color: #7A7A9A;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* ---------- 5) �豸��Ƭ����3 �й����ȿ������ж��롢ͳһ��� ---------- */
+.device-hub-page .device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  padding: 4px 0 0;
+  margin: 0;
+}
+
+/* ÿ����Ƭͳһ�ڱ߾ࡢԲ������Ӱ���ߴ���ȫһ�� */
+.device-hub-page .device-grid .device-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 240px;
+  padding: 22px 22px 20px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(248, 246, 242, 0.88));
+  border: 1px solid rgba(184, 181, 224, 0.22);
+  box-shadow:
+    0 2px 10px rgba(184, 181, 224, 0.10),
+    0 10px 28px rgba(184, 181, 224, 0.10);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.device-hub-page .device-grid .device-card::before {
+  /* ������ͽ���ɫ�ָ��� */
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(244, 198, 168, 0.45), rgba(184, 181, 224, 0.55), rgba(247, 184, 168, 0.35));
+  opacity: 0.8;
+}
+
+.device-hub-page .device-grid .device-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(184, 181, 224, 0.42);
+  box-shadow:
+    0 4px 14px rgba(184, 181, 224, 0.14),
+    0 16px 40px rgba(184, 181, 224, 0.16);
+}
+
+/* ���߿�Ƭ����΢�Ӿ����죬���ߴ���ȫͳһ */
+.device-hub-page .device-grid .device-card.offline {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(240, 240, 248, 0.78));
+  border-color: rgba(200, 200, 216, 0.28);
+}
+
+.device-hub-page .device-grid .device-card.offline::before {
+  background: linear-gradient(90deg, rgba(200, 200, 216, 0.5), rgba(180, 180, 200, 0.45));
+}
+
+/* ---------- 6) ��Ƭ�ڲ���ͼ�� + ���⡢������״̬������ť��ֱ���� ---------- */
+.device-hub-page .device-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.device-hub-page .device-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(244, 198, 168, 0.20), rgba(184, 181, 224, 0.18));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(142, 148, 210, 0.12);
+  transition: transform 0.35s ease;
+}
+
+.device-hub-page .device-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.device-hub-page .device-card:hover .device-icon {
+  transform: scale(1.04) rotate(-2deg);
+}
+
+.device-hub-page .device-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #5A5A7A;
+  margin: 0;
+  letter-spacing: 0.3px;
+  line-height: 1.35;
+}
+
+/* ��������ͳһ�ڱ߾������� */
+.device-hub-page .device-preview {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(184, 181, 224, 0.08), rgba(247, 184, 168, 0.06));
+  border: 1px solid rgba(184, 181, 224, 0.16);
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+  min-height: 64px;
+}
+
+.device-hub-page .preview-text {
+  font-size: 13px;
+  color: #7A7A9A;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* �ײ�״̬�� + ��ť�����˶��룬�ڲ�Ԫ�ش�ֱ���� */
+.device-hub-page .device-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.device-hub-page .device-footer .status-tag {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.device-hub-page .device-footer .status-tag::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.device-hub-page .device-footer .status-tag.connected {
+  background: linear-gradient(145deg, rgba(244, 198, 168, 0.24), rgba(184, 181, 224, 0.22));
+  color: #5A64B0;
+}
+
+.device-hub-page .device-footer .status-tag.connected::before {
+  background: linear-gradient(145deg, #8E94D2, #F7B8A8);
+  box-shadow: 0 0 6px rgba(142, 148, 210, 0.45);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.device-hub-page .device-footer .status-tag.disconnected {
+  background: rgba(200, 200, 216, 0.22);
+  color: #8A8AA8;
+}
+
+.device-hub-page .device-footer .status-tag.disconnected::before {
+  background: #C8C8D8;
+  box-shadow: 0 0 3px rgba(200, 200, 216, 0.35);
+}
+
+/* ����ģ�鰴ť��ͳһ�ߴ磬�Ӿ����� */
+.device-hub-page .device-footer .btn {
+  padding: 9px 16px;
+  min-width: 118px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  justify-content: center;
+  align-items: center;
+}
+
+.device-hub-page .device-footer .btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- 7) "��ܰС��"������Ƭ����������Ƭ�ߴ���ȫһ�� ---------- */
+.device-hub-page .device-card-animation {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(255, 246, 240, 0.90));
+  border: 1px solid rgba(247, 184, 168, 0.30);
+  box-shadow:
+    0 2px 10px rgba(247, 184, 168, 0.10),
+    0 10px 28px rgba(177, 181, 224, 0.12);
+}
+
+.device-hub-page .device-card-animation .device-icon {
+  background: linear-gradient(145deg, rgba(247, 184, 168, 0.22), rgba(244, 198, 168, 0.18));
+}
+
+.device-hub-page .device-card-animation .device-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- ����㶯����ͳһ���壬�����ظ��� ---------- */
+@keyframes pulse-dot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.75;
+  }
+}
+
+/* ---------- 8) ��Ӧʽ��С���Զ������������������벻ӵ�� ---------- */
+@media (max-width: 1100px) {
+  .device-hub-page {
+    padding: 24px 24px 40px;
+    gap: 20px;
   }
 
-  /* 气泡：贴近大卡片边缘，尺寸缩小 */
-  .float-bubble {
-    width: 76px;
-    height: 76px;
+  .device-hub-page .device-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
   }
 
-  .float-bubble svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .float-bubble span {
-    font-size: 10.5px;
-  }
-
-  .bubble-1 {
-    width: 80px;
-    height: 80px;
-    top: -18px;
-    left: -56px;
-  }
-
-  .bubble-2 {
-    width: 80px;
-    height: 80px;
-    top: 20px;
-    right: -60px;
-  }
-
-  .bubble-3, .bubble-4 {
-    width: 72px;
-    height: 72px;
-  }
-
-  .bubble-3 { top: 200px; left: -66px; }
-  .bubble-4 { top: 200px; right: -66px; }
-
-  .bubble-5, .bubble-6 {
-    width: 76px;
-    height: 76px;
+  .device-hub-page .device-grid .device-card {
+    min-height: 232px;
+    padding: 20px;
   }
 }
 
 @media (max-width: 720px) {
-  .auth-wrapper {
-    padding: 24px 28px;
+  .device-hub-page {
+    padding: 20px 16px 32px;
+    gap: 16px;
   }
 
-  .login-page-wrapper {
-    padding: 0;
+  .device-hub-page .page-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .main-card {
-    width: 600px;
-    max-width: 92%;
-    padding: 40px 36px 36px;
+  .device-hub-page .header-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 
-  .brand-main-title {
-    font-size: 22px;
+  .device-hub-page .header-actions .btn {
+    min-width: auto;
+    flex: 1;
   }
 
-  .brand-big-logo {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
+  .device-hub-page .device-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
-  /* 表单框：圆形糖果卡片，更小屏进一步缩小 */
-  .form-content {
-    width: 360px;
-    height: 360px;
-    padding: 44px 44px 36px;
-    border-radius: 50%;
+  .device-hub-page .device-grid .device-card {
+    min-height: 220px;
+    padding: 18px;
   }
 
-  .form-title {
-    font-size: 16px;
-  }
-
-  .form-desc {
-    font-size: 11.5px;
-  }
-
-  /* 气泡缩小，贴近边缘 */
-  .float-bubble {
-    width: 60px;
-    height: 60px;
-    opacity: 0.9;
-  }
-
-  .float-bubble svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .float-bubble span {
-    font-size: 10px;
-  }
-
-  .bubble-1 { left: -40px; top: -10px; width: 64px; height: 64px; }
-  .bubble-2 { right: -44px; top: 14px; width: 64px; height: 64px; }
-  .bubble-3 {
-    top: 180px;
-    left: -48px;
-    width: 56px;
-    height: 56px;
-  }
-  .bubble-4 {
-    top: 180px;
-    right: -48px;
-    width: 56px;
-    height: 56px;
-  }
-  .bubble-5 {
-    left: -32px;
-    width: 60px;
-    height: 60px;
-  }
-  .bubble-6 {
-    right: -36px;
-    width: 60px;
-    height: 60px;
-  }
-
-  .card-bottom-slogan {
-    font-size: 11.5px;
-    margin-top: 20px;
-    padding-top: 14px;
-  }
-}
-
-@media (max-width: 560px) {
-  /* 超小屏：气泡进一步贴边，外层无框 */
-  .auth-wrapper {
-    padding: 24px 20px;
-  }
-
-  .main-card {
-    width: 520px;
-    max-width: 94%;
-    padding: 36px 32px 32px;
-  }
-
-  .form-content {
-    width: 320px;
-    height: 320px;
-    max-width: 90%;
-    padding: 38px 38px 30px;
-    border-radius: 50%;
-  }
-
-  .float-bubble {
-    width: 52px;
-    height: 52px;
-  }
-
-  .float-bubble svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .float-bubble span {
-    font-size: 9px;
-  }
-
-  .bubble-1 {
-    width: 56px;
-    height: 56px;
-    left: -32px;
-  }
-
-  .bubble-2 {
-    width: 56px;
-    height: 56px;
-    right: -36px;
-  }
-
-  .bubble-3, .bubble-4 {
-    width: 50px;
-    height: 50px;
-    top: 170px;
-  }
-}
-
-@media (max-width: 460px) {
-  /* 超小屏：气泡隐藏，圆形最小 */
-  .auth-wrapper {
-    padding: 20px 14px;
-  }
-
-  .main-card {
-    width: 460px;
-    height: 460px;
-    max-width: 96%;
-    max-height: 94vh;
-    padding: 32px 28px 28px;
-    border-radius: 50%;
-  }
-
-  .form-content {
-    width: 290px;
-    height: 290px;
-    max-width: 90%;
-    padding: 32px 30px 26px;
-    border-radius: 50%;
-  }
-
-  .float-bubble {
-    display: none;
+  .device-hub-page .header-left h2 {
+    font-size: 19px;
   }
 }

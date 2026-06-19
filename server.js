@@ -15,6 +15,10 @@ const MQTT_TOPIC = 'class/iot26/checkin';
 const MQTT_PUBLISHER_USER = 'lgd2';
 const MQTT_PUBLISHER_PASS = '123456';
 
+// 给每个连接一个独立、稳定的 clientId，避免两个连接共用 username 时被 EMQX 互踢或会话冲突
+const MQTT_CLIENT_ID_SUB = `node_sub_${MQTT_USER}_${Date.now()}`;
+const MQTT_CLIENT_ID_PUB = `node_pub_${MQTT_PUBLISHER_USER}_${Date.now()}`;
+
 const HEARTBEAT_TIMEOUT = 15000; // 15 秒无消息判为离线
 const HEARTBEAT_INTERVAL = 5000; // 每 5 秒检查一次
 
@@ -46,12 +50,11 @@ function identifyModule(payload) {
   // 根据字段特征识别（兼容原有格式与硬件上报格式）
   const keys = Object.keys(data).map(k => k.toLowerCase());
 
-  // 门禁：time/type/terminal/uid 或 lockstate/method/user
-  if (keys.some(k => ['time', 'type', 'terminal', 'uid', 'lockstate', 'method', 'user'].includes(k))) {
-    // 防止与其他模块的 time 字段冲突：必须同时含 type 或 uid 才判定为门禁
-    if (keys.some(k => ['type', 'uid', 'lockstate', 'method'].includes(k))) {
-      return 'door';
-    }
+  // 门禁：time/type/terminal/uid 或 lockstate/method/user（硬件主动上报到 class/iot26/checkin）
+  //   示例：{"time":"08:55:01","type":"open","terminal":"NFC","uid":"0200A4040007D276000085010100"}
+  //   关键：必须同时含 (type 或 uid 或 lockState 或 method 或 terminal)，避免与其他模块的 time 字段冲突
+  if (keys.some(k => ['type', 'uid', 'lockstate', 'method', 'terminal', 'cardno'].includes(k))) {
+    return 'door';
   }
   // 可燃气体：gas/level 或 adc/concentration/alarm
   if (keys.some(k => ['gas', 'level', 'adc', 'concentration', 'alarm'].includes(k))) {
@@ -161,16 +164,20 @@ wss.on('connection', (ws) => {
 });
 
 const mqttClient = mqtt.connect(`mqtt://${MQTT_HOST}:${MQTT_PORT}`, {
+  clientId: MQTT_CLIENT_ID_SUB,
   username: MQTT_USER,
   password: MQTT_PASS,
-  connectTimeout: 10000,
+  clean: true,
+  keepalive: 60,
+  connectTimeout: 15000,
   reconnectPeriod: 3000
 });
 
-mqttClient.on('connect', () => {
-  console.log('[订阅端] ✅ 连接成功 用户=lgd');
+mqttClient.on('connect', (connack) => {
+  console.log('[订阅端] ✅ 连接成功 用户=' + MQTT_USER + ' clientId=' + MQTT_CLIENT_ID_SUB + ' returnCode=' + (connack ? connack.returnCode : 'n/a'));
   console.log(`[订阅端] 地址=mqtt://${MQTT_HOST}:${MQTT_PORT}`);
-  // 只订阅门禁控制主题（其他主题无权限，不订阅避免被EMQX踢下线）
+
+  // lgd 权限：subscribe door/access/event + subscribe aircon/status/report
   const DOOR_CONTROL_TOPIC = 'door/access/event';
   mqttClient.subscribe(DOOR_CONTROL_TOPIC, { qos: 1 }, (err, granted) => {
     if (err) {
@@ -179,35 +186,40 @@ mqttClient.on('connect', () => {
       console.log(`[订阅端] ✅ 已订阅 主题=${DOOR_CONTROL_TOPIC}`);
     }
   });
+
+  const AIRCON_TOPIC = 'aircon/status/report';
+  mqttClient.subscribe(AIRCON_TOPIC, { qos: 1 }, (err, granted) => {
+    if (err) {
+      console.error(`[订阅端] ❌ 订阅失败 主题=${AIRCON_TOPIC}:`, err.message);
+    } else {
+      console.log(`[订阅端] ✅ 已订阅 主题=${AIRCON_TOPIC}`);
+    }
+  });
 });
 
-mqttClient.on('error', (err) => {
-  console.error('[订阅端] ❌ 错误:', err.message);
-});
-
-mqttClient.on('close', () => {
-  console.log('[订阅端] ⚠️  连接已关闭');
-});
-
-mqttClient.on('reconnect', () => {
-  console.log('[订阅端] 🔄 正在重连...');
-});
-
-mqttClient.on('offline', () => {
-  console.log('[订阅端] 📴 已离线');
-});
-
-// === 第二个 MQTT 连接：专门用于发送控制命令（使用 lgd2 用户，有 publish door/access/event 权限） ===
+// === 第二个 MQTT 连接：专门用于发送控制命令 + 订阅硬件上报消息（使用 lgd2 用户，有更高权限） ===
 const mqttPublisher = mqtt.connect(`mqtt://${MQTT_HOST}:${MQTT_PORT}`, {
+  clientId: MQTT_CLIENT_ID_PUB,
   username: MQTT_PUBLISHER_USER,
   password: MQTT_PUBLISHER_PASS,
-  connectTimeout: 10000,
+  clean: true,
+  keepalive: 60,
+  connectTimeout: 15000,
   reconnectPeriod: 3000
 });
 
-mqttPublisher.on('connect', () => {
-  console.log('[发布端] ✅ 连接成功 用户=lgd2');
-  console.log(`[发布端] 地址=mqtt://${MQTT_HOST}:${MQTT_PORT}`);
+mqttPublisher.on('connect', (connack) => {
+  console.log('[发布端/硬件订阅端] ✅ 连接成功 用户=' + MQTT_PUBLISHER_USER + ' clientId=' + MQTT_CLIENT_ID_PUB + ' returnCode=' + (connack ? connack.returnCode : 'n/a'));
+  console.log(`[发布端/硬件订阅端] 地址=mqtt://${MQTT_HOST}:${MQTT_PORT}`);
+
+  // 订阅硬件主动上报的主题（真正的开门/刷卡事件，主题=class/iot26/checkin）
+  mqttPublisher.subscribe(MQTT_TOPIC, { qos: 1 }, (err, granted) => {
+    if (err) {
+      console.error(`[发布端/硬件订阅端] ❌ 订阅失败 主题=${MQTT_TOPIC}:`, err.message);
+    } else {
+      console.log(`[发布端/硬件订阅端] ✅ 已订阅硬件上报 主题=${MQTT_TOPIC}`);
+    }
+  });
 });
 
 mqttPublisher.on('error', (err) => {
@@ -223,22 +235,28 @@ mqttPublisher.on('reconnect', () => {
 });
 
 mqttPublisher.on('offline', () => {
-  console.log('[发布端] 📴 已离线');
+  console.log('[发布端/硬件订阅端] 📴 已离线');
 });
 
-mqttClient.on('message', (topic, message) => {
+// 通用 MQTT 消息处理：两个连接收到的消息都经过这里统一解析 + 转发给前端
+function handleMqttMessage(topic, message, sourceLabel) {
   const msgStr = message.toString();
   const timestamp = new Date().toLocaleString('zh-CN');
   const now = Date.now();
 
-  // 原始消息日志 — 收到的第一行日志
-  console.log(`[消息] 📥 主题=${topic} 内容=${msgStr}`);
+  // 原始消息日志
+  console.log(`[消息] 📥 ${sourceLabel} 主题=${topic} 内容=${msgStr}`);
 
-  // 根据主题优先识别模块（door/access/event 主题直接判定为门禁）
+  // class/iot26/checkin 主题上有门禁刷卡、温湿度上报、气体等多种消息，
+  // 必须按 payload 字段区分，不能硬路由成 door。
+  // door/access/event 主题则明确是门禁控制命令/响应。
   let moduleId = null;
   if (topic === 'door/access/event') {
     moduleId = 'door';
+  } else if (topic === 'aircon/status/report') {
+    moduleId = 'ac';
   } else {
+    // class/iot26/checkin 及其他主题，统一走字段级识别
     moduleId = identifyModule(msgStr);
   }
 
@@ -246,10 +264,7 @@ mqttClient.on('message', (topic, message) => {
     const wasOnline = deviceStatus[moduleId].online;
     deviceStatus[moduleId].online = true;
     deviceStatus[moduleId].lastMessageTime = now;
-    // 如果从离线变为在线，立即推送状态
-    if (!wasOnline) {
-      broadcastDeviceStatus();
-    }
+    if (!wasOnline) broadcastDeviceStatus();
   }
 
   const newMessage = {
@@ -261,9 +276,7 @@ mqttClient.on('message', (topic, message) => {
   };
 
   messages.push(newMessage);
-  if (messages.length > 1000) {
-    messages.shift();
-  }
+  if (messages.length > 1000) messages.shift();
 
   console.log(`[${timestamp}] 收到消息 [${topic}] [${moduleId || 'unknown'}]: ${msgStr}`);
 
@@ -272,7 +285,10 @@ mqttClient.on('message', (topic, message) => {
       client.send(JSON.stringify({ type: 'new', data: newMessage }));
     }
   });
-});
+}
+
+mqttClient.on('message', (topic, message) => handleMqttMessage(topic, message, '[订阅端]'));
+mqttPublisher.on('message', (topic, message) => handleMqttMessage(topic, message, '[发布端/硬件订阅端]'));
 
 mqttClient.on('error', (err) => {
   console.error('MQTT连接错误:', err);
@@ -296,6 +312,35 @@ app.delete('/api/messages', (req, res) => {
     }
   });
   res.json({ success: true });
+});
+
+// ⚠️ 调试接口：GET /api/debug/fake-checkin
+// 用途：从服务端用 lgd2 身份向 class/iot26/checkin 主题发布一条仿真开门消息，
+// 验证"Broker -> mqttPublisher -> handleMqttMessage -> WebSocket -> 前端"整条链路。
+// 使用：浏览器直接访问 http://localhost:3000/api/debug/fake-checkin
+app.get('/api/debug/fake-checkin', (req, res) => {
+  const fakePayload = {
+    time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
+    type: 'open',
+    terminal: 'NFC',
+    uid: '0200A4040007D276000085010100'
+  };
+  const content = JSON.stringify(fakePayload);
+  console.log(`[调试] 🧪 向 ${MQTT_TOPIC} 发布仿真开门消息: ${content}`);
+  mqttPublisher.publish(MQTT_TOPIC, content, { qos: 1 }, (err) => {
+    if (err) {
+      console.error(`[调试] ❌ publish 失败: ${err.message}`);
+      res.status(500).json({ ok: false, error: err.message });
+    } else {
+      console.log(`[调试] ✅ publish 已提交到 EMQX`);
+      res.json({
+        ok: true,
+        topic: MQTT_TOPIC,
+        payload: fakePayload,
+        hint: '请查看 server 控制台是否打印 "[消息] 📥 ..."，然后看前端首页是否出现了一条开门记录。'
+      });
+    }
+  });
 });
 
 app.get('*', (req, res) => {

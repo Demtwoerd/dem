@@ -1,13 +1,16 @@
 /**
  * ============================================================
- *  LoginPage 登录页面组件（单卡一体化布局）
+ *  LoginPage 登录页面组件（Soft Periwinkle + Peach Fuzz 色卡统一）
  * ============================================================
  *
- * 设计风格：
- * - 单张一体化磨砂玻璃暖米色大圆角卡片
- * - 6 个小型圆形悬浮气泡环绕在表单四周，作为氛围装饰
- * - 表单居中作为视觉核心，气泡为轻量化点缀
- * - 延续项目温暖柔和莫兰迪 UI 风格
+ * 设计风格（严格限定色卡：Soft Periwinkle / Periwinkle / Peach Fuzz / Antique White / Classic White）：
+ * - 背景：Soft Periwinkle 向左 → 右侧 Peach Fuzz 横向柔雾渐变 + 3 个大号朦胧光球
+ * - 居中竖向圆角大卡片：Classic White 低透玻璃质感，柔和阴影 + 微弱内发光
+ * - 四角 4 个悬浮气泡：分别对应门禁管理 / 温湿度 / 燃气监测 / 安防监控
+ * - 输入框：Antique White 奶米白底 + 柔紫边框 + 左侧线性 SVG 图标 + 必填红色星号
+ * - 登录按钮：横向 Soft Periwinkle → Peach Fuzz 渐变，大圆角 + 悬浮光影
+ * - 底部标语：菱形装饰符号 + 浅灰小字「从今天起，让家更懂你」
+ * - 冷（Periwinkle / 紫）暖（Peach Fuzz / 杏）平衡，柔和居家 + IoT 系统专业感
  *
  * 主要功能：
  * - 用户名 + 密码输入
@@ -22,103 +25,77 @@
 (function() {
   const LoginPage = {
     // ------------------------------ 模板区域 ------------------------------
-    // 结构：背景层 → 单张一体化大卡片 → [顶部品牌头 / 中部表单区(含6气泡) / 底部标语]
+    // 结构：背景层 → 单张一体化大卡片 → [顶部品牌头 / 四角4气泡 / 中部表单区 / 底部跳转 / 底部标语]
     template: `
       <div class="login-page-wrapper">
 
-        <!-- 背景装饰层：多层漫射暖光光球 + 漂浮动画（冷/暖两色系）-->
+        <!-- 背景装饰层：横向柔雾渐变（Soft Periwinkle → Peach Fuzz）+ 3 光球叠加 -->
         <div class="bg-decor">
-          <!-- 主色层：3 个大尺寸核心光球 -->
           <div class="light-orb orb-1"></div>
           <div class="light-orb orb-2"></div>
           <div class="light-orb orb-3"></div>
-          <!-- 中景层：2 个中尺寸光球，增加层次 -->
-          <div class="light-orb orb-mid-1"></div>
-          <div class="light-orb orb-mid-2"></div>
-          <!-- 点缀层：2 个小尺寸光点 -->
-          <div class="light-orb orb-sparkle-1"></div>
-          <div class="light-orb orb-sparkle-2"></div>
         </div>
 
         <!-- 单张一体化主卡片：所有内容融合在同一张磨砂玻璃卡片内 -->
         <div class="main-card">
 
-          <!-- 悬浮气泡装饰层：6 个圆形气泡，轻盈漂浮在卡片外围空白处 -->
-          <!-- 左上：智能照明（暖色金属） -->
+          <!-- 悬浮气泡装饰层：4 个气泡，轻盈漂浮在卡片四角空白处 -->
+          <!-- 左上：门禁管理（冷色 Periwinkle）-->
           <div class="float-bubble bubble-1">
-            <svg class="warm-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2C9 2 7 4 7 7.5C7 9.5 8 11 9 12V15H15V12C16 11 17 9.5 17 7.5C17 4 15 2 12 2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="rgba(255, 220, 180, 0.22)"/>
-              <path d="M10 18H14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-              <path d="M10 20H14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-            <span class="warm-metal">智能照明</span>
-          </div>
-
-          <!-- 右上：空调控制（冷色金属） -->
-          <div class="float-bubble bubble-2">
             <svg class="cool-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="5" width="16" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="rgba(200, 200, 240, 0.22)"/>
-              <path d="M7 8H17" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-              <path d="M6 15C7 16.5 5 17.5 6 19" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-              <path d="M12 15C13 16.5 11 17.5 12 19" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-              <path d="M18 15C19 16.5 17 17.5 18 19" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-            <span class="cool-metal">空调控制</span>
-          </div>
-
-          <!-- 左中：门禁管理（冷色金属） -->
-          <div class="float-bubble bubble-3">
-            <svg class="cool-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="6" y="3" width="12" height="18" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="rgba(200, 200, 240, 0.22)"/>
-              <circle cx="15" cy="12" r="1.2" stroke="currentColor" stroke-width="1.3" fill="rgba(220, 220, 245, 0.28)"/>
+              <rect x="6" y="3" width="12" height="18" rx="2" stroke="currentColor" stroke-width="1.3" fill="rgba(216, 216, 240, 0.18)"/>
+              <circle cx="15" cy="12" r="1.3" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M12 11L12 13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
             </svg>
             <span class="cool-metal">门禁管理</span>
           </div>
 
-          <!-- 右中：温湿度（暖色金属） -->
-          <div class="float-bubble bubble-4">
-            <svg class="warm-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="6.5" stroke="currentColor" stroke-width="1.3" fill="rgba(255, 220, 180, 0.18)"/>
-              <circle cx="12" cy="12" r="1.6" stroke="currentColor" stroke-width="1.3" fill="rgba(255, 200, 160, 0.28)"/>
-              <path d="M12 5V7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-            <span class="warm-metal">温湿度</span>
-          </div>
-
-          <!-- 左下：燃气监测（暖色金属） -->
-          <div class="float-bubble bubble-5">
-            <svg class="warm-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 3C12 3 18 8 18 14C18 17.5 15.5 20 12 20C8.5 20 6 17.5 6 14C6 10 9 8 9 8C9 10 10 11 12 11C14 11 15 10 15 8C12 8 13 5 12 3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="rgba(255, 200, 160, 0.25)"/>
-            </svg>
-            <span class="warm-metal">燃气监测</span>
-          </div>
-
-          <!-- 右下：安防监控（冷色金属） -->
-          <div class="float-bubble bubble-6">
+          <!-- 右上：温湿度（冷色 Periwinkle）-->
+          <div class="float-bubble bubble-2">
             <svg class="cool-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.3" fill="rgba(200, 200, 240, 0.25)"/>
-              <circle cx="12" cy="13" r="1.2" stroke="currentColor" stroke-width="1.3"/>
-              <path d="M4 13L9 10V16L4 13Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="rgba(220, 220, 245, 0.18)"/>
+              <path d="M12 3C9 5 7 7.5 7 11C7 14 9 16 12 16C15 16 17 14 17 11C17 7.5 15 5 12 3Z" stroke="currentColor" stroke-width="1.3" fill="rgba(216, 216, 240, 0.18)"/>
+              <circle cx="12" cy="12" r="1.5" stroke="currentColor" stroke-width="1.3" fill="rgba(184, 181, 224, 0.35)"/>
+              <path d="M7 19L17 19" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span class="cool-metal">温湿度</span>
+          </div>
+
+          <!-- 左下：燃气监测（冷色 Periwinkle）-->
+          <div class="float-bubble bubble-3">
+            <svg class="cool-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3C12 3 18 8 18 14C18 17.5 15.5 20 12 20C8.5 20 6 17.5 6 14C6 10 9 8 9 8C9 10 10 11 12 11C14 11 15 10 15 8C12 8 13 5 12 3Z" stroke="currentColor" stroke-width="1.3" fill="rgba(244, 198, 168, 0.18)"/>
+              <circle cx="12" cy="14" r="1.3" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+            <span class="cool-metal">燃气监测</span>
+          </div>
+
+          <!-- 右下：安防监控（冷色 Periwinkle）-->
+          <div class="float-bubble bubble-4">
+            <svg class="cool-metal-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="13" r="3.8" stroke="currentColor" stroke-width="1.3" fill="rgba(216, 216, 240, 0.18)"/>
+              <circle cx="12" cy="13" r="1.3" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M4 13L9 10V16L4 13Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="rgba(184, 181, 224, 0.12)"/>
+              <path d="M20 13L17 11V15L20 13Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
             </svg>
             <span class="cool-metal">安防监控</span>
           </div>
 
-          <!-- 顶层：品牌头部（居中）-->
+          <!-- 顶层：品牌头部（居中，Soft Periwinkle → Peach Fuzz 玻璃质感）-->
           <div class="brand-header">
             <div class="brand-big-logo">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 3L3 11V21H21V11L12 3Z" stroke="#E8A08F" stroke-width="1.3" stroke-linejoin="round" fill="rgba(247, 184, 168, 0.14)"/>
-                <path d="M9 21V13H15V21" stroke="#8E94D2" stroke-width="1.3" stroke-linejoin="round"/>
+                <path d="M12 3L3 11V21H21V11L12 3Z" stroke="#8E94D2" stroke-width="1.4" stroke-linejoin="round" fill="rgba(216, 216, 240, 0.2)"/>
+                <path d="M9 21V13H15V21" stroke="#E0A888" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="12" cy="17" r="0.8" fill="#E0A888"/>
               </svg>
             </div>
-            <h1 class="brand-main-title">欢迎回家</h1>
-            <p class="brand-subtitle">登录账号，享受智能家居带来的温暖生活</p>
+            <h1 class="brand-main-title">账号登录</h1>
+            <p class="brand-subtitle">请输入您的用户名与密码，进入智能家居控制中心</p>
           </div>
 
-          <!-- 中层核心：登录表单区域（居中显示表单内容）-->
+          <!-- 中层核心：登录表单区域（居中，Antique White 奶米白输入框）-->
           <div class="form-content">
-            <h2 class="form-title">账号登录</h2>
-            <p class="form-desc">请输入您的用户名与密码，进入智能家居控制中心</p>
+            <div class="form-area">
 
               <el-form
                 ref="loginFormRef"
@@ -170,11 +147,13 @@
                 <span>还没有账号？</span>
                 <span class="link-text" @click="goRegister">立即注册</span>
               </div>
+
+            </div>
           </div>
 
-          <!-- 底层：底部标语 -->
+          <!-- 底层：底部标语（带菱形装饰）-->
           <div class="card-bottom-slogan">
-            ◆ 从今天起，让家更懂你 ◆
+            从今天起，让家更懂你
           </div>
 
         </div>
@@ -198,23 +177,23 @@
       // 登录按钮加载状态
       const loading = Vue.ref(false)
 
-      // Element Plus 图标：用户名（人形状图标）
+      // Element Plus 图标：用户名（线性人形图标）
       const UserIcon = {
         template: `
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="8" r="4" stroke="#9A9AB5" stroke-width="1.8"></circle>
-            <path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="#9A9AB5" stroke-width="1.8" stroke-linecap="round"></path>
+            <circle cx="12" cy="8" r="4" stroke="#9D9DC8" stroke-width="1.6"></circle>
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="#9D9DC8" stroke-width="1.6" stroke-linecap="round"></path>
           </svg>
         `
       }
 
-      // Element Plus 图标：密码（锁形状图标）
+      // Element Plus 图标：密码（线性锁形图标）
       const LockIcon = {
         template: `
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="5" y="11" width="14" height="10" rx="2" stroke="#9A9AB5" stroke-width="1.8"></rect>
-            <path d="M8 11V7C8 4.5 10 3 12 3C14 3 16 4.5 16 7V11" stroke="#9A9AB5" stroke-width="1.8" stroke-linecap="round"></path>
-            <circle cx="12" cy="16" r="1.5" stroke="#9A9AB5" stroke-width="1.8" fill="#9A9AB5"></circle>
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke="#9D9DC8" stroke-width="1.6"></rect>
+            <path d="M8 11V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V11" stroke="#9D9DC8" stroke-width="1.6" stroke-linecap="round"></path>
+            <circle cx="12" cy="16" r="1.3" stroke="#9D9DC8" stroke-width="1.6" fill="rgba(184, 181, 224, 0.25)"></circle>
           </svg>
         `
       }
