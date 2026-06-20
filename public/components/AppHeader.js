@@ -61,13 +61,18 @@
       // 初始化登录状态
       // 兼容两套登录态字段：smarthome_token（Vue组件登录）与 auth_user（auth.html 登录）
       function checkLoginStatus() {
-        const token = localStorage.getItem('smarthome_token')
-        const user = localStorage.getItem('auth_user')
-        isLoggedIn.value = !!(token || user)
-        username.value =
-          localStorage.getItem('smarthome_username') ||
-          localStorage.getItem('auth_user') ||
-          ''
+        try {
+          const token = localStorage.getItem('smarthome_token')
+          const user = localStorage.getItem('auth_user')
+          isLoggedIn.value = !!(token || user)
+          username.value =
+            localStorage.getItem('smarthome_username') ||
+            localStorage.getItem('auth_user') ||
+            ''
+        } catch (e) {
+          isLoggedIn.value = false
+          username.value = ''
+        }
       }
 
       checkLoginStatus()
@@ -78,9 +83,7 @@
       ]
 
       function goHome() {
-        if (isLoggedIn.value) {
-          router.push('/')
-        }
+        router.push('/')
       }
 
       function handleLogout() {

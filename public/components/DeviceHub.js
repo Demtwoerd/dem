@@ -65,7 +65,7 @@
                 {{ module.online ? '在线' : '离线' }}
               </span>
               <button
-                class="btn btn-primary"
+                :class="['btn', module.online ? 'btn-warm' : 'btn-primary']"
                 @click.stop="goToModule(module.path)"
               >
                 进入模块

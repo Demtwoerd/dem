@@ -7,71 +7,97 @@
 <style>
   /* ========== 色卡变量 ========== */
   :root {
-    --soft-periwinkle: #D8D8F0;      /* 浅薰衣草紫 */
-    --periwinkle: #8E94D2;            /* 淡紫 */
-    --peach-fuzz: #F4C6A8;            /* 蜜桃暖杏 */
-    --antique-white: #F5F0E8;         /* 奶米白 */
-    --classic-white: #FFFFFF;         /* 纯白 */
-    --ink-soft: #7A7A9A;              /* 文字柔色 */
-    --ink-strong: #5A5A7A;            /* 文字深色 */
-    --ink-mute: #9A9AB5;              /* 文字极淡 */
+    /* === 严格按色卡 === */
+    --ghost-white: #F8F5EE;
+    --antique-white: #F5F0E8;
+    --peach-fuzz: #F4C6A8;
+    --periwinkle: #B8B5E0;
+    --soft-periwinkle: #D8D8F0;
+
+    /* === 严格按色卡派生：仅允许在色卡 5 色范围内调深浅 === */
+    --periwinkle-dark: #9D9DC8;      /* Periwinkle 加深（阴影/边框） */
+    --peach-fuzz-light: #F8D8C0;     /* Peach Fuzz 变浅 */
+    --classic-white: #FFFFFF;
+
+    /* 文字色：基于 Periwinkle 加深的灰紫，不引入新色系 */
+    --ink-strong: #5A5A7A;
+    --ink-soft: #7A7A9A;
+    --ink-mute: #9A9AB5;
+
     --ease: cubic-bezier(.65, .02, .3, 1);
   }
 
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
-    width: 100%; min-height: 100vh;
+    width: 100%;
+    height: 100vh;
+    min-height: 100vh;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
                  "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     color: var(--ink-soft);
-    background: linear-gradient(120deg,
-      rgba(216, 216, 240, .75) 0%,
-      rgba(245, 240, 232, .45) 45%,
-      rgba(244, 198, 168, .72) 100%);
-    overflow-x: hidden;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(245,215,205,.4) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 75%, rgba(216,216,240,.45) 0%, transparent 55%),
+      radial-gradient(ellipse at 25% 80%, rgba(240,220,210,.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 20%, rgba(232,224,245,.55) 0%, transparent 55%),
+      linear-gradient(135deg,
+        var(--antique-white) 0%,
+        #F5EDE5 30%,
+        #F2E8E2 55%,
+        #EDE5EA 75%,
+        var(--soft-periwinkle) 100%);
+    overflow: hidden;
   }
 
-  /* ========== 背景装饰：3 个柔光呼吸球 ========== */
+  /* ========== 背景装饰：多彩柔光呼吸球 ========== */
   .bg-orb {
     position: fixed;
     border-radius: 50%;
-    filter: blur(120px);
+    filter: blur(100px);
     pointer-events: none;
     z-index: 0;
+    opacity: 0.7;
   }
   .bg-orb.orb-1 {
-    top: -12%; left: -10%;
-    width: 52vw; height: 52vw;
-    background: radial-gradient(circle, rgba(216,216,240,.9) 0%, transparent 70%);
-    animation: orbA 14s ease-in-out infinite;
+    top: -15%; left: -10%;
+    width: 48vw; height: 48vw;
+    background: radial-gradient(circle, rgba(248,225,215,.7) 0%, transparent 70%);
+    animation: orbA 18s ease-in-out infinite;
   }
   .bg-orb.orb-2 {
-    bottom: -16%; right: -8%;
-    width: 56vw; height: 56vw;
-    background: radial-gradient(circle, rgba(244,198,168,.85) 0%, transparent 70%);
-    animation: orbB 16s ease-in-out infinite;
+    bottom: -20%; right: -10%;
+    width: 52vw; height: 52vw;
+    background: radial-gradient(circle, rgba(228,220,232,.55) 0%, transparent 70%);
+    animation: orbB 20s ease-in-out infinite;
   }
   .bg-orb.orb-3 {
-    top: 40%; left: 50%;
-    width: 34vw; height: 34vw;
+    top: 55%; left: 40%;
+    width: 40vw; height: 40vw;
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(255,255,255,.55) 0%, transparent 70%);
-    animation: orbC 18s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(245,225,215,.45) 0%, transparent 70%);
+    animation: orbC 22s ease-in-out infinite;
   }
-  @keyframes orbA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6%,8%) scale(1.08); } }
-  @keyframes orbB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-8%,-6%) scale(1.1); } }
-  @keyframes orbC { 0%,100% { opacity: .55; } 50% { opacity: .85; } }
+  .bg-orb.orb-4 {
+    top: 10%; right: 20%;
+    width: 24vw; height: 24vw;
+    background: radial-gradient(circle, rgba(238,228,238,.5) 0%, transparent 65%);
+    animation: orbD 24s ease-in-out infinite;
+  }
+  @keyframes orbA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(5%,8%) scale(1.1); } }
+  @keyframes orbB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-6%,-5%) scale(1.12); } }
+  @keyframes orbC { 0%,100% { opacity: .45; transform: translate(-50%,-50%) scale(1); } 50% { opacity: .7; transform: translate(-48%,-52%) scale(1.08); } }
+  @keyframes orbD { 0%,100% { transform: translate(0,0) scale(1); opacity: .4; } 50% { transform: translate(-10%,10%) scale(1.15); opacity: .6; } }
 
   /* ========== 主舞台：异形圆角左右拼接卡片 ========== */
   .stage {
     position: relative;
     width: 100%;
-    min-height: 100vh;
+    height: calc(100vh - 50px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 60px 40px;
+    padding: 20px 40px;
     z-index: 2;
   }
 
@@ -79,17 +105,20 @@
     position: relative;
     width: 1060px;
     max-width: 95%;
-    height: 560px;
+    height: 540px;
     background: var(--classic-white);
     border-radius: 44px;
     box-shadow:
-      0 12px 44px rgba(142,148,210,.22),
-      0 4px 16px rgba(244,198,168,.16),
-      inset 0 1px 2px rgba(255,255,255,.9);
+      0 20px 60px rgba(105,105,150,.25),
+      0 8px 24px rgba(157,157,200,.20),
+      0 4px 12px rgba(244,198,168,.15),
+      inset 0 2px 4px rgba(255,255,255,.95),
+      inset 0 -2px 6px rgba(157,157,200,.12),
+      inset 2px 0 4px rgba(255,255,255,.6),
+      inset -2px 0 4px rgba(157,157,200,.08);
     overflow: hidden;
     display: flex;
-    /* 新拟态内发光边 */
-    border: 1px solid rgba(142,148,210,.14);
+    border: 1px solid rgba(184,181,224,.2);
   }
 
   /* === 左侧（渐变侧边栏）：异形圆角，浮在表单上方滑动 === */
@@ -100,18 +129,23 @@
     height: 100%;
     background: linear-gradient(135deg,
       var(--soft-periwinkle) 0%,
-      var(--peach-fuzz) 100%);
+      #E8DEE8 35%,
+      #EFE5E2 65%,
+      #F5E8E0 100%);
     border-radius: 44px;
     overflow: hidden;
     transition: transform 1.05s var(--ease), box-shadow 1.05s var(--ease);
     z-index: 50;
     color: var(--ink-strong);
     pointer-events: auto;
-    /* 让渐变条在「滑过」表单时产生浮在卡片上层的立体感 */
+    /* 黏土立体感：外投下阴影 + 内高光 + 内底暗 */
     box-shadow:
-      0 28px 60px rgba(142, 148, 210, .35),
-      0 10px 30px rgba(244, 198, 168, .28),
-      inset 0 1px 2px rgba(255, 255, 255, .5);
+      0 28px 60px rgba(105,105,150,.35),
+      0 12px 30px rgba(244,198,168,.22),
+      inset 0 3px 6px rgba(255,255,255,.7),
+      inset 0 -4px 10px rgba(157,157,200,.2),
+      inset 3px 0 6px rgba(255,255,255,.4),
+      inset -3px 0 6px rgba(157,157,200,.12);
     will-change: transform;
   }
   /* overlay 内部的两个面板（一个显示登录提示，一个显示注册提示），切换时淡入淡出 */
@@ -136,14 +170,19 @@
     border-radius: 32px;
     background:
       radial-gradient(ellipse at 30% 25%,
-        rgba(255,255,255,.85) 0%,
-        rgba(255,255,255,.35) 45%,
-        rgba(216,216,240,.2) 100%);
-    border: 1px solid rgba(255,255,255,.65);
+        rgba(255,255,255,.95) 0%,
+        rgba(248,245,250,.55) 35%,
+        rgba(216,216,240,.2) 70%,
+        rgba(224,216,232,.15) 100%);
+    border: 1px solid rgba(255,255,255,.7);
     box-shadow:
-      0 12px 34px rgba(142,148,210,.28),
-      0 4px 14px rgba(244,198,168,.22),
-      inset 0 1px 2px rgba(255,255,255,.9);
+      0 18px 38px rgba(105,105,150,.22),
+      0 8px 20px rgba(157,157,200,.2),
+      0 4px 10px rgba(224,216,232,.18),
+      inset 0 3px 6px rgba(255,255,255,.95),
+      inset 0 -3px 8px rgba(157,157,200,.15),
+      inset 2px 0 4px rgba(255,255,255,.5),
+      inset -2px 0 4px rgba(157,157,200,.08);
     position: relative;
     z-index: 1;
   }
@@ -167,9 +206,9 @@
   .overlay-icon svg {
     width: 48px; height: 48px;
     color: var(--ink-strong);
-    fill: none; stroke: currentColor; stroke-width: 1.4;
+    fill: none; stroke: currentColor; stroke-width: 1.5;
     stroke-linecap: round; stroke-linejoin: round;
-    filter: drop-shadow(0 2px 6px rgba(142,148,210,.25));
+    filter: drop-shadow(0 2px 4px rgba(157,157,200,.25));
   }
 
   /* 装饰光斑（overlay 内部柔雾） */
@@ -178,7 +217,7 @@
     position: absolute;
     top: -30%; left: -20%;
     width: 80%; height: 80%;
-    background: radial-gradient(circle, rgba(255,255,255,.45), transparent 60%);
+    background: radial-gradient(circle, rgba(232,224,240,.55), transparent 60%);
     filter: blur(60px);
     pointer-events: none;
   }
@@ -187,24 +226,26 @@
     position: absolute;
     bottom: -30%; right: -20%;
     width: 70%; height: 70%;
-    background: radial-gradient(circle, rgba(216,216,240,.5), transparent 60%);
-    filter: blur(60px);
+    background: radial-gradient(circle, rgba(248,245,250,.45), transparent 60%);
+    filter: blur(70px);
     pointer-events: none;
   }
 
   .overlay-panel h2 {
     position: relative; z-index: 1;
     font-size: 26px; font-weight: 700;
-    color: var(--ink-strong);
+    background: linear-gradient(135deg, #6A6A88 0%, #7A7595 50%, #8A80A5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     margin: 0 0 14px 0;
     letter-spacing: .5px;
-    text-shadow: 0 2px 10px rgba(255,255,255,.5);
+    text-shadow: 0 1px 2px rgba(255,255,255,.2);
   }
   .overlay-panel p {
     position: relative; z-index: 1;
-    font-size: 14px; line-height: 1.8;
-    color: var(--ink-strong);
-    opacity: .78;
+    font-size: 13.5px; line-height: 1.8;
+    color: var(--ink-soft);
     margin: 0 0 32px 0;
     max-width: 320px;
   }
@@ -214,20 +255,28 @@
     font-size: 14px; font-weight: 600;
     letter-spacing: 2px;
     color: var(--ink-strong);
-    background: rgba(255,255,255,.55);
-    border: 1px solid rgba(255,255,255,.8);
+    background: rgba(255,255,255,.75);
+    border: 1px solid rgba(255,255,255,.85);
     border-radius: 26px;
     cursor: pointer;
     box-shadow:
-      0 4px 14px rgba(142,148,210,.22),
-      inset 0 1px 1px rgba(255,255,255,.8);
+      0 12px 28px rgba(105,105,150,.25),
+      0 4px 12px rgba(157,157,200,.22),
+      inset 0 3px 6px rgba(255,255,255,.9),
+      inset 0 -3px 6px rgba(157,157,200,.15),
+      inset 2px 0 4px rgba(255,255,255,.5),
+      inset -2px 0 4px rgba(157,157,200,.08);
     transition: transform .3s var(--ease), box-shadow .3s var(--ease);
   }
   .overlay-btn:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 8px 22px rgba(142,148,210,.28),
-      0 2px 6px rgba(244,198,168,.24);
+      0 18px 34px rgba(105,105,150,.3),
+      0 6px 16px rgba(157,157,200,.25),
+      inset 0 3px 6px rgba(255,255,255,.95),
+      inset 0 -3px 6px rgba(157,157,200,.12),
+      inset 2px 0 4px rgba(255,255,255,.5),
+      inset -2px 0 4px rgba(157,157,200,.08);
   }
   .overlay-btn:active { transform: translateY(0); }
 
@@ -269,7 +318,7 @@
     letter-spacing: .5px;
   }
   .form-panel .sub {
-    font-size: 13px; color: var(--ink-mute);
+    font-size: 13px; color: var(--ink-soft);
     margin: 0 0 28px 0; line-height: 1.6;
   }
 
@@ -279,25 +328,30 @@
     display: flex; align-items: center;
     width: 100%;
     height: 50px;
-    background: var(--antique-white);
+    background: var(--ghost-white);
     border-radius: 18px;
     padding: 0 22px;
     margin-bottom: 16px;
     box-shadow:
-      0 2px 8px rgba(142,148,210,.10),
-      inset 0 1px 2px rgba(255,255,255,.8);
-    border: 1px solid rgba(142,148,210,.12);
+      inset 0 4px 8px rgba(157,157,200,.22),
+      inset 0 -2px 4px rgba(255,255,255,.8),
+      inset 2px 0 4px rgba(157,157,200,.08),
+      inset -2px 0 4px rgba(255,255,255,.5),
+      0 2px 6px rgba(157,157,200,.08);
+    border: 1px solid rgba(184,181,224,.18);
     transition: box-shadow .3s var(--ease), border-color .3s var(--ease);
   }
   .input-row:focus-within {
-    border-color: rgba(142,148,210,.35);
+    border-color: rgba(157,157,200,.4);
     box-shadow:
-      0 0 0 2.5px rgba(216,216,240,.55),
-      0 0 18px rgba(244,198,168,.22);
+      inset 0 4px 8px rgba(157,157,200,.18),
+      inset 0 -2px 4px rgba(255,255,255,.8),
+      0 0 0 3px rgba(216,216,240,.55),
+      0 4px 14px rgba(244,198,168,.22);
   }
   .input-row svg {
     width: 20px; height: 20px;
-    color: #9D9DC8;
+    color: var(--ink-soft);
     margin-right: 12px;
     flex-shrink: 0;
     fill: none; stroke: currentColor; stroke-width: 1.5;
@@ -312,43 +366,52 @@
   }
   .input-row input::placeholder { color: var(--ink-mute); }
 
-  /* 主按钮（渐变浅紫 → 蜜桃杏） */
+  /* 主按钮（渐变浅紫 → 粉白） */
   .primary-btn {
     width: 100%; height: 52px;
     margin-top: 14px;
-    border: 1px solid rgba(142,148,210,.18);
+    border: 1px solid rgba(157,157,200,.2);
     border-radius: 26px;
     font-size: 14.5px; font-weight: 600;
     letter-spacing: 3px;
     color: var(--ink-strong);
     background: linear-gradient(90deg,
       var(--soft-periwinkle) 0%,
-      #E4DEE8 50%,
-      var(--peach-fuzz) 100%);
+      #E8DEE5 30%,
+      #EFE5DE 60%,
+      #F5EDE5 100%);
     cursor: pointer;
     box-shadow:
-      0 4px 14px rgba(200,196,226,.22),
-      0 2px 6px rgba(244,198,168,.18),
-      inset 0 1px 1px rgba(255,255,255,.55);
+      0 14px 32px rgba(105,105,150,.22),
+      0 6px 16px rgba(184,181,224,.2),
+      0 3px 8px rgba(224,216,232,.18),
+      inset 0 3px 5px rgba(255,255,255,.9),
+      inset 0 -3px 6px rgba(157,157,200,.15),
+      inset 2px 0 4px rgba(255,255,255,.5),
+      inset -2px 0 4px rgba(157,157,200,.08);
     transition: transform .3s var(--ease), box-shadow .3s var(--ease);
   }
   .primary-btn:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 8px 22px rgba(200,196,226,.3),
-      0 4px 10px rgba(244,198,168,.22),
-      0 0 22px rgba(244,198,168,.18);
+      0 20px 40px rgba(105,105,150,.28),
+      0 10px 20px rgba(184,181,224,.24),
+      0 4px 12px rgba(224,216,232,.2),
+      inset 0 3px 5px rgba(255,255,255,.95),
+      inset 0 -3px 6px rgba(157,157,200,.12),
+      inset 2px 0 4px rgba(255,255,255,.5),
+      inset -2px 0 4px rgba(157,157,200,.08);
   }
   .primary-btn:active { transform: translateY(0); }
 
   /* 登录特有：忘记密码 / 第三方 */
   .form-extra {
     display: flex; justify-content: flex-end;
-    font-size: 12.5px; color: var(--ink-mute);
+    font-size: 12.5px; color: var(--ink-soft);
     margin: 4px 4px 0 0;
   }
   .form-extra a {
-    color: #9D9DC8;
+    color: var(--ink-strong);
     text-decoration: none; cursor: pointer;
     transition: color .2s;
   }
@@ -383,8 +446,8 @@
   .footer-slogan {
     position: relative;
     text-align: center;
-    padding: 12px 20px 22px;
-    font-size: 12.5px;
+    padding: 6px 20px 10px;
+    font-size: 12px;
     color: var(--ink-mute);
     letter-spacing: 1.5px;
     z-index: 3;
@@ -393,13 +456,13 @@
   .footer-slogan::after {
     content: '';
     display: inline-block;
-    width: 7px; height: 7px;
+    width: 6px; height: 6px;
     margin: 0 10px;
     vertical-align: middle;
     transform: rotate(45deg);
     background: linear-gradient(135deg, var(--soft-periwinkle), var(--peach-fuzz));
     border-radius: 2px;
-    opacity: .85;
+    opacity: .7;
   }
 </style>
 </head>
@@ -409,6 +472,7 @@
 <div class="bg-orb orb-1"></div>
 <div class="bg-orb orb-2"></div>
 <div class="bg-orb orb-3"></div>
+<div class="bg-orb orb-4"></div>
 
 
 
@@ -583,7 +647,8 @@
     catch (e) { return []; }
   }
   function _saveUsers(users) {
-    localStorage.setItem('smarthome_users', JSON.stringify(users));
+    try { localStorage.setItem('smarthome_users', JSON.stringify(users)); }
+    catch (e) { console.warn('保存用户失败', e); }
   }
   function _showFieldError(form, fieldName, message) {
     var target = form.querySelector('[data-field="' + fieldName + '"]');
@@ -605,11 +670,16 @@
     form.querySelectorAll('input').forEach(function(el){ el.style.borderColor = ''; });
   }
   function _writeSession(username, name) {
-    var token = 'token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
-    localStorage.setItem('smarthome_token', token);
-    localStorage.setItem('smarthome_username', username);
-    localStorage.setItem('auth_user', username);
-    if (name) localStorage.setItem('auth_name', name);
+    try {
+      var token = 'token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+      localStorage.setItem('smarthome_token', token);
+      localStorage.setItem('smarthome_username', username);
+      localStorage.setItem('auth_user', username);
+      if (name) localStorage.setItem('auth_name', name);
+    } catch (e) {
+      console.warn('保存登录态失败', e);
+      alert('登录态保存失败，请检查浏览器隐私设置');
+    }
   }
 
   // --- 登录：用户名 + 密码格式校验 + 用户存在性 + 密码匹配 ---
@@ -637,7 +707,7 @@
     }
 
     _writeSession(user.username, user.name);
-    window.location.href = '/index.html';
+    window.location.href = '/';
     return false;
   }
 
@@ -671,7 +741,7 @@
     users.push({ name: name, username: username, password: password, createdAt: new Date().toISOString() });
     _saveUsers(users);
     _writeSession(username, name);
-    window.location.href = '/index.html';
+    window.location.href = '/';
     return false;
   }
 

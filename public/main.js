@@ -19,13 +19,19 @@ const router = VueRouter.createRouter({
 // 2) 已登录 -> 正常访问
 // 兼容两套登录态字段：smarthome_token 与 auth_user
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('smarthome_token')
-  const user = localStorage.getItem('auth_user')
-  const isLoggedIn = !!(token || user)
-
-  if (isLoggedIn) {
-    next()
-  } else {
+  try {
+    const token = localStorage.getItem('smarthome_token')
+    const user = localStorage.getItem('auth_user')
+    const isLoggedIn = !!(token || user)
+    
+    if (isLoggedIn) {
+      next()
+    } else {
+      window.location.href = '/auth.html'
+    }
+  } catch (e) {
+    // localStorage 不可用时，直接跳转登录页
+    console.warn('localStorage 访问失败，跳转登录页', e)
     window.location.href = '/auth.html'
   }
 })
