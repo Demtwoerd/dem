@@ -4866,12 +4866,12 @@ button.btn:disabled {
 
 .device-hub-page .status-tag.connected {
   background: linear-gradient(145deg, rgba(244, 198, 168, 0.22), rgba(184, 181, 224, 0.22));
-  color: #7A6A6A;
+  color: #5A64B0;
 }
 
 .device-hub-page .status-tag.disconnected {
   background: rgba(200, 200, 216, 0.22);
-  color: #9A8A8A;
+  color: #7A7A9A;
 }
 
 .device-hub-page .status-text {
@@ -4989,10 +4989,10 @@ button.btn:disabled {
 
 .device-hub-page .device-header h3 {
   font-size: 15px;
-  font-weight: 500;
-  color: #7A6A6A;
+  font-weight: 700;
+  color: #5A5A7A;
   margin: 0;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   line-height: 1.35;
 }
 
@@ -5010,10 +5010,10 @@ button.btn:disabled {
 
 .device-hub-page .preview-text {
   font-size: 12.5px;
-  color: #9A8A8A;
-  font-weight: 400;
+  color: #7A7A9A;
+  font-weight: 500;
   margin: 0;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 /* �ײ�״̬�� + ��ť�����˶��룬�ڲ�Ԫ�ش�ֱ���� */
