@@ -117,21 +117,23 @@
             <p class="empty-hint">等待温湿度传感器原始消息推送...</p>
           </div>
 
-          <div v-else class="message-timeline">
-            <div
-              v-for="(msg, index) in messages.slice(0, 50)"
-              :key="msg.id"
-              class="timeline-item"
-            >
-              <div class="timeline-dot"></div>
-              <div class="timeline-content">
-                <div class="timeline-time">{{ msg.timestamp }}</div>
-                <div class="message-card">
-                  <div class="message-meta">
-                    <span class="meta-item">序号: {{ index + 1 }}</span>
-                    <span class="meta-item">模块: 温湿度</span>
+          <div v-else class="message-list-scroll">
+            <div class="message-timeline">
+              <div
+                v-for="(msg, index) in messages.slice(0, 50)"
+                :key="msg.id"
+                class="timeline-item"
+              >
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-time">{{ msg.timestamp }}</div>
+                  <div class="message-card">
+                    <div class="message-meta">
+                      <span class="meta-item">序号: {{ index + 1 }}</span>
+                      <span class="meta-item">模块: 温湿度</span>
+                    </div>
+                    <pre class="message-body">{{ msg.payload }}</pre>
                   </div>
-                  <pre class="message-body">{{ msg.payload }}</pre>
                 </div>
               </div>
             </div>
@@ -157,24 +159,25 @@
             <p class="empty-hint">等待温湿度传感器解析数据推送...</p>
           </div>
 
-          <table v-else class="data-table">
-            <thead>
-              <tr>
-                <th>温度</th>
-                <th>湿度</th>
-                <th>传感器状态</th>
-                <th>时间</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in displayMessages" :key="item._key">
-                <td>{{ item.temperature }}</td>
-                <td>{{ item.humidity }}</td>
-                <td>
-                  <span :class="['status-tag', item.statusText === '正常' ? 'connected' : 'disconnected']">
-                    {{ item.statusText }}
-                  </span>
-                </td>
+          <div v-else class="message-list-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>温度</th>
+                  <th>湿度</th>
+                  <th>传感器状态</th>
+                  <th>时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in displayMessages" :key="item._key">
+                  <td>{{ item.temperature }}</td>
+                  <td>{{ item.humidity }}</td>
+                  <td>
+                    <span :class="['status-tag', item.statusText === '正常' ? 'connected' : 'disconnected']">
+                      {{ item.statusText }}
+                    </span>
+                  </td>
                 <td>{{ item.time }}</td>
               </tr>
             </tbody>

@@ -106,14 +106,16 @@
             <p>暂无消息</p>
             <p class="empty-hint">等待空调原始消息推送...</p>
           </div>
-          <div v-else class="message-timeline">
-            <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
-              <div class="timeline-dot"></div>
-              <div class="timeline-content">
-                <div class="timeline-time">{{ msg.timestamp }}</div>
-                <div class="message-card">
-                  <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 空调</span></div>
-                  <pre class="message-body">{{ msg.payload }}</pre>
+          <div v-else class="message-list-scroll">
+            <div class="message-timeline">
+              <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-time">{{ msg.timestamp }}</div>
+                  <div class="message-card">
+                    <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 空调</span></div>
+                    <pre class="message-body">{{ msg.payload }}</pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -126,18 +128,20 @@
             <p>暂无数据</p>
             <p class="empty-hint">等待空调解析数据推送...</p>
           </div>
-          <table v-else class="data-table">
-            <thead><tr><th>开关机</th><th>设定温度</th><th>运行模式</th><th>环境温度</th><th>时间</th></tr></thead>
-            <tbody>
-              <tr v-for="item in displayMessages" :key="item._key">
-                <td><span :class="['status-tag', item.power === '开机' ? 'connected' : 'disconnected']">{{ item.power }}</span></td>
-                <td>{{ item.targetTemp }}</td>
-                <td>{{ item.mode }}</td>
-                <td>{{ item.envTemp }}</td>
-                <td>{{ item.time }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div v-else class="message-list-scroll">
+            <table class="data-table">
+              <thead><tr><th>开关机</th><th>设定温度</th><th>运行模式</th><th>环境温度</th><th>时间</th></tr></thead>
+              <tbody>
+                <tr v-for="item in displayMessages" :key="item._key">
+                  <td><span :class="['status-tag', item.power === '开机' ? 'connected' : 'disconnected']">{{ item.power }}</span></td>
+                  <td>{{ item.targetTemp }}</td>
+                  <td>{{ item.mode }}</td>
+                  <td>{{ item.envTemp }}</td>
+                  <td>{{ item.time }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     `,

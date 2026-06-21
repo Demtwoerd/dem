@@ -135,7 +135,7 @@
 
               <div class="records-section">
                 <div class="records-title">最近开门记录</div>
-                <div class="records-list">
+                <div class="records-list-scroll">
                   <div v-for="(record, idx) in doorRecords" :key="idx" class="record-item">
                     <span class="record-time">{{ record.time }}</span>
                     <span class="record-method">{{ record.method }}</span>
@@ -145,7 +145,7 @@
                 </div>
               </div>
 
-              <div class="action-buttons">
+              <div class="action-buttons door-action-fixed">
                 <button class="action-btn primary-btn" @click.stop="doOpenDoor" :disabled="isSendingDoor">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 2l0 20M2 12l20 0" stroke-linecap="round"></path>
@@ -213,41 +213,44 @@
               </div>
             </div>
 
-            <div class="big-card-body">
-              <div class="info-row">
-                <span class="info-label">电源</span>
-                <span class="info-value">{{ acPower }}</span>
-              </div>
-
-              <div class="info-row">
-                <span class="info-label">运行模式</span>
-                <span class="info-value">{{ acModeText }}</span>
-              </div>
-
-              <div class="temp-control">
-                <button class="temp-btn minus-btn" @click.stop="adjustTemp(-1)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M5 12h14" stroke-linecap="round"></path>
-                  </svg>
-                </button>
-                <div class="temp-display">
-                  <span class="temp-num">{{ acTargetTemp }}</span>
-                  <span class="temp-unit">°C</span>
+            <div class="big-card-body ac-card-body">
+              <div class="ac-info-section">
+                <div class="info-row">
+                  <span class="info-label">电源</span>
+                  <span class="info-value">{{ acPower }}</span>
                 </div>
-                <button class="temp-btn plus-btn" @click.stop="adjustTemp(1)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M12 5l0 14M5 12l14 0" stroke-linecap="round"></path>
-                  </svg>
-                </button>
+                <div class="info-row">
+                  <span class="info-label">运行模式</span>
+                  <span class="info-value">{{ acModeText }}</span>
+                </div>
               </div>
 
-              <div class="action-buttons">
-                <button class="action-btn mode-btn" @click.stop="switchAcMode">
-                  切换模式（{{ acModeText }}）
-                </button>
-                <button class="action-btn secondary-btn" @click.stop="goToModule('/device/ac')">
-                  详细设置
-                </button>
+              <div class="ac-control-section">
+                <div class="temp-control">
+                  <button class="temp-btn minus-btn" @click.stop="adjustTemp(-1)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <path d="M5 12h14" stroke-linecap="round"></path>
+                    </svg>
+                  </button>
+                  <div class="temp-display">
+                    <span class="temp-num">{{ acTargetTemp }}</span>
+                    <span class="temp-unit">°C</span>
+                  </div>
+                  <button class="temp-btn plus-btn" @click.stop="adjustTemp(1)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <path d="M12 5l0 14M5 12l14 0" stroke-linecap="round"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="action-buttons">
+                  <button class="action-btn mode-btn" @click.stop="switchAcMode">
+                    切换模式（{{ acModeText }}）
+                  </button>
+                  <button class="action-btn secondary-btn" @click.stop="goToModule('/device/ac')">
+                    详细设置
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -92,17 +92,19 @@
             <p>暂无消息</p>
             <p class="empty-hint">等待气体传感器原始消息推送...</p>
           </div>
-          <div v-else class="message-timeline">
-            <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
-              <div class="timeline-dot"></div>
-              <div class="timeline-content">
-                <div class="timeline-time">{{ msg.timestamp }}</div>
-                <div class="message-card">
-                  <div class="message-meta">
-                    <span class="meta-item">序号: {{ index + 1 }}</span>
-                    <span class="meta-item">模块: 可燃气体</span>
+          <div v-else class="message-list-scroll">
+            <div class="message-timeline">
+              <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-time">{{ msg.timestamp }}</div>
+                  <div class="message-card">
+                    <div class="message-meta">
+                      <span class="meta-item">序号: {{ index + 1 }}</span>
+                      <span class="meta-item">模块: 可燃气体</span>
+                    </div>
+                    <pre class="message-body">{{ msg.payload }}</pre>
                   </div>
-                  <pre class="message-body">{{ msg.payload }}</pre>
                 </div>
               </div>
             </div>
@@ -115,21 +117,23 @@
             <p>暂无数据</p>
             <p class="empty-hint">等待气体传感器解析数据推送...</p>
           </div>
-          <table v-else class="data-table">
-            <thead>
-              <tr><th>ADC采样值</th><th>气体浓度</th><th>报警状态</th><th>时间</th></tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in displayMessages" :key="item._key">
-                <td>{{ item.adc }}</td>
-                <td>{{ item.concentration }}</td>
-                <td>
-                  <span :class="['status-tag', item.alarm === '报警' ? 'disconnected' : 'connected']">{{ item.alarm }}</span>
-                </td>
-                <td>{{ item.time }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div v-else class="message-list-scroll">
+            <table class="data-table">
+              <thead>
+                <tr><th>ADC采样值</th><th>气体浓度</th><th>报警状态</th><th>时间</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in displayMessages" :key="item._key">
+                  <td>{{ item.adc }}</td>
+                  <td>{{ item.concentration }}</td>
+                  <td>
+                    <span :class="['status-tag', item.alarm === '报警' ? 'disconnected' : 'connected']">{{ item.alarm }}</span>
+                  </td>
+                  <td>{{ item.time }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     `,

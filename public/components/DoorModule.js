@@ -197,14 +197,16 @@
             <p>暂无消息</p>
             <p class="empty-hint">等待门禁设备原始消息推送...</p>
           </div>
-          <div v-else class="message-timeline">
-            <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
-              <div class="timeline-dot"></div>
-              <div class="timeline-content">
-                <div class="timeline-time">{{ msg.timestamp }}</div>
-                <div class="message-card">
-                  <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 门禁</span></div>
-                  <pre class="message-body">{{ msg.payload }}</pre>
+          <div v-else class="message-list-scroll">
+            <div class="message-timeline">
+              <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-time">{{ msg.timestamp }}</div>
+                  <div class="message-card">
+                    <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 门禁</span></div>
+                    <pre class="message-body">{{ msg.payload }}</pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -217,17 +219,19 @@
             <p>暂无数据</p>
             <p class="empty-hint">等待门禁解析数据推送...</p>
           </div>
-          <table v-else class="data-table">
-            <thead><tr><th>门锁状态</th><th>开门方式</th><th>开门用户</th><th>时间</th></tr></thead>
-            <tbody>
-              <tr v-for="item in displayMessages" :key="item._key">
-                <td><span :class="['status-tag', item.lockState === '已锁定' ? 'connected' : 'disconnected']">{{ item.lockState }}</span></td>
-                <td>{{ item.method }}</td>
-                <td>{{ item.user }}</td>
-                <td>{{ item.time }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div v-else class="message-list-scroll">
+            <table class="data-table">
+              <thead><tr><th>门锁状态</th><th>开门方式</th><th>开门用户</th><th>时间</th></tr></thead>
+              <tbody>
+                <tr v-for="item in displayMessages" :key="item._key">
+                  <td><span :class="['status-tag', item.lockState === '已锁定' ? 'connected' : 'disconnected']">{{ item.lockState }}</span></td>
+                  <td>{{ item.method }}</td>
+                  <td>{{ item.user }}</td>
+                  <td>{{ item.time }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     `,

@@ -102,14 +102,16 @@
             <p>暂无消息</p>
             <p class="empty-hint">等待感应灯原始消息推送...</p>
           </div>
-          <div v-else class="message-timeline">
-            <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
-              <div class="timeline-dot"></div>
-              <div class="timeline-content">
-                <div class="timeline-time">{{ msg.timestamp }}</div>
-                <div class="message-card">
-                  <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 智能灯</span></div>
-                  <pre class="message-body">{{ msg.payload }}</pre>
+          <div v-else class="message-list-scroll">
+            <div class="message-timeline">
+              <div v-for="(msg, index) in messages.slice(0, 50)" :key="msg.id" class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-time">{{ msg.timestamp }}</div>
+                  <div class="message-card">
+                    <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 智能灯</span></div>
+                    <pre class="message-body">{{ msg.payload }}</pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -122,19 +124,21 @@
             <p>暂无数据</p>
             <p class="empty-hint">等待感应灯解析数据推送...</p>
           </div>
-          <table v-else class="data-table">
-            <thead><tr><th>灯光</th><th>亮度</th><th>人体感应</th><th>环境光线</th><th>延时</th><th>时间</th></tr></thead>
-            <tbody>
-              <tr v-for="item in displayMessages" :key="item._key">
-                <td><span :class="['status-tag', item.light === '开启' ? 'connected' : 'disconnected']">{{ item.light }}</span></td>
-                <td>{{ item.brightness }}</td>
-                <td>{{ item.motion }}</td>
-                <td>{{ item.lux }}</td>
-                <td>{{ item.delay }}</td>
-                <td>{{ item.time }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div v-else class="message-list-scroll">
+            <table class="data-table">
+              <thead><tr><th>灯光</th><th>亮度</th><th>人体感应</th><th>环境光线</th><th>延时</th><th>时间</th></tr></thead>
+              <tbody>
+                <tr v-for="item in displayMessages" :key="item._key">
+                  <td><span :class="['status-tag', item.light === '开启' ? 'connected' : 'disconnected']">{{ item.light }}</span></td>
+                  <td>{{ item.brightness }}</td>
+                  <td>{{ item.motion }}</td>
+                  <td>{{ item.lux }}</td>
+                  <td>{{ item.delay }}</td>
+                  <td>{{ item.time }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     `,

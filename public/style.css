@@ -3362,10 +3362,10 @@ button.btn:disabled {
 
 /* 大卡片通用样式 */
 .home-page-v2 .big-card {
-  background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,246,242,0.92) 100%);
+  background: linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(248,246,242,0.95) 100%);
   border-radius: 14px;
-  border: 1px solid rgba(177,181,224,0.18);
-  box-shadow: 0 4px 16px rgba(142,148,210,0.08);
+  border: 1px solid rgba(142,148,210,0.30);
+  box-shadow: 0 4px 16px rgba(142,148,210,0.14);
   overflow: hidden;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
@@ -3373,8 +3373,8 @@ button.btn:disabled {
 
 .home-page-v2 .big-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(142,148,210,0.14);
-  border-color: rgba(177,181,224,0.32);
+  box-shadow: 0 8px 24px rgba(142,148,210,0.22);
+  border-color: rgba(142,148,210,0.45);
 }
 
 .home-page-v2 .door-card::before,
@@ -3463,18 +3463,18 @@ button.btn:disabled {
 }
 
 .home-page-v2 .card-stats .stat-item {
-  background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(248,246,242,0.7));
+  background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(248,246,242,0.8));
   padding: 8px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(177,181,224,0.18);
-  box-shadow: 0 2px 6px rgba(142,148,210,0.08);
+  border: 1px solid rgba(142,148,210,0.28);
+  box-shadow: 0 2px 6px rgba(142,148,210,0.14);
   text-align: center;
   min-width: 90px;
 }
 
 .home-page-v2 .card-stats .stat-label {
   font-size: 10px;
-  color: #A0A0B8;
+  color: #8A8AA8;
   display: block;
   margin-bottom: 2px;
   letter-spacing: 0.3px;
@@ -3482,7 +3482,7 @@ button.btn:disabled {
 
 .home-page-v2 .card-stats .stat-value {
   font-size: 14px;
-  color: #5A64B8;
+  color: #4A5AA8;
   font-weight: 700;
   font-family: 'SF Mono', Menlo, monospace;
   display: block;
@@ -3490,7 +3490,7 @@ button.btn:disabled {
 
 .home-page-v2 .card-stats .stat-value.big-temp {
   font-size: 18px;
-  color: #5A64B8;
+  color: #4A5AA8;
 }
 
 /* 大卡片内容区 */
@@ -3504,7 +3504,7 @@ button.btn:disabled {
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(177,181,224,0.1);
+  border-bottom: 1px solid rgba(142,148,210,0.18);
 }
 
 .home-page-v2 .info-row:last-of-type {
@@ -3513,20 +3513,20 @@ button.btn:disabled {
 
 .home-page-v2 .info-label {
   font-size: 12px;
-  color: #9A9AB5;
+  color: #7A7A9A;
   font-weight: 500;
 }
 
 .home-page-v2 .info-value {
   font-size: 13px;
   font-weight: 600;
-  color: #5A5A7A;
+  color: #4A4A6A;
   font-family: 'SF Mono', Menlo, monospace;
 }
 
 .home-page-v2 .info-value.big-temp {
   font-size: 18px;
-  color: #5A64B8;
+  color: #4A5AA8;
   font-weight: 700;
 }
 
@@ -3534,13 +3534,13 @@ button.btn:disabled {
 .home-page-v2 .records-section {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid rgba(177,181,224,0.15);
+  border-top: 1px solid rgba(142,148,210,0.22);
 }
 
 .home-page-v2 .records-title {
   font-size: 11px;
   font-weight: 600;
-  color: #7A7A9A;
+  color: #5A5A7A;
   margin-bottom: 8px;
   letter-spacing: 0.3px;
 }
@@ -3556,25 +3556,25 @@ button.btn:disabled {
   grid-template-columns: 72px 1fr 1fr;
   gap: 8px;
   padding: 7px 12px;
-  background: rgba(177,181,224,0.06);
+  background: rgba(142,148,210,0.10);
   border-radius: 8px;
   font-size: 12px;
   align-items: center;
 }
 
 .home-page-v2 .record-time {
-  color: #7A7A9A;
+  color: #5A5A7A;
   font-family: 'SF Mono', Menlo, monospace;
   font-weight: 500;
 }
 
 .home-page-v2 .record-method {
-  color: #5A64B8;
+  color: #4A5AA8;
   font-weight: 600;
 }
 
 .home-page-v2 .record-user {
-  color: #5A5A7A;
+  color: #4A4A6A;
   font-weight: 500;
   text-align: right;
 }
@@ -3582,9 +3582,9 @@ button.btn:disabled {
 .home-page-v2 .record-empty {
   text-align: center;
   padding: 12px;
-  color: #9A9AB5;
+  color: #7A7A9A;
   font-size: 11px;
-  background: rgba(177,181,224,0.04);
+  background: rgba(142,148,210,0.08);
   border-radius: 8px;
 }
 
@@ -3617,33 +3617,33 @@ button.btn:disabled {
 }
 
 .home-page-v2 .primary-btn {
-  background: linear-gradient(145deg, #8E94D2, #B1B5E0);
+  background: linear-gradient(145deg, #7A80C5, #9FA4D8);
   color: white;
-  box-shadow: 0 3px 10px rgba(142,148,210,0.25);
+  box-shadow: 0 3px 10px rgba(122,128,197,0.35);
 }
 
 .home-page-v2 .primary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(142,148,210,0.4);
+  box-shadow: 0 6px 16px rgba(122,128,197,0.5);
 }
 
 .home-page-v2 .secondary-btn {
-  background: rgba(177,181,224,0.12);
-  color: #7A7A9A;
-}
-
-.home-page-v2 .secondary-btn:hover {
-  background: rgba(177,181,224,0.2);
+  background: rgba(142,148,210,0.20);
   color: #5A5A7A;
 }
 
+.home-page-v2 .secondary-btn:hover {
+  background: rgba(142,148,210,0.30);
+  color: #4A4A6A;
+}
+
 .home-page-v2 .mode-btn {
-  background: linear-gradient(145deg, rgba(247,184,168,0.3), rgba(247,184,168,0.15));
-  color: #8E7A6A;
+  background: linear-gradient(145deg, rgba(245,166,149,0.40), rgba(245,166,149,0.22));
+  color: #7A6A5A;
 }
 
 .home-page-v2 .mode-btn:hover {
-  background: linear-gradient(145deg, rgba(247,184,168,0.4), rgba(247,184,168,0.25));
+  background: linear-gradient(145deg, rgba(245,166,149,0.52), rgba(245,166,149,0.32));
 }
 
 /* 温度控制（空调） */
@@ -3654,7 +3654,7 @@ button.btn:disabled {
   gap: 14px;
   margin: 10px 0;
   padding: 12px 14px;
-  background: linear-gradient(145deg, rgba(177,181,224,0.08), rgba(142,180,210,0.08));
+  background: linear-gradient(145deg, rgba(142,148,210,0.12), rgba(122,163,197,0.12));
   border-radius: 12px;
 }
 
@@ -3677,15 +3677,15 @@ button.btn:disabled {
 }
 
 .home-page-v2 .temp-btn.minus-btn {
-  background: linear-gradient(145deg, #8EB4D2, #AEC4DD);
+  background: linear-gradient(145deg, #7AA3C5, #9DB8D5);
   color: white;
-  box-shadow: 0 3px 10px rgba(142,180,210,0.25);
+  box-shadow: 0 3px 10px rgba(122,163,197,0.35);
 }
 
 .home-page-v2 .temp-btn.plus-btn {
-  background: linear-gradient(145deg, #D4A5A5, #E8B59A);
+  background: linear-gradient(145deg, #C89090, #DCA088);
   color: white;
-  box-shadow: 0 3px 10px rgba(212,165,165,0.25);
+  box-shadow: 0 3px 10px rgba(200,144,144,0.35);
 }
 
 .home-page-v2 .temp-btn:hover {
@@ -3706,7 +3706,7 @@ button.btn:disabled {
 .home-page-v2 .temp-num {
   font-size: 28px;
   font-weight: 700;
-  color: #5A64B8;
+  color: #4A5AA8;
   font-family: 'SF Mono', Menlo, monospace;
   line-height: 1;
 }
@@ -3714,7 +3714,7 @@ button.btn:disabled {
 .home-page-v2 .temp-unit {
   font-size: 14px;
   font-weight: 600;
-  color: #7A7A9A;
+  color: #5A5A7A;
 }
 
 /* 脉冲动画 */
@@ -6251,4 +6251,122 @@ button.btn:disabled {
     text-align: center;
     gap: 10px;
   }
+}
+
+/* ============================================================
+   消息列表滚动容器 - 防止页面被无限拉长
+   ============================================================ */
+.message-list-scroll {
+  max-height: 520px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  margin-right: -6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(177, 181, 224, 0.4) transparent;
+}
+
+.message-list-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.message-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.message-list-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(177, 181, 224, 0.5), rgba(196, 196, 232, 0.45));
+  border-radius: 3px;
+}
+
+.message-list-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(177, 181, 224, 0.7), rgba(196, 196, 232, 0.6));
+}
+
+/* ============================================================
+   首页门禁卡片 - 记录列表滚动
+   ============================================================ */
+.records-list-scroll {
+  max-height: 160px;
+  min-height: 80px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(177, 181, 224, 0.4) transparent;
+}
+
+.records-list-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.records-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.records-list-scroll::-webkit-scrollbar-thumb {
+  background: rgba(177, 181, 224, 0.45);
+  border-radius: 2px;
+}
+
+/* ============================================================
+   首页门禁卡片 - 操作按钮固定在底部
+   ============================================================ */
+.door-action-fixed {
+  margin-top: auto !important;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(177, 181, 224, 0.22);
+}
+
+/* ============================================================
+   首页空调卡片 - 控制部分固定在底部
+   ============================================================ */
+.ac-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+}
+
+.ac-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+}
+
+.ac-info-section {
+  flex: 0 0 auto;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(177, 181, 224, 0.2);
+}
+
+.ac-info-section .info-row {
+  margin-bottom: 6px;
+}
+
+.ac-info-section .info-row:last-child {
+  margin-bottom: 0;
+}
+
+.ac-control-section {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+.ac-control-section .temp-control {
+  justify-content: center;
+}
+
+.ac-control-section .action-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ac-control-section .action-buttons .action-btn {
+  flex: 1;
+  justify-content: center;
 }
