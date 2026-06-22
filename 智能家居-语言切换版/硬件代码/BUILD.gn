@@ -1,0 +1,30 @@
+static_library("checkin_temp") {
+  sources = [
+    "checkin_temp_app.c",
+    "mqtt_connect.c",
+    "sht30_driver.c",
+  ]
+
+  include_dirs = [
+    "//kernel/liteos_m/components/cmsis/2.0",
+    "//third_party/cJSON",
+    "//drivers/peripheral/i2c",
+    "//drivers/peripheral/wifi",
+    "//utils/native/lite/include",
+    "//foundation/communication/mqtt",
+    "//vendor/hisi/hi3861/hi3861_adapter/hals/communication/wifi_lite/wifiservice",
+  ]
+
+  deps = [
+    "//drivers/peripheral:i2c",
+    "//foundation/communication/mqtt:mqtt_client",
+    "//utils/native/lite:cJSON",
+    "//kernel/liteos_m:cmsis",
+  ]
+}
+
+lite_component("step4_checkin_temp") {
+  features = [
+    ":checkin_temp",
+  ]
+}
