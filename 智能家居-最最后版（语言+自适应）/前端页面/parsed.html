@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>解析数据 - 试验箱签到系统</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>试验箱签到系统</h1>
+      <nav>
+        <a href="/">原始消息</a>
+        <a href="/parsed" class="active">解析数据</a>
+      </nav>
+    </header>
+    
+    <div class="main-content">
+      <div class="top-bar">
+        <div>
+          <h2>解析数据展示</h2>
+          <span class="status-badge" id="status">连接中...</span>
+        </div>
+        <button class="btn btn-danger" onclick="clearMessages()">
+          🗑️ 一键清除历史消息
+        </button>
+      </div>
+      
+      <div class="filter-section">
+        <div class="filter-group">
+          <label for="filterId">试验箱号码 (ID)</label>
+          <input type="text" id="filterId" placeholder="输入试验箱号码" oninput="filterTable()">
+        </div>
+        <div class="filter-group">
+          <label for="filterName">姓名</label>
+          <input type="text" id="filterName" placeholder="输入姓名" oninput="filterTable()">
+        </div>
+      </div>
+      
+      <div class="table-container">
+        <table class="data-table" id="dataTable">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>试验箱号码 (ID)</th>
+              <th>姓名</th>
+              <th>时间</th>
+              <th>温度 (℃)</th>
+              <th>接收时间</th>
+              <th>源文件</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="7" class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <p>等待接收数据...</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tableBody = document.getElementById('tableBody');
+    const statusBadge = document.getElementById('status');
+    const filterId = document.getElementById('filterId');
+    const filterName = document.getElementById('filterName');
+    
+    let messages = [];
+    let ws;
+
+    function initWebSocket() {
+      ws = new WebSocket(`ws://${window.location.host}`);
+      
+      ws.onopen = () => {
+        console.log('WebSocket连接成功');
+        statusBadge.textContent = '已连接';
+        statusBadge.className = 'status-badge status-connected';
+      };
+      
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === 'history') {
+          messages = data.data;
+          renderTable();
+        } else if (data.type === 'new') {
+          messages.push(data.data);
+          renderTable();
+        } else if (data.type === 'cleared') {
+          messages = [];
+          renderTable();
+        }
+      };
+      
+      ws.onclose = () => {
+        console.log('WebSocket连接断开');
+        statusBadge.textContent = '已断开';
+        statusBadge.className = 'status-badge status-disconnected';
+        setTimeout(initWebSocket, 3000);
+      };
+      
+      ws.onerror = () => {
+        console.error('WebSocket错误');
+        statusBadge.textContent = '连接错误';
+        statusBadge.className = 'status-badge status-disconnected';
+      };
+    }
+
+    function parsePayload(payload) {
+      try {
+        return JSON.parse(payload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getParsedData() {
+      return messages
+        .map(msg => {
+          const parsed = parsePayload(msg.payload);
+          return {
+            ...msg,
+            parsed
+          };
+        })
+        .filter(item => item.parsed !== null);
+    }
+
+    function filterTable() {
+      renderTable();
+    }
+
+    function renderTable() {
+      const parsedData = getParsedData();
+      const idFilter = filterId.value.trim().toLowerCase();
+      const nameFilter = filterName.value.trim().toLowerCase();
+      
+      const filtered = parsedData.filter(item => {
+        const idMatch = !idFilter || (item.parsed.id && item.parsed.id.toLowerCase().includes(idFilter));
+        const nameMatch = !nameFilter || (item.parsed.name && item.parsed.name.toLowerCase().includes(nameFilter));
+        return idMatch && nameMatch;
+      });
+      
+      tableBody.innerHTML = '';
+      
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <p>${(idFilter || nameFilter) ? '没有匹配的数据' : '暂无数据'}</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      filtered.slice().reverse().forEach((item, index) => {
+        const p = item.parsed;
+        const tempValue = parseFloat(p.temp);
+        const tempClass = tempValue > 30 ? 'temp-high' : 'temp-normal';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${filtered.length - index}</td>
+          <td><strong>${p.id || '-'}</strong></td>
+          <td>${p.name || '-'}</td>
+          <td>${p.time || '-'}</td>
+          <td class="${tempClass}">${p.temp || '-'} ℃</td>
+          <td>${item.timestamp}</td>
+          <td>checkin_temp_app.c</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    function clearMessages() {
+      if (confirm('确定要清除所有历史消息吗？')) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'clear' }));
+        } else {
+          fetch('/api/messages', { method: 'DELETE' });
+        }
+      }
+    }
+
+    initWebSocket();
+  </script>
+</body>
+</html>

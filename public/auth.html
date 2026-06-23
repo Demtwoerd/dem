@@ -478,6 +478,10 @@
     right: 30px;
     z-index: 1000;
   }
+  /* 大屏幕下隐藏移动端标签切换器 */
+  .tab-switcher-mobile {
+    display: none;
+  }
   .lang-btn-auth {
     display: inline-flex;
     align-items: center;
@@ -534,6 +538,311 @@
   .lang-btn-auth:active {
     transform: scale(0.97);
   }
+
+  /* ========== 响应式布局适配 ========== */
+
+  /* 中等屏幕 (平板/小桌面) - 1100px 以下 - 保持桌面端布局，仅调整大小 */
+  @media (max-width: 1100px) {
+    .stage {
+      height: calc(100vh - 30px);
+      padding: 15px 20px;
+    }
+    .auth-card {
+      width: 95%;
+      height: 500px;
+      border-radius: 35px;
+    }
+    .form-panel {
+      padding: 40px 50px;
+    }
+    .form-panel h3 {
+      font-size: 20px;
+    }
+    .form-panel .sub {
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+    .input-row {
+      height: 46px;
+    }
+    .input-row input {
+      font-size: 13px;
+    }
+    .primary-btn {
+      height: 44px;
+      font-size: 14px;
+    }
+    .overlay-panel {
+      padding: 40px 50px;
+    }
+    .overlay-panel h2 {
+      font-size: 22px;
+    }
+    .overlay-panel p {
+      font-size: 13px;
+    }
+    .overlay-btn {
+      padding: 10px 28px;
+      font-size: 13px;
+    }
+    .lang-switcher-auth {
+      top: 15px;
+      right: 20px;
+    }
+    .lang-btn-auth {
+      padding: 6px 14px;
+      font-size: 12px;
+    }
+  }
+
+  /* 小屏幕 (平板/大手机) - 900px 以下 */
+  @media (max-width: 900px) {
+    .stage {
+      height: auto;
+      min-height: calc(100vh - 20px);
+      padding: 15px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+      min-height: 550px;
+      border-radius: 30px;
+      margin: 10px auto;
+      padding: 30px 20px;
+      box-shadow:
+        0 10px 30px rgba(105,105,150,.2),
+        0 4px 12px rgba(157,157,200,.15);
+    }
+
+    /* 移动端：隐藏左右滑动层 */
+    .auth-card.mobile-mode .auth-overlay {
+      display: none !important;
+    }
+
+    /* 移动端：表单改为普通文档流布局 */
+    .auth-card.mobile-mode .auth-forms {
+      position: static !important;
+      height: auto !important;
+    }
+
+    /* 移动端：form-panel 改为普通块级元素 */
+    .auth-card.mobile-mode .form-panel {
+      position: static !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      padding: 20px !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      display: none; /* 默认隐藏，由 JS 控制 */
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* 移动端：登录表单默认显示 */
+    .auth-card.mobile-mode .form-panel.login {
+      display: flex !important;
+    }
+
+    /* 移动端：切换到注册模式时显示注册表单，隐藏登录 */
+    .auth-card.mobile-mode.show-register .form-panel.login {
+      display: none !important;
+    }
+    .auth-card.mobile-mode.show-register .form-panel.register {
+      display: flex !important;
+    }
+
+    .auth-card.mobile-mode .form-panel h3 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .auth-card.mobile-mode .form-panel .sub {
+      font-size: 11.5px;
+      margin-bottom: 20px;
+    }
+
+    .auth-card.mobile-mode .input-row {
+      height: 42px;
+      margin-bottom: 14px;
+    }
+    .auth-card.mobile-mode .input-row input {
+      font-size: 13px;
+      padding: 0 14px 0 42px;
+    }
+    .auth-card.mobile-mode .input-row .field-icon {
+      width: 16px;
+      height: 16px;
+      left: 14px;
+    }
+    .auth-card.mobile-mode .primary-btn {
+      height: 42px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    /* 移动端标签切换 */
+    .auth-card .tab-switcher-mobile {
+      display: none;
+    }
+    .auth-card.mobile-mode .tab-switcher-mobile {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding: 5px;
+      background: rgba(255,255,255,.7);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 280px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .auth-card.mobile-mode .tab-switcher-mobile button {
+      flex: 1;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      border-radius: 15px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.3s var(--ease);
+      background: transparent;
+    }
+    .auth-card.mobile-mode .tab-switcher-mobile button.active {
+      background: var(--peach-fuzz);
+      color: var(--classic-white);
+      box-shadow: 0 4px 12px rgba(244,198,168,.35);
+    }
+    .auth-card.mobile-mode .tab-switcher-mobile button:not(.active):hover {
+      color: var(--ink-strong);
+    }
+
+    /* 语言切换按钮 - 移动端调整 */
+    .lang-switcher-auth {
+      top: 12px;
+      right: 12px;
+    }
+    .lang-btn-auth {
+      padding: 5px 12px;
+      font-size: 11px;
+    }
+    .lang-icon-auth {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* 页脚标语 - 移动端调整 */
+    .footer-slogan {
+      padding: 10px 15px;
+      font-size: 12px;
+    }
+  }
+
+  /* 极小屏幕 (手机) - 600px 以下 */
+  @media (max-width: 600px) {
+    .stage {
+      padding: 10px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 25px;
+      padding: 25px 15px;
+      margin: 5px auto;
+    }
+    .form-panel {
+      padding: 15px 10px;
+    }
+    .form-panel h3 {
+      font-size: 16px;
+      text-align: center;
+    }
+    .form-panel .sub {
+      font-size: 11px;
+      text-align: center;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .input-row {
+      height: 40px;
+      margin-bottom: 12px;
+    }
+    .input-row input {
+      font-size: 12.5px;
+      padding: 0 12px 0 38px;
+    }
+    .input-row .field-icon {
+      width: 15px;
+      height: 15px;
+      left: 12px;
+    }
+    .primary-btn {
+      height: 40px;
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+    .form-extra {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .form-extra a, .form-extra span {
+      font-size: 11.5px;
+    }
+    .lang-switcher-auth {
+      top: 10px;
+      right: 10px;
+    }
+    .lang-btn-auth {
+      padding: 4px 10px;
+      font-size: 10.5px;
+    }
+    .lang-icon-auth {
+      width: 13px;
+      height: 13px;
+    }
+    .footer-slogan {
+      font-size: 11px;
+      padding: 8px 10px;
+    }
+    .tab-switcher-mobile {
+      max-width: 250px;
+      margin-bottom: 20px;
+    }
+    .tab-switcher-mobile button {
+      padding: 8px 15px;
+      font-size: 12px;
+    }
+  }
+
+  /* 超小屏幕 - 400px 以下 */
+  @media (max-width: 400px) {
+    .auth-card {
+      padding: 20px 10px;
+    }
+    .form-panel {
+      padding: 10px 5px;
+    }
+    .form-panel h3 {
+      font-size: 15px;
+    }
+    .form-panel .sub {
+      font-size: 10.5px;
+    }
+    .input-row {
+      height: 38px;
+    }
+    .input-row input {
+      font-size: 12px;
+    }
+    .primary-btn {
+      height: 38px;
+      font-size: 12px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -549,6 +858,12 @@
 <!-- 主舞台 -->
 <div class="stage">
   <div class="auth-card" id="authCard">
+
+    <!-- 移动端标签切换器（仅在小屏幕显示） -->
+    <div class="tab-switcher-mobile">
+      <button id="btnTabLogin" class="active" data-i18n="auth.tab_login">登录</button>
+      <button id="btnTabRegister" data-i18n="auth.tab_register">注册</button>
+    </div>
 
     <!-- 左侧：渐变侧边栏（切换时会滑到右侧） -->
     <div class="auth-overlay">
@@ -894,19 +1209,47 @@
   const card = document.getElementById('authCard');
   const btnToSignup = document.getElementById('btnToSignup');
   const btnToLogin = document.getElementById('btnToLogin');
+  const btnTabLogin = document.getElementById('btnTabLogin');
+  const btnTabRegister = document.getElementById('btnTabRegister');
 
   btnToSignup.addEventListener('click', () => card.classList.add('signup-mode'));
   btnToLogin.addEventListener('click', () => card.classList.remove('signup-mode'));
 
-  // 响应式：窗口小于 1024 时禁用丝滑动画，改为上下布局
+  // 移动端标签切换 - 只用 CSS 类控制
+  function switchToLogin() {
+    if (btnTabLogin) btnTabLogin.classList.add('active');
+    if (btnTabRegister) btnTabRegister.classList.remove('active');
+    card.classList.remove('show-register');
+  }
+
+  function switchToRegister() {
+    if (btnTabLogin) btnTabLogin.classList.remove('active');
+    if (btnTabRegister) btnTabRegister.classList.add('active');
+    card.classList.add('show-register');
+  }
+
+  if (btnTabLogin) btnTabLogin.addEventListener('click', switchToLogin);
+  if (btnTabRegister) btnTabRegister.addEventListener('click', switchToRegister);
+
+  // 响应式：根据窗口大小自动调整布局
   (function responsive() {
-    const adjust = () => {
-      if (window.innerWidth < 1024) {
-        card.style.height = 'auto';
-        card.style.flexDirection = 'column';
+    function adjust() {
+      const width = window.innerWidth;
+      const isMobile = width < 900;
+      const card = document.getElementById('authCard');
+      
+      if (isMobile) {
+        card.classList.add('mobile-mode');
+      } else {
+        card.classList.remove('mobile-mode');
+        // 桌面端：清除移动端的标签切换状态
+        if (btnTabLogin) btnTabLogin.classList.add('active');
+        if (btnTabRegister) btnTabRegister.classList.remove('active');
       }
-    };
-    adjust();
+    }
+    
+    // 延迟初始化，确保 DOM 完全加载
+    setTimeout(adjust, 50);
     window.addEventListener('resize', adjust);
   })();
 </script>
