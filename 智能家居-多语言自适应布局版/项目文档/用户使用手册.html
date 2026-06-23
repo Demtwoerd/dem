@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧家居物联网系统 - 用户使用手册</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+            background: linear-gradient(135deg, #fdf8f5 0%, #f5efe9 50%, #f0ebe6 100%);
+            color: #3e3a36;
+            line-height: 1.8;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 30px; }
+        .cover {
+            background: linear-gradient(135deg, #ffd9b8 0%, #e8d9f0 50%, #d9e5f5 100%);
+            padding: 60px 50px; border-radius: 24px; margin-bottom: 40px; text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+        .cover h1 { font-size: 38px; color: #5a4a3a; margin-bottom: 15px; letter-spacing: 2px; }
+        .cover .subtitle { font-size: 18px; color: #7a6a5a; margin-bottom: 25px; }
+        .cover .meta { display: inline-block; background: rgba(255,255,255,0.6); padding: 12px 30px; border-radius: 50px; font-size: 14px; color: #8a7a6a; }
+        .toc { background: white; padding: 30px 40px; border-radius: 20px; margin-bottom: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .toc h2 { font-size: 22px; color: #5a4a3a; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #ffb88a; display: inline-block; }
+        .toc ol { list-style: none; padding-left: 0; }
+        .toc ol li { padding: 12px 0; border-bottom: 1px dashed #e8ded3; font-size: 15px; }
+        .toc ol li:last-child { border-bottom: none; }
+        .toc ol li a { color: #6a5a4a; text-decoration: none; transition: color 0.2s; }
+        .toc ol li a:hover { color: #d89060; }
+        .toc ol li .chapter-num { display: inline-block; background: linear-gradient(135deg, #ffc8a0, #e8b8d8); color: white; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; font-size: 13px; margin-right: 12px; font-weight: bold; }
+        .toc .sub-item { padding-left: 45px; color: #8a7a6a; font-size: 14px; }
+        .chapter { background: white; padding: 40px 50px; border-radius: 20px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .chapter h2 { font-size: 26px; color: #5a4a3a; margin-bottom: 8px; padding-bottom: 15px; border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, #ffb88a, #e8b8d8, #a8c8e8) 1; }
+        .chapter .chapter-num { display: inline-block; background: linear-gradient(135deg, #ffc8a0, #e8b8d8); color: white; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 12px; margin-right: 15px; font-size: 18px; font-weight: bold; }
+        .chapter h3 { font-size: 19px; color: #6a5a4a; margin-top: 30px; margin-bottom: 15px; padding-left: 15px; border-left: 5px solid #ffb88a; }
+        .chapter h4 { font-size: 16px; color: #7a6a5a; margin-top: 20px; margin-bottom: 10px; }
+        .chapter p { font-size: 15px; color: #5a4a3a; margin-bottom: 15px; text-align: justify; }
+        .tip-box, .warn-box, .info-box { padding: 18px 22px; border-radius: 12px; margin: 20px 0; }
+        .tip-box { background: linear-gradient(135deg, #fff5ed, #fdf0e8); border-left: 5px solid #ffb88a; }
+        .tip-box .title { font-weight: bold; color: #c87050; margin-bottom: 8px; }
+        .tip-box .content { color: #7a6a5a; font-size: 14.5px; }
+        .warn-box { background: linear-gradient(135deg, #fff0f0, #ffe8e8); border-left: 5px solid #e88a8a; }
+        .warn-box .title { font-weight: bold; color: #c85050; margin-bottom: 8px; }
+        .warn-box .content { color: #7a5a5a; font-size: 14.5px; }
+        .info-box { background: linear-gradient(135deg, #edf5ed, #e8f5e8); border-left: 5px solid #8ac88a; }
+        .info-box .title { font-weight: bold; color: #50a850; margin-bottom: 8px; }
+        .info-box .content { color: #5a7a5a; font-size: 14.5px; }
+        .steps { margin: 20px 0; }
+        .step { display: flex; margin-bottom: 20px; padding: 20px; background: #faf6f2; border-radius: 15px; }
+        .step-num { flex-shrink: 0; width: 40px; height: 40px; background: linear-gradient(135deg, #ffb88a, #e8b8d8); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; margin-right: 20px; }
+        .step-content h4 { margin: 0 0 8px 0; color: #6a5a4a; font-size: 16px; }
+        .step-content p { margin: 0; font-size: 14.5px; }
+        ul.feature-list { list-style: none; padding-left: 0; }
+        ul.feature-list li { padding: 10px 0 10px 30px; position: relative; font-size: 15px; color: #5a4a3a; }
+        ul.feature-list li::before { content: "✓"; position: absolute; left: 0; top: 10px; color: #ff9860; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14.5px; }
+        table th { background: linear-gradient(135deg, #ffd9b8, #e8d9f0); color: #5a4a3a; padding: 14px; text-align: left; font-weight: 600; }
+        table td { padding: 12px 14px; border-bottom: 1px solid #f0e8de; color: #6a5a4a; }
+        table tr:hover { background: #fdf8f5; }
+        .module-card { background: linear-gradient(135deg, #fdf8f5, #f5efe9); border: 2px solid #f0e0d0; padding: 25px; border-radius: 18px; margin-bottom: 25px; }
+        .module-card .module-title { font-size: 20px; font-weight: bold; color: #5a4a3a; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px dashed #e8d9c8; }
+        .module-card .module-icon { display: inline-block; font-size: 24px; margin-right: 10px; }
+        .module-card .module-desc { font-size: 14.5px; color: #7a6a5a; margin-bottom: 15px; }
+        .module-card .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .module-card .feature-item { background: white; padding: 12px 15px; border-radius: 12px; font-size: 14px; color: #6a5a4a; }
+        .module-card .feature-item strong { color: #c87050; }
+        .faq-item { background: #fdf8f5; border-radius: 15px; margin-bottom: 15px; overflow: hidden; }
+        .faq-question { padding: 18px 22px; font-weight: 600; color: #5a4a3a; font-size: 15.5px; }
+        .faq-answer { padding: 0 22px 20px 22px; color: #7a6a5a; font-size: 14.5px; }
+        .command-box { background: #2d2a26; color: #f0e8d8; padding: 20px; border-radius: 12px; margin: 20px 0; font-family: Consolas, Monaco, monospace; font-size: 14px; line-height: 1.8; }
+        .command-box .prompt { color: #ffb88a; }
+        .command-box .comment { color: #8a8a7a; }
+        .footer { text-align: center; padding: 40px; color: #8a7a6a; font-size: 14px; }
+        .footer .version { background: white; display: inline-block; padding: 10px 25px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        a.anchor { display: block; position: relative; top: -20px; visibility: hidden; }
+        @media (max-width: 900px) {
+            .container { padding: 20px 15px; }
+            .chapter { padding: 25px 20px; }
+            .cover { padding: 40px 20px; }
+            .cover h1 { font-size: 26px; }
+            .module-card .feature-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- 封面 -->
+        <div class="cover">
+            <h1>🏠 智慧家居物联网系统</h1>
+            <div class="subtitle">—— 用户使用手册 ——</div>
+            <div class="meta">📅 文档版本：v1.0 &nbsp; | &nbsp; 🔧 适用版本：完整版 &nbsp; | &nbsp; 📖 阅读时间：约 15 分钟</div>
+        </div>
+
+        <!-- 目录 -->
+        <div class="toc">
+            <h2>📖 目录导航</h2>
+            <ol>
+                <li><span class="chapter-num">1</span><a href="#chapter1">系统简介——这套系统能做什么？</a></li>
+                <li class="sub-item">├ 什么是智慧家居物联网系统</li>
+                <li class="sub-item">├ 6 大功能模块概览</li>
+                <li class="sub-item">└ 技术架构（简单易懂版）</li>
+                <li><span class="chapter-num">2</span><a href="#chapter2">快速启动指南——3 步开启你的智能生活</a></li>
+                <li class="sub-item">├ 第 1 步：启动后端服务</li>
+                <li class="sub-item">├ 第 2 步：打开浏览器访问</li>
+                <li class="sub-item">└ 第 3 步：登录或注册账号</li>
+                <li><span class="chapter-num">3</span><a href="#chapter3">登录与注册——你的安全账号</a></li>
+                <li class="sub-item">├ 注册新账号</li>
+                <li class="sub-item">├ 登录系统</li>
+                <li class="sub-item">└ 退出登录</li>
+                <li><span class="chapter-num">4</span><a href="#chapter4">首页与导航——快速了解系统布局</a></li>
+                <li><span class="chapter-num">5</span><a href="#chapter5">设备控制中心——6 大模块详解</a></li>
+                <li class="sub-item">├ 5.1 温湿度传感器</li>
+                <li class="sub-item">├ 5.2 可燃气检测</li>
+                <li class="sub-item">├ 5.3 智能感应灯</li>
+                <li class="sub-item">├ 5.4 门禁控制</li>
+                <li class="sub-item">├ 5.5 智能空调</li>
+                <li class="sub-item">└ 5.6 OLED 显示屏</li>
+                <li><span class="chapter-num">6</span><a href="#chapter6">常见问题与故障排查</a></li>
+                <li><span class="chapter-num">7</span><a href="#chapter7">安全使用须知</a></li>
+                <li><span class="chapter-num">8</span><a href="#chapter8">功能速查表</a></li>
+            </ol>
+        </div>
+
+        <!-- 第 1 章 -->
+        <div class="chapter">
+            <a id="chapter1" class="anchor"></a>
+            <h2><span class="chapter-num">1</span>系统简介——这套系统能做什么？</h2>
+            <h3>🌟 什么是智慧家居物联网系统？</h3>
+            <p>这是一套基于 MQTT 物联网协议的<strong>智能家居监控与控制平台</strong>。简单来说，你可以把它想象成你家的<strong>"智能管家"</strong>——它可以实时查看家中各个传感器的数据（比如温度、湿度、燃气浓度），也可以远程控制家中的设备（比如开门、开空调、控制灯光）。</p>
+            <div class="info-box">
+                <div class="title">💡 核心概念：MQTT 是什么？</div>
+                <div class="content">MQTT 就像是一个<strong>无线传话员</strong>。你的空调、门锁、温湿度计等设备会把自己的状态告诉它，它再把消息转发给你的电脑/手机网页。同样地，你在网页上点击"开门"按钮时，这个指令也会通过 MQTT 传达给门锁。所有通信都是实时的，通常只需零点几秒。</div>
+            </div>
+            <h3>🎯 6 大功能模块概览</h3>
+            <p>本系统目前包含 <strong>6 个核心功能模块</strong>，覆盖家庭安全与环境监控的各个方面：</p>
+
+            <div class="module-card">
+                <div class="module-title"><span class="module-icon">🌡️</span>模块一：温湿度传感器（AHT20）</div>
+                <div class="module-desc">实时监测室内温度与湿度，让你了解家中环境是否舒适。可查看当前温湿度、历史变化趋势，以及所有收到过的原始数据记录。</div>
+                <div class="feature-grid">
+                    <div class="feature-item"><strong>温度监测</strong>：精确到 0.1°C</div>
+                    <div class="feature-item"><strong>湿度监测</strong>：精确到 0.1%</div>
+                    <div class="feature-item"><strong>实时更新</strong>：传感器定时推送</div>
+                    <div class="feature-item"><strong>历史记录</strong>：可查看所有数据</div>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-title"><span class="module-icon">🔥</span>模块二：可燃气检测（MQ-2）</div>
+                <div class="module-desc">监测空气中可燃气体（如天然气、液化气）的浓度，为你的家庭安全保驾护航。当浓度变化时，系统会通过数据变化提醒你。</div>
+                <div class="feature-grid">
+                    <div class="feature-item"><strong>气体浓度</strong>：实时数值显示</div>
+                    <div class="feature-item"><strong>安全监测</strong>：预防煤气泄漏</div>
+                    <div class="feature-item"><strong>数据历史</strong>：完整记录保留</div>
+                    <div class="feature-item"><strong>原始数据</strong>：支持查看明细</div>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-title"><span class="module-icon">💡</span>模块三：智能感应灯</div>
+                <div class="module-desc">根据人体感应和环境光线自动控制灯光开关，既节能又方便。支持查看感应状态与历史记录。</div>
+                <div class="feature-grid">
+                    <div class="feature-item"><strong>人体感应</strong>：PIR 红外检测</div>
+                    <div class="feature-item"><strong>光线感应</strong>：光敏电阻数据</div>
+                    <div class="feature-item"><strong>自动控制</strong>：根据数据判断开灯/关灯</div>
+                    <div class="feature-item"><strong>状态查看</strong>：一目了然</div>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-title"><span class="module-icon">🚪</span>模块四：门禁控制</div>
+                <div class="module-desc">远程控制家门的开锁与锁定，记录每一次开门事件与开门方式。让你无论身在何处，都能守护家的安全。</div>
+                <div class="feature-grid">
+                    <div class="feature-item"><strong>远程开锁</strong>：一键开门</div>
+                    <div class="feature-item"><strong>远程锁定</strong>：一键锁门</div>
+                    <div class="feature-item"><strong>状态监测</strong>：实时门锁状态</div>
+                    <div class="feature-item"><strong>开门记录</strong>：完整历史记录</div>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-title"><span class="module-icon">❄️</span>模块五：智能空调</div>
+                <div class="module-desc">远程控制空调的运行模式（制冷/制热/除湿等）与温度设定，回家前即可开启舒适温度。</div>
+                <div class="feature-grid">
+                    <div class="feature-item"><strong>模式切换</strong>：制冷/制热/送风</div>
+                    <div class="feature-item"><strong>温度设定</strong>：16°C ~ 30°C</div>
+                    <div class="feature-item"><strong>远程控制</strong>：点按钮即生效</div>
+                    <div class="feature-item"><strong>状态反馈</strong>：命令执行回执</div>
+                </div>
+            </div>
+
+            <div class="module-card">
+                <div class="module-title"><span class="module-icon">📺</span>模块六：OLED 显示屏</div>
+                <div class="module-desc">远程控制设备上的 OLED 小屏幕，可以切换显示内容、点亮/熄灭屏幕，让设备信息展示更加灵活多样。</div>
+                <div class="feature-grid">
+                    <div class="feature-item"><strong>页面切换</strong>：多画面切换</div>
+                    <div class="feature-item"><strong>点亮/熄灭</strong>：节能控制</div>
+                    <div class="feature-item"><strong>实时反馈</strong>：命令执行状态</div>
+                    <div class="feature-item"><strong>自定义显示</strong>：灵活展示信息</div>
+                </div>
+            </div>
+
+            <h3>🏗️ 技术架构（简单易懂版）</h3>
+            <p>系统的整体工作流程就像一条流水线，你只需要理解以下 4 个角色即可：</p>
+            <div class="steps">
+                <div class="step"><div class="step-num">1</div><div class="step-content"><h4>硬件设备（传感器 / 执行器</h4><p>比如温湿度计、燃气检测器、门锁、空调等。它们负责采集数据或执行动作。</p></div></div>
+                <div class="step"><div class="step-num">2</div><div class="step-content"><h4>MQTT 消息服务器（传话员）</h4><p>接收硬件传来的数据，也接收网页发来的指令，在中间转发消息。</p></div></div>
+                <div class="step"><div class="step-num">3</div><div class="step-content"><h4>Node.js 后端服务（翻译官）</h4><p>把 MQTT 的"机器语言"翻译成网页能理解的格式，同时处理你的控制指令。</p></div></div>
+                <div class="step"><div class="step-num">4</div><div class="step-content"><h4>网页前端（你眼前的界面）</h4><p>用漂亮、直观的方式展示家中所有设备的状态，并供你操作。</p></div></div>
+            </div>
+        </div>
+
+        <!-- 第 2 章 -->
+        <div class="chapter">
+            <a id="chapter2" class="anchor"></a>
+            <h2><span class="chapter-num">2</span>快速启动指南——3 步开启你的智能生活</h2>
+            <p>要使用本系统，你只需要完成 3 个简单的步骤。整个过程大约需要 2 分钟。</p>
+            <h3>⚙️ 第 1 步：启动后端服务</h3>
+            <p>后端服务是整个系统的"大脑"，它负责连接硬件和网页。请在项目文件夹中执行以下操作：</p>
+            <div class="command-box">
+<span># ① 打开命令行（Windows 按 Win + R，输入 cmd 回车）<br>
+<span class="prompt"># ② 进入项目目录（请根据你电脑的实际路径修改）</span><br>
+D:\> cd D:\ruanjianbei<br><br>
+<span class="prompt"># ③ 安装依赖（首次使用必须执行）</span><br>
+<span class="prompt">D:\ruanjianbei></span> npm install<br><br>
+<span class="prompt"># ④ 启动服务</span><br>
+<span class="prompt">D:\ruanjianbei></span> npm start<br><br>
+<span class="comment"># 正常启动后你会看到类似信息：</span><br>
+<span class="comment"># ✅ HTTP 服务已启动: http://localhost:3000</span><br>
+<span class="comment"># ✅ MQTT 客户端已连接到 mqtt://your-server:1883</span>
+</div>
+            <div class="tip-box">
+                <div class="title">💡 小提示</div>
+                <div class="content"><strong>启动后请保持命令行窗口处于打开状态</strong>，不要关闭它，否则系统将停止工作。如果看到红色的报错信息，请参考文末的"常见问题与故障排查"章节。</div>
+            </div>
+            <h3>🌐 第 2 步：用浏览器打开系统</h3>
+            <p>服务启动成功后，在浏览器地址栏中输入以下地址之一：</p>
+            <table>
+                <tr><th>访问方式</th><th>地址</th><th>适用场景</th></tr>
+                <tr><td>本机访问（默认）</td><td>http://localhost:3000</td><td>服务运行在当前电脑时</td></tr>
+                <tr><td>本机访问（等效）</td><td>http://127.0.0.1:3000</td><td>同上，等效地址</td></tr>
+                <tr><td>局域网访问</td><td>http://[你电脑的局域网IP]:3000</td><td>手机 / 其他电脑访问</td></tr>
+            </table>
+            <div class="tip-box">
+                <div class="title">🔍 如何查看电脑的局域网 IP？</div>
+                <div class="content">Windows 用户在命令行中输入 <strong>ipconfig</strong>，在"IPv4 地址"那一行就能看到类似 <strong>192.168.x.x</strong> 的地址。手机必须和电脑连接同一 Wi-Fi 才能访问。</div>
+            </div>
+            <h3>👤 第 3 步：登录或注册账号</h3>
+            <p>首次访问时，系统会自动跳转到登录/注册页面。请先注册一个账号，然后登录即可使用。</p>
+            <div class="info-box">
+                <div class="title">🌍 推荐使用的浏览器</div>
+                <div class="content">为获得最佳体验，建议使用以下浏览器：<strong>Chrome 90+、Edge 90+、Safari 14+、Firefox 88+</strong>。不推荐使用 IE 浏览器。</div>
+            </div>
+        </div>
+
+        <!-- 第 3 章 -->
+        <div class="chapter">
+            <a id="chapter3" class="anchor"></a>
+            <h2><span class="chapter-num">3</span>登录与注册——你的安全账号</h2>
+            <p>系统采用<strong>账号密码制</strong>来保护你的家庭数据安全。首次访问时你会看到登录/注册页面。</p>
+            <h3>📝 注册新账号</h3>
+            <div class="steps">
+                <div class="step"><div class="step-num">1</div><div class="step-content"><h4>切换到注册模式</h4><p>点击页面中央的"注册"按钮或标签，切换到注册表单。</p></div></div>
+                <div class="step"><div class="step-num">2</div><div class="step-content"><h4>填写信息</h4><p>按要求填写：用户名（3-20 位字母数字）、昵称、密码（8-32 位，必须包含大小写字母和数字）、确认密码。</p></div></div>
+                <div class="step"><div class="step-num">3</div><div class="step-content"><h4>提交注册</h4><p>点击"立即注册"按钮，系统会自动校验你的信息。如有不符合规范的地方，会在对应输入框下方显示红色提示。</p></div></div>
+            </div>
+            <div class="warn-box">
+                <div class="title">🔒 密码安全须知</div>
+                <div class="content">密码必须包含<strong>大写字母、小写字母和数字</strong>三部分，长度在 8~32 位之间。这是为了确保你的家庭设备不被他人轻易控制。<strong>请勿使用生日、手机号、123456 等简单密码！</strong></div>
+            </div>
+            <h3>🔑 登录系统</h3>
+            <ul class="feature-list">
+                <li>在登录页面输入你注册时填写的 <strong>用户名</strong> 和 <strong>密码</strong></li>
+                <li>点击"立即登录"按钮即可进入系统</li>
+                <li>登录状态会保存在你的浏览器中，下次访问会自动识别（无需重复登录）</li>
+                <li>如账号密码错误，会在按钮下方显示红色提示</li>
+            </ul>
+            <h3>🚪 退出登录</h3>
+            <p>在系统顶部的导航栏右侧可以看到"退出登录"按钮，点击后会清除登录状态并返回登录页。当你在公共电脑（如网吧、公司电脑）使用时，<strong>使用完毕后务必退出登录</strong>。</p>
+        </div>
+
+        <!-- 第 4 章 -->
+        <div class="chapter">
+            <a id="chapter4" class="anchor"></a>
+            <h2><span class="chapter-num">4</span>首页与导航——快速了解系统布局</h2>
+            <h3>🧭 顶部导航栏</h3>
+            <p>系统顶部的导航栏是你操作的主要入口，它始终显示在每一页的顶部：</p>
+            <table>
+                <tr><th>导航项</th><th>作用</th></tr>
+                <tr><td>🏠 首页</td><td>系统概览，展示欢迎信息与快速入口</td></tr>
+                <tr><td>⚙️ 设备控制</td><td>进入 6 大功能模块的总控中心</td></tr>
+                <tr><td>👤 用户信息 / 退出登录</td><td>右侧显示当前登录的用户名，可退出</td></tr>
+            </table>
+            <h3>🏠 首页</h3>
+            <p>首页是你登录后看到的第一个页面，它会展示欢迎信息、系统状态提示、快捷入口等内容。顶部导航栏始终可见，方便在不同页面间切换。</p>
+            <div class="tip-box">
+                <div class="title">💡 温馨提示</div>
+                <div class="content">如果点击导航后<strong>页面一片空白</strong>，请检查服务是否正在运行，或刷新浏览器试试。</div>
+            </div>
+        </div>
+
+        <!-- 第 5 章 -->
+        <div class="chapter">
+            <a id="chapter5" class="anchor"></a>
+            <h2><span class="chapter-num">5</span>设备控制中心——6 大模块详解</h2>
+            <p>从顶部导航栏点击"设备控制"，即可进入设备总控页面。你会看到 <strong>6 个模块卡片</strong>整齐排列，每个卡片都包含：模块图标、模块名称、简要描述、在线/离线状态，以及"进入模块"按钮。</p>
+            <div class="info-box">
+                <div class="title">📋 页面顶部功能</div>
+                <div class="content">设备控制页面顶部有两个全局按钮：① "刷新全部数据"——重新从后端拉取最新的设备状态与数据；② "清空全部数据"——清除所有模块在本页面的历史记录（谨慎使用）。</div>
+            </div>
+
+            <h3>🌡️ 5.1 温湿度传感器（AHT20）</h3>
+            <table>
+                <tr><th>功能</th><th>说明</th></tr>
+                <tr><td>实时温度</td><td>显示当前环境温度，单位为摄氏度（°C）</td></tr>
+                <tr><td>实时湿度</td><td>显示当前环境相对湿度，单位为百分比（%）</td></tr>
+                <tr><td>连接状态</td><td>顶部标签显示"已连接"或"未连接"</td></tr>
+                <tr><td>数据条数</td><td>显示当前共收集到多少条温湿度记录</td></tr>
+                <tr><td>刷新数据</td><td>手动触发一次数据刷新（适用于排查问题）</td></tr>
+                <tr><td>清除历史</td><td>清空本模块的所有历史记录（不可恢复）</td></tr>
+            </table>
+            <div class="tip-box">
+                <div class="title">🌿 温湿度舒适参考</div>
+                <div class="content">人体舒适范围：<strong>温度 18°C ~ 26°C，湿度 40% ~ 70%</strong>。冬季暖气房湿度可能偏低，建议使用加湿器；夏季梅雨季节湿度偏高，建议使用除湿机。</div>
+            </div>
+
+            <h3>🔥 5.2 可燃气检测（MQ-2）</h3>
+            <table>
+                <tr><th>功能</th><th>说明</th></tr>
+                <tr><td>实时浓度</td><td>显示当前可燃气体浓度数值</td></tr>
+                <tr><td>报警指示</td><td>数据变化较大时会在界面上突出显示</td></tr>
+                <tr><td>历史记录</td><td>查看过往所有气体浓度记录</td></tr>
+                <tr><td>原始数据查看</td><td>可切换查看传感器原始数据（调试用途）</td></tr>
+            </table>
+            <div class="warn-box">
+                <div class="title">⚠️ 燃气安全提示</div>
+                <div class="content"><strong>切勿将本系统作为唯一的安全保障！</strong>请同时配备独立的家用燃气报警器，并定期检查燃气管道。如闻到燃气味，请立即开窗通风，<strong>禁止开关任何电器（包括电灯、排风扇）</strong>，到室外安全位置后拨打燃气公司抢修电话。</div>
+            </div>
+
+            <h3>💡 5.3 智能感应灯</h3>
+            <table>
+                <tr><th>功能</th><th>说明</th></tr>
+                <tr><td>人体感应</td><td>PIR 传感器检测是否有人在活动</td></tr>
+                <tr><td>光线强度</td><td>光敏电阻采集当前环境亮度值</td></tr>
+                <tr><td>灯光状态</td><td>显示灯是"开"还是"关"</td></tr>
+                <tr><td>控制开关</td><td>可以手动远程控制灯光的开启和关闭</td></tr>
+                <tr><td>历史记录</td><td>查看光线和人体感应事件的完整记录</td></tr>
+            </table>
+
+            <h3>🚪 5.4 门禁控制</h3>
+            <table>
+                <tr><th>功能</th><th>说明</th></tr>
+                <tr><td>门锁状态</td><td>显示当前门是"已锁定"还是"已开启"</td></tr>
+                <tr><td>今日开门次数</td><td>统计当天共有多少次开门操作</td></tr>
+                <tr><td>最近开门方式</td><td>显示上一次是通过什么方式开门的</td></tr>
+                <tr><td>远程开门 🔓</td><td>点击"远程开门"按钮，门锁会立即解锁</td></tr>
+                <tr><td>远程锁定 🔒</td><td>点击"远程锁定"按钮，门锁会立即上锁</td></tr>
+                <tr><td>开门历史</td><td>查看每次开门的时间、方式等完整记录</td></tr>
+            </table>
+            <div class="tip-box">
+                <div class="title">⏱️ 关于命令反馈</div>
+                <div class="content">每次点击"远程开门"或"远程锁定"后，按钮下方会出现状态提示：✅ <strong>发送成功</strong>——表示命令已成功发送到 MQTT 服务器；❌ <strong>发送失败</strong>——请检查网络或服务是否正常；命令发送后，会等待设备端的"已执行"回执，超时时间为 10 秒。</div>
+            </div>
+            <div class="warn-box">
+                <div class="title">🚨 安全提醒</div>
+                <div class="content"><strong>远程开门涉及家庭安全，请谨慎使用！</strong>建议仅在确认对方身份后使用（如家人忘带钥匙、快递员确认视频通话后）。切勿在公共 Wi-Fi 环境下随意操作，也不要把账号密码告诉他人。</div>
+            </div>
+
+            <h3>❄️ 5.5 智能空调</h3>
+            <table>
+                <tr><th>功能</th><th>说明</th></tr>
+                <tr><td>运行模式</td><td>制冷 / 制热 / 送风 / 除湿 / 自动 等模式可选</td></tr>
+                <tr><td>温度设定</td><td>16°C ~ 30°C 范围内自由设定</td></tr>
+                <tr><td>开关控制</td><td>一键开启或关闭空调</td></tr>
+                <tr><td>风速调节</td><td>可调节低速 / 中速 / 高速 / 自动</td></tr>
+                <tr><td>命令回执</td><td>每次控制后会在界面显示命令是否发送成功</td></tr>
+            </table>
+            <div class="tip-box">
+                <div class="title">💡 省电小技巧</div>
+                <div class="content">夏天建议制冷温度设定在 <strong>26°C</strong> 左右，既舒适又节能；冬天制热建议设定在 <strong>20°C</strong> 左右。空调长期不用时请切断电源，既节能又延长设备寿命。</div>
+            </div>
+
+            <h3>📺 5.6 OLED 显示屏</h3>
+            <table>
+                <tr><th>功能</th><th>说明</th></tr>
+                <tr><td>切换显示页面</td><td>在多个预设画面（如温度/湿度/欢迎页）之间切换</td></tr>
+                <tr><td>点亮屏幕</td><td>点击按钮使 OLED 屏幕显示内容</td></tr>
+                <tr><td>熄灭屏幕</td><td>点击按钮关闭 OLED 屏幕显示（节能）</td></tr>
+                <tr><td>自定义文本</td><td>可在屏幕上显示自定义的文字或数字信息</td></tr>
+                <tr><td>命令状态</td><td>每次操作后在页面底部显示本次命令的发送结果</td></tr>
+            </table>
+            <div class="info-box">
+                <div class="title">🎯 OLED 模块的用途</div>
+                <div class="content">这个小屏幕可以直接显示家中重要数据（如温度、湿度、时间等），让家人<strong>不用打开电脑/手机</strong>也能一眼看到关键信息。晚上睡觉时可以关闭屏幕避免光污染。</div>
+            </div>
+        </div>
+
+        <!-- 第 6 章 -->
+        <div class="chapter">
+            <a id="chapter6" class="anchor"></a>
+            <h2><span class="chapter-num">6</span>常见问题与故障排查</h2>
+            <p>使用过程中如遇到问题，不妨先参考下面的常见问题列表。大多数问题都能在这里找到答案。</p>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 1. 浏览器提示"无法访问此网站"怎么办？</div>
+                <div class="faq-answer">这通常是后端服务没有启动。请回到第 2 章检查：命令行窗口是否还在运行，是否在正确目录执行了 npm start，以及端口 3000 是否被占用。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 2. 所有模块都显示"离线"是怎么回事？</div>
+                <div class="faq-answer">表示后端服务已经启动，但是<strong>无法连接到 MQTT 消息服务器，或者硬件设备本身未上电/未连网：检查 MQTT 服务器是否正常运行，确认硬件设备已通电并已连网 WiFi。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 3. 点击"远程开门"没有反应怎么办？</div>
+                <div class="faq-answer">请依次排查：按钮下方是否有红色"发送失败"提示？→ 检查后端服务；显示"正在发送"但长时间无变化？→ 检查门锁设备是否在线；可以尝试刷新页面，再操作一次。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 4. 登录后点击导航菜单，页面没跳转怎么办？</div>
+                <div class="faq-answer">可能是浏览器缓存或本地存储异常：① 点击右上角<strong>"退出登录"</strong>重新登录；② 按 F5 或 Ctrl+R 刷新整个页面。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 5. 忘记密码怎么办？</div>
+                <div class="faq-answer">目前账号信息存储在本地浏览器中。建议在注册后妥善记录你的账号密码。如果确实忘记，可以使用另一个用户名重新注册（不会影响设备的数据）。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 6. 温度/湿度数据长时间不更新？</div>
+                <div class="faq-answer">点击顶部"<strong>刷新数据</strong>"按钮手动触发一次更新；确认传感器已通电；传感器通常会按固定间隔（如 5 秒/30 秒/1 分钟）上报一次数据，请耐心等待。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 7. 为什么我的手机浏览器访问不了？</div>
+                <div class="faq-answer">请确认：手机和电脑必须连接<strong>同一个 Wi-Fi</strong>（局域网）；访问地址应该是电脑的局域网 IP（如 http://192.168.1.100:3000）而非 localhost。</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">❓ 8. 页面加载出来了，但样式看起来很奇怪？</div>
+                <div class="faq-answer">这通常是因为浏览器版本较老或 CSS 文件没有加载成功。请升级浏览器到最新版本，按 Ctrl+F5 强制刷新忽略缓存重新加载。</div>
+            </div>
+        </div>
+
+        <!-- 第 7 章 -->
+        <div class="chapter">
+            <a id="chapter7" class="anchor"></a>
+            <h2><span class="chapter-num">7</span>安全使用须知</h2>
+            <p>家庭安全无小事。为了保障你和家人的安全，请务必认真阅读以下内容。</p>
+
+            <h3>🔐 账号与隐私安全</h3>
+            <ul class="feature-list">
+                <li><strong>密码设置</strong>：密码必须 8~32 位，包含大小写字母和数字</li>
+                <li><strong>密码保管</strong>：不要把密码写在显眼位置，也不要告诉不信任的人</li>
+                <li><strong>公共电脑</strong>：在网吧、公司、图书馆等公共电脑使用后，<strong>务必退出登录</strong></li>
+                <li><strong>多人使用</strong>：如家人需要操作，可让他们注册独立账号，<strong>不要共用一个账号</strong></li>
+            </ul>
+
+            <h3>🔒 物理与网络安全</h3>
+            <ul class="feature-list">
+                <li><strong>仅在信任的网络下使用</strong>：避免使用陌生/公共 Wi-Fi 进行远程开门等敏感操作</li>
+                <li><strong>系统服务窗口</strong>：运行后端服务的命令行窗口不要随意关闭，但也要防止未授权人员接触</li>
+                <li><strong>MQTT 地址保护</strong>：MQTT 服务器地址和端口不要公开发布</li>
+                <li><strong>定期重启</strong>：建议每周重启一次后端服务和硬件设备，以保持稳定运行</li>
+            </ul>
+
+            <h3>⚠️ 设备操作安全</h3>
+            <div class="warn-box">
+                <div class="title">🚨 重要安全提醒</div>
+                <div class="content">
+                    <strong>本系统是辅助工具，不能替代传统的安全设施与操作习惯。</strong><br><br>
+                    1. <strong>燃气</strong>：请始终配备独立的家用燃气报警器，定期检查管道与阀门；<br>
+                    2. <strong>门禁</strong>：远程开门前必须确认来人身份（通过视频通话、电话等）；<br>
+                    3. <strong>空调</strong>：出门前请确认空调已关闭，避免长时间无人运行；<br>
+                    4. <strong>传感器</strong>：温湿度、燃气等传感器有使用寿命，请按说明书定期维护；<br>
+                    5. <strong>断电/断网</strong>：系统依赖电力与网络运行，发生断电或断网时部分功能将不可用。
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="title">🌱 让科技更好地服务生活</div>
+                <div class="content">本系统的设计理念是<strong>"温馨、便捷、安全"</strong>。它不能替你解决所有家庭事务，但希望它能成为你生活中的一个贴心小帮手，让家的温度、家的安全，始终在你的掌握之中。</div>
+            </div>
+        </div>
+
+        <!-- 第 8 章 -->
+        <div class="chapter">
+            <a id="chapter8" class="anchor"></a>
+            <h2><span class="chapter-num">8</span>功能速查表</h2>
+
+            <h3>📋 页面与功能总览</h3>
+            <table>
+                <tr><th>页面</th><th>路径</th><th>主要功能</th></tr>
+                <tr><td>登录 / 注册</td><td>auth.html</td><td>账号注册、用户登录</td></tr>
+                <tr><td>首页</td><td>/ （根路径）</td><td>欢迎页、系统状态、快速导航</td></tr>
+                <tr><td>设备控制中心</td><td>/device</td><td>6 大模块总览、在线状态、批量刷新/清空</td></tr>
+                <tr><td>温湿度传感器</td><td>/device/temp-humidity</td><td>读取温度、湿度，查看历史</td></tr>
+                <tr><td>可燃气检测</td><td>/device/gas</td><td>读取气体浓度，查看报警</td></tr>
+                <tr><td>智能感应灯</td><td>/device/light</td><td>人体/光线感应、灯开关控制</td></tr>
+                <tr><td>门禁控制</td><td>/device/door</td><td>远程开门/锁门、开门历史</td></tr>
+                <tr><td>智能空调</td><td>/device/ac</td><td>模式、温度、开关控制</td></tr>
+                <tr><td>OLED 显示屏</td><td>/device/oled</td><td>页面切换、点亮/熄灭</td></tr>
+            </table>
+
+            <h3>⌨️ 常用操作速查</h3>
+            <table>
+                <tr><th>你想要做什么</th><th>操作路径</th></tr>
+                <tr><td>登录系统</td><td>打开首页 → 填写用户名密码 → 点"立即登录"</td></tr>
+                <tr><td>注册新账号</td><td>打开登录页 → 切换到"注册" → 填写信息 → 点"立即注册"</td></tr>
+                <tr><td>查看家里温度</td><td>设备控制 → 温湿度传感器 → 主页查看当前数值</td></tr>
+                <tr><td>查看燃气浓度</td><td>设备控制 → 可燃气检测 → 主页查看当前浓度</td></tr>
+                <tr><td>远程给家人开门</td><td>设备控制 → 门禁控制 → 点"远程开门"按钮</td></tr>
+                <tr><td>回家前开启空调</td><td>设备控制 → 智能空调 → 选择模式和温度 → 点"开启"</td></tr>
+                <tr><td>关闭 OLED 屏幕</td><td>设备控制 → OLED 显示屏 → 点"熄灭屏幕"</td></tr>
+                <tr><td>查看历史数据</td><td>进入任意模块 → 切换到"数据明细"或"历史记录"标签</td></tr>
+                <tr><td>退出登录</td><td>顶部导航栏右侧 → 点"退出登录"</td></tr>
+                <tr><td>刷新所有设备状态</td><td>设备控制页 → 点顶部"刷新全部数据"</td></tr>
+                <tr><td>清空某模块记录</td><td>进入模块详情 → 点"清除历史数据"（不可恢复，谨慎使用）</td></tr>
+            </table>
+
+            <h3>🖥️ 系统启动/停止命令</h3>
+            <div class="command-box">
+<span class="prompt"># 启动服务</span><br>
+<span class="prompt">D:\ruanjianbei></span> npm start<br><br>
+<span class="prompt"># 停止服务</span><br>
+在运行窗口按 Ctrl + C 组合键<br><br>
+<span class="prompt"># 重启服务</span><br>
+先按 Ctrl + C 停止 → 再执行 npm start<br><br>
+<span class="prompt"># 首次使用必须安装依赖（只需执行一次）</span><br>
+<span class="prompt">D:\ruanjianbei></span> npm install
+</div>
+
+            <h3>🌐 推荐浏览器与环境</h3>
+            <table>
+                <tr><th>项目</th><th>推荐配置</th><th>最低要求</th></tr>
+                <tr><td>浏览器</td><td>Chrome / Edge 最新版</td><td>Chrome 80+ / Firefox 75+</td></tr>
+                <tr><td>屏幕分辨率</td><td>1920 × 1080 及以上</td><td>1024 × 768</td></tr>
+                <tr><td>操作系统</td><td>Windows 10 / 11</td><td>Windows 7 / macOS 10.13</td></tr>
+                <tr><td>Node.js 版本</td><td>v16.x 或 v18.x LTS</td><td>v14.x</td></tr>
+                <tr><td>网络</td><td>稳定的家庭宽带 WiFi</td><td>能够连接 MQTT 服务器</td></tr>
+            </table>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <div class="version">
+                🏠 智慧家居物联网系统 · 用户使用手册 v1.0 &nbsp; | &nbsp; 感谢您选择我们的产品
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
