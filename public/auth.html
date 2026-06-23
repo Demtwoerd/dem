@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1200" />
 <title>OpenHarmony 智能家居 · 登录 / 注册</title>
+<script src="/i18n.js"></script>
 <style>
   /* ========== 色卡变量 ========== */
   :root {
@@ -469,6 +470,70 @@
     border-radius: 2px;
     opacity: .7;
   }
+
+  /* ========== 语言切换按钮样式（统一精简版） ========== */
+  .lang-switcher-auth {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    z-index: 1000;
+  }
+  .lang-btn-auth {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(142, 148, 210, 0.25);
+    color: #8E94D2;
+    transition: all 0.25s ease;
+  }
+
+  .lang-icon-auth {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #8E94D2;
+    transition: transform 0.25s ease, color 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .lang-icon-auth svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .lang-label-auth {
+    white-space: nowrap;
+  }
+
+  .lang-indicator-auth {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #F7B8A8;
+    flex-shrink: 0;
+  }
+
+  .lang-btn-auth:hover {
+    color: #F7B8A8;
+    border-color: rgba(247, 184, 168, 0.35);
+    background: rgba(247, 184, 168, 0.08);
+  }
+
+  .lang-btn-auth:hover .lang-icon-auth {
+    color: #F7B8A8;
+  }
+
+  .lang-btn-auth:active {
+    transform: scale(0.97);
+  }
 </style>
 </head>
 <body>
@@ -507,9 +572,9 @@
             <circle cx="28" cy="16" r="0.8" fill="currentColor" stroke="none" opacity=".55"/>
           </svg>
         </div>
-        <h2>欢迎回来</h2>
-        <p>还没有账号？加入智能家居大家庭，让家随你而动。</p>
-        <button class="overlay-btn" id="btnToSignup">立即注册</button>
+        <h2 data-i18n="auth.welcome_back">欢迎回来</h2>
+        <p data-i18n="auth.no_account_hint">还没有账号？加入智能家居大家庭，让家随你而动。</p>
+        <button class="overlay-btn" id="btnToSignup" data-i18n="auth.btn_register">立即注册</button>
       </div>
       <!-- 右侧面板（当 overlay 移到右边时显示，提示切回登录） -->
       <div class="overlay-panel panel-right">
@@ -536,9 +601,9 @@
             <circle cx="26" cy="26" r="0.6" fill="currentColor" stroke="none" opacity=".3"/>
           </svg>
         </div>
-        <h2>准备好加入我们</h2>
-        <p>已有账号？直接登录，进入您的智能家居控制中心。</p>
-        <button class="overlay-btn" id="btnToLogin">返回登录</button>
+        <h2 data-i18n="auth.ready_to_join">准备好加入我们</h2>
+        <p data-i18n="auth.have_account_hint">已有账号？直接登录，进入您的智能家居控制中心。</p>
+        <button class="overlay-btn" id="btnToLogin" data-i18n="auth.btn_login">返回登录</button>
       </div>
     </div>
 
@@ -547,8 +612,8 @@
 
       <!-- 登录表单 -->
       <div class="form-panel login">
-        <h3>账号登录</h3>
-        <p class="sub">请输入您的用户名与密码，进入智能家居控制中心</p>
+        <h3 data-i18n="auth.form_login_title">账号登录</h3>
+        <p class="sub" data-i18n="auth.form_login_sub">请输入您的用户名与密码，进入智能家居控制中心</p>
 
         <form>
           <label class="input-row">
@@ -557,7 +622,7 @@
               <path d="M5 20c1.2-3.5 3.5-5.5 7-5.5s5.8 2 7 5.5"/>
               <circle cx="12" cy="8" r="0.8" fill="currentColor"/>
             </svg>
-            <input type="text" placeholder="请输入用户名（3-20 位字母/数字/下划线）" required data-field="login-username" />
+            <input type="text" data-i18n-placeholder="auth.hint_username" placeholder="请输入用户名（3-20 位字母/数字/下划线）" required data-field="login-username" />
           </label>
 
           <label class="input-row">
@@ -567,22 +632,22 @@
               <circle cx="12" cy="15.5" r="1.3"/>
               <path d="M12 14v2"/>
             </svg>
-            <input type="password" placeholder="请输入密码（至少 8 位）" required data-field="login-password" />
+            <input type="password" data-i18n-placeholder="auth.hint_password_login" placeholder="请输入密码（至少 8 位）" required data-field="login-password" />
           </label>
 
           <div class="form-extra">
-            <a href="javascript:;">忘记密码？</a>
+            <a href="javascript:;" data-i18n="auth.forgot_password">忘记密码？</a>
           </div>
 
-          <button class="primary-btn" type="submit">立即登录</button>
+          <button class="primary-btn" type="submit" data-i18n="auth.btn_login_submit">立即登录</button>
         </form>
 
       </div>
 
       <!-- 注册表单 -->
       <div class="form-panel register">
-        <h3>创建账号</h3>
-        <p class="sub">填写您的基本信息，一键加入智能家居控制中心</p>
+        <h3 data-i18n="auth.form_register_title">创建账号</h3>
+        <p class="sub" data-i18n="auth.form_register_sub">填写您的基本信息，一键加入智能家居控制中心</p>
 
         <form>
           <label class="input-row">
@@ -591,7 +656,7 @@
               <path d="M5 20c1.2-3.5 3.5-5.5 7-5.5s5.8 2 7 5.5"/>
               <circle cx="12" cy="8" r="0.8" fill="currentColor"/>
             </svg>
-            <input type="text" placeholder="姓名（1-20 位中英文/数字）" required data-field="reg-name" />
+            <input type="text" data-i18n-placeholder="auth.hint_name" placeholder="姓名（1-20 位中英文/数字）" required data-field="reg-name" />
           </label>
 
           <label class="input-row">
@@ -600,7 +665,7 @@
               <path d="M3 9h18"/>
               <path d="M7 13h4"/>
             </svg>
-            <input type="text" placeholder="用户名（3-20 位字母/数字/下划线）" required data-field="reg-username" />
+            <input type="text" data-i18n-placeholder="auth.hint_username" placeholder="用户名（3-20 位字母/数字/下划线）" required data-field="reg-username" />
           </label>
 
           <label class="input-row">
@@ -610,7 +675,7 @@
               <circle cx="12" cy="15.5" r="1.3"/>
               <path d="M12 14v2"/>
             </svg>
-            <input type="password" placeholder="密码（8-32 位，含大小写字母和数字）" required data-field="reg-password" />
+            <input type="password" data-i18n-placeholder="auth.hint_password" placeholder="密码（8-32 位，含大小写字母和数字）" required data-field="reg-password" />
           </label>
 
           <label class="input-row">
@@ -622,10 +687,10 @@
               <path d="M12 15h2"/>
               <circle cx="12" cy="15" r=".6" fill="currentColor"/>
             </svg>
-            <input type="password" placeholder="请再次确认密码" required data-field="reg-confirm" />
+            <input type="password" data-i18n-placeholder="auth.hint_confirm_password" placeholder="请再次确认密码" required data-field="reg-confirm" />
           </label>
 
-          <button class="primary-btn" type="submit">立即注册</button>
+          <button class="primary-btn" type="submit" data-i18n="auth.btn_register_submit">立即注册</button>
         </form>
       </div>
 
@@ -634,9 +699,43 @@
 </div>
 
 <!-- 页脚标语 -->
-<div class="footer-slogan">从今天起，让家更懂你</div>
+<div class="footer-slogan"><span data-i18n="auth.brand_tagline">从今天起，让家更懂你</span></div>
+
+<!-- 语言切换按钮 -->
+<div class="lang-switcher-auth">
+  <button id="btnToggleLang" class="lang-btn-auth" title="Language / 语言">
+    <span class="lang-icon-auth">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"></circle>
+        <path d="M2 12h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        <path d="M12 2c2.5 3 4 6.5 4 10s-1.5 7-4 10c-2.5-3-4-6.5-4-10s1.5-7 4-10z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+        <path d="M5 7l4 3M19 7l-4 3M5 17l4-3M19 17l-4-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+      </svg>
+    </span>
+    <span id="langBtnLabel" class="lang-label-auth">English</span>
+    <span class="lang-indicator-auth"></span>
+  </button>
+</div>
 
 <script>
+  // --- i18n 动态文本替换 ---
+  function applyI18nToAuth() {
+    if (!window.I18N) return
+    // 所有带 data-i18n 属性的元素
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+      el.textContent = window.I18N.t(el.getAttribute('data-i18n'))
+    })
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+      el.setAttribute('placeholder', window.I18N.t(el.getAttribute('data-i18n-placeholder')))
+    })
+    // 切换按钮文本
+    const cur = window.I18N.getLocale()
+    const label = document.getElementById('langBtnLabel')
+    if (label) label.textContent = cur === 'zh-CN' ? 'English' : '简体中文'
+    // 更新 document title
+    document.title = cur === 'zh-CN' ? 'OpenHarmony 智能家居 · 登录 / 注册' : 'OpenHarmony Smart Home · Sign In / Register'
+  }
+
   // --- 登录 / 注册表单逻辑（与 Vue SPA 组件保持字段一致） ---
   // 使用 localStorage 字段：
   //   smarthome_token    (登录态标志)
@@ -679,11 +778,9 @@
       var token = 'token_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
       localStorage.setItem('smarthome_token', token);
       localStorage.setItem('smarthome_username', username);
-      localStorage.setItem('auth_user', username);
-      if (name) localStorage.setItem('auth_name', name);
     } catch (e) {
       console.warn('保存登录态失败', e);
-      alert('登录态保存失败，请检查浏览器隐私设置');
+      alert(window.I18N.t('auth.error_storage_failed'));
     }
   }
 
@@ -695,19 +792,19 @@
     var username = (usernameInput ? usernameInput.value : '').trim();
     var password = (passwordInput ? passwordInput.value : '').trim();
 
-    if (!username)                   { _showFieldError(form, 'login-username', '请输入用户名'); return false; }
-    if (!USERNAME_RE.test(username)){ _showFieldError(form, 'login-username', '用户名必须为 3-20 位字母、数字或下划线'); return false; }
-    if (!password)                 { _showFieldError(form, 'login-password', '请输入密码'); return false; }
-    if (password.length < 8)      { _showFieldError(form, 'login-password', '密码至少 8 位'); return false; }
+    if (!username)                   { _showFieldError(form, 'login-username', window.I18N.t('auth.error_empty_username')); return false; }
+    if (!USERNAME_RE.test(username)){ _showFieldError(form, 'login-username', window.I18N.t('auth.error_invalid_username')); return false; }
+    if (!password)                 { _showFieldError(form, 'login-password', window.I18N.t('auth.error_empty_password')); return false; }
+    if (password.length < 8)      { _showFieldError(form, 'login-password', window.I18N.t('auth.error_password_length')); return false; }
 
     var users = _loadUsers();
     var user = users.find(function(u){ return u.username === username; });
     if (!user) {
-      _showFieldError(form, 'login-username', '该账号尚未注册，请先注册');
+      _showFieldError(form, 'login-username', window.I18N.t('auth.error_user_not_found'));
       return false;
     }
     if (user.password !== password) {
-      _showFieldError(form, 'login-password', '用户名或密码错误');
+      _showFieldError(form, 'login-password', window.I18N.t('auth.error_wrong_password'));
       return false;
     }
 
@@ -728,18 +825,18 @@
     var password = (passwordInput ? passwordInput.value : '').trim();
     var confirm  = (confirmInput ? confirmInput.value : '').trim();
 
-    if (!name)                      { _showFieldError(form, 'reg-name',     '请填写姓名'); return false; }
-    if (!NAME_RE.test(name))         { _showFieldError(form, 'reg-name',     '姓名 1-20 位，仅支持中英文、数字、空格、下划线和连字符'); return false; }
-    if (!username)                  { _showFieldError(form, 'reg-username', '请填写用户名'); return false; }
-    if (!USERNAME_RE.test(username)){ _showFieldError(form, 'reg-username', '用户名必须为 3-20 位字母、数字或下划线'); return false; }
-    if (!password)                  { _showFieldError(form, 'reg-password', '请填写密码'); return false; }
-    if (!PASSWORD_RE.test(password)){ _showFieldError(form, 'reg-password', '密码 8-32 位，必须包含大小写字母和数字，可使用 _ ! @ # $ % ^ & *'); return false; }
-    if (!confirm)                   { _showFieldError(form, 'reg-confirm',  '请再次输入密码'); return false; }
-    if (password !== confirm)         { _showFieldError(form, 'reg-confirm',  '两次输入的密码不一致'); return false; }
+    if (!name)                      { _showFieldError(form, 'reg-name',     window.I18N.t('auth.error_empty_name')); return false; }
+    if (!NAME_RE.test(name))         { _showFieldError(form, 'reg-name',     window.I18N.t('auth.error_invalid_name')); return false; }
+    if (!username)                  { _showFieldError(form, 'reg-username', window.I18N.t('auth.error_empty_username')); return false; }
+    if (!USERNAME_RE.test(username)){ _showFieldError(form, 'reg-username', window.I18N.t('auth.error_invalid_username')); return false; }
+    if (!password)                  { _showFieldError(form, 'reg-password', window.I18N.t('auth.error_empty_password')); return false; }
+    if (!PASSWORD_RE.test(password)){ _showFieldError(form, 'reg-password', window.I18N.t('auth.error_invalid_password')); return false; }
+    if (!confirm)                   { _showFieldError(form, 'reg-confirm',  window.I18N.t('auth.error_empty_confirm')); return false; }
+    if (password !== confirm)         { _showFieldError(form, 'reg-confirm',  window.I18N.t('auth.error_password_mismatch')); return false; }
 
     var users = _loadUsers();
     if (users.some(function(u){ return u.username === username; })) {
-      _showFieldError(form, 'reg-username', '该用户名已被注册，请直接登录或更换用户名');
+      _showFieldError(form, 'reg-username', window.I18N.t('auth.error_user_exists'));
       return false;
     }
 
@@ -752,6 +849,9 @@
 
   // --- 页面加载完成后给两个表单绑定 submit 处理；输入时清除对应字段的错误提示 ---
   document.addEventListener('DOMContentLoaded', function() {
+    // 应用 i18n 文本
+    applyI18nToAuth();
+
     var loginForm = document.querySelector('.form-panel.login form');
     var registerForm = document.querySelector('.form-panel.register form');
     [loginForm, registerForm].forEach(function(form){
@@ -774,6 +874,18 @@
       registerForm.addEventListener('submit', function(ev) {
         ev.preventDefault();
         doAuthRegister(registerForm);
+      });
+    }
+
+    // 语言切换按钮事件
+    var btnLang = document.getElementById('btnToggleLang');
+    if (btnLang) {
+      btnLang.addEventListener('click', function() {
+        if (!window.I18N) return
+        var cur = window.I18N.getLocale()
+        var next = cur === 'zh-CN' ? 'en-US' : 'zh-CN'
+        window.I18N.setLocale(next)
+        applyI18nToAuth()
       });
     }
   });

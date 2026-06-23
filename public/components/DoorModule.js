@@ -3,27 +3,27 @@
     template: `
       <div class="module-page">
         <div class="breadcrumb">
-          <a @click="$router.push('/')">首页</a>
+          <a @click="$router.push('/')">{{ t('crumb.home') }}</a>
           <span class="sep">/</span>
-          <a @click="$router.push('/device')">设备控制</a>
+          <a @click="$router.push('/device')">{{ t('crumb.device') }}</a>
           <span class="sep">/</span>
-          <span class="current">门禁控制</span>
+          <span class="current">{{ t('crumb.door') }}</span>
         </div>
 
         <div class="page-header-card">
           <div class="page-header">
             <div class="header-left">
-              <h2>门禁控制</h2>
-              <p>智能门锁状态监测，记录开门历史，支持远程控制</p>
+              <h2>{{ t('door.title') }}</h2>
+              <p>{{ t('door.subtitle') }}</p>
             </div>
             <div class="header-actions">
               <button @click="refreshData" class="btn btn-primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
-                刷新数据
+                {{ refreshBtnLabel }}
               </button>
               <button @click="clearMessages" class="btn btn-warning">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg>
-                清除历史数据
+                {{ clearBtnLabel }}
               </button>
             </div>
           </div>
@@ -32,9 +32,9 @@
         <div class="status-card">
           <div class="status-row">
             <span :class="['status-tag', isConnected ? 'connected' : 'disconnected']">
-              {{ isConnected ? '已连接' : '未连接' }}
+              {{ isConnected ? t('common.connected') : t('common.disconnected') }}
             </span>
-            <span class="status-text">共 {{ messages.length }} 条开门记录</span>
+            <span class="status-text">{{ t('common.total_records', { n: messages.length }) }}</span>
           </div>
         </div>
 
@@ -46,21 +46,21 @@
         <div v-if="activeTab === 'home'" class="module-content">
           <div class="data-cards">
             <div class="data-card">
-              <div class="data-label">门锁状态</div>
+              <div class="data-label">{{ t('door.lock_state') }}</div>
               <div class="data-value">{{ latestLockState }}</div>
               <div class="data-status">
-                <span :class="['status-tag', latestLockState === '已锁定' ? 'connected' : 'disconnected']">{{ latestLockState }}</span>
+                <span :class="['status-tag', latestLockState === t('door.locked') ? 'connected' : 'disconnected']">{{ latestLockState }}</span>
               </div>
             </div>
             <div class="data-card">
-              <div class="data-label">今日开门次数</div>
+              <div class="data-label">{{ t('door.open_times') }}</div>
               <div class="data-value">{{ openCount }} <span class="unit">次</span></div>
               <div class="data-status">
-                <span class="status-tag connected">今日统计</span>
+                <span class="status-tag connected">{{ t('th.status_normal') }}</span>
               </div>
             </div>
             <div class="data-card">
-              <div class="data-label">最近开门方式</div>
+              <div class="data-label">{{ t('door.latest_method') }}</div>
               <div class="data-value">{{ latestMethod }}</div>
               <div class="data-status">
                 <span class="status-tag connected">{{ latestTime }}</span>
@@ -72,9 +72,9 @@
             <div class="door-control-header">
               <div class="door-control-title">
                 <svg class="door-control-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21V5l9-2 9 2v16"/><path d="M3 21h18"/><path d="M12 5v16"/><circle cx="17" cy="13" r="1"/></svg>
-                <span>远程控制</span>
+                <span>{{ t('door.ctrl_title') }}</span>
               </div>
-              <p class="door-control-subtitle">为家人开启一扇温暖的门，或锁定一份安心的守护</p>
+              <p class="door-control-subtitle">{{ t('door.ctrl_subtitle') }}</p>
             </div>
 
             <div class="door-control-panels">
@@ -104,11 +104,11 @@
                   </svg>
                 </div>
                 <div class="door-panel-content">
-                  <div class="door-panel-label">远程开门</div>
-                  <div class="door-panel-desc">一键为家人打开大门，阳光与温暖即刻涌入</div>
+                  <div class="door-panel-label">{{ t('door.panel_open_label') }}</div>
+                  <div class="door-panel-desc">{{ t('door.panel_open_desc') }}</div>
                   <button class="door-action-btn door-action-btn-open" @click="remoteOpen" :disabled="isSendingControl">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                    <span>立即开门</span>
+                    <span>{{ t('door.panel_open_btn') }}</span>
                   </button>
                 </div>
                 <div class="door-panel-meta">
@@ -145,11 +145,11 @@
                   </svg>
                 </div>
                 <div class="door-panel-content">
-                  <div class="door-panel-label">远程锁定</div>
-                  <div class="door-panel-desc">一键锁定家中大门，为每一位家人筑起安全的屏障</div>
+                  <div class="door-panel-label">{{ t('door.panel_close_label') }}</div>
+                  <div class="door-panel-desc">{{ t('door.panel_close_desc') }}</div>
                   <button class="door-action-btn door-action-btn-close" @click="remoteLock" :disabled="isSendingControl">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="11" width="10" height="9" rx="1"/><path d="M9 11V7a3 3 0 016 0v4"/></svg>
-                    <span>立即锁定</span>
+                    <span>{{ t('door.panel_close_btn') }}</span>
                   </button>
                 </div>
                 <div class="door-panel-meta">
@@ -166,10 +166,10 @@
             <svg class="feedback-icon-svg" v-else-if="controlSuccess" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
             <svg class="feedback-icon-svg" v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
             <div class="door-feedback-content">
-              <div class="door-feedback-title">{{ pendingCmd ? '处理中' : (controlSuccess ? '发送成功' : '发送失败') }}</div>
+              <div class="door-feedback-title">{{ pendingCmd ? t('door.feedback_pending') : (controlSuccess ? t('door.feedback_success') : t('door.feedback_fail')) }}</div>
               <div class="door-feedback-message">{{ controlMessage }}</div>
               <div v-if="lastSentPayload && !pendingCmd" class="door-feedback-payload">
-                <span>已发送：</span><code>{{ lastSentPayload }}</code>
+                <span>{{ t('door.feedback_sent') }}:</span><code>{{ lastSentPayload }}</code>
               </div>
             </div>
           </div>
@@ -177,25 +177,25 @@
           <div class="door-status-info">
             <svg class="door-status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
             <div class="door-status-text">
-              <div class="door-status-title">门禁控制服务已就绪</div>
-              <div class="door-status-desc">系统已连接，可随时远程开关门</div>
+              <div class="door-status-title">{{ t('door.status_ready_title') }}</div>
+              <div class="door-status-desc">{{ t('door.status_ready_desc') }}</div>
             </div>
             <span :class="['door-status-badge', isConnected ? 'online' : 'offline']">
-              {{ isConnected ? '在线' : '离线' }}
+              {{ isConnected ? t('common.connected') : t('common.disconnected') }}
             </span>
           </div>
 
           <div v-if="messages.length === 0" class="empty-state">
-            <p>暂无记录</p>
-            <p class="empty-hint">等待门禁事件推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('door.wait_event') }}</p>
           </div>
         </div>
 
         <!-- 原始消息 -->
         <div v-if="activeTab === 'raw'" class="module-content">
           <div v-if="messages.length === 0" class="empty-state">
-            <p>暂无消息</p>
-            <p class="empty-hint">等待门禁设备原始消息推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('tab.wait_raw') }}</p>
           </div>
           <div v-else class="message-list-scroll">
             <div class="message-timeline">
@@ -204,7 +204,7 @@
                 <div class="timeline-content">
                   <div class="timeline-time">{{ msg.timestamp }}</div>
                   <div class="message-card">
-                    <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 门禁</span></div>
+                    <div class="message-meta"><span class="meta-item">{{ t('msg.index') }}: {{ index + 1 }}</span><span class="meta-item">{{ t('msg.module') }}: {{ t('msg.module_door') }}</span></div>
                     <pre class="message-body">{{ msg.payload }}</pre>
                   </div>
                 </div>
@@ -216,15 +216,15 @@
         <!-- 解析数据 -->
         <div v-if="activeTab === 'parsed'" class="module-content">
           <div v-if="displayMessages.length === 0" class="empty-state">
-            <p>暂无数据</p>
-            <p class="empty-hint">等待门禁解析数据推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('tab.wait_parsed') }}</p>
           </div>
           <div v-else class="message-list-scroll">
             <table class="data-table">
-              <thead><tr><th>门锁状态</th><th>开门方式</th><th>开门用户</th><th>时间</th></tr></thead>
+              <thead><tr><th>{{ t('door.lock_state') }}</th><th>{{ t('door.latest_method') }}</th><th>{{ t('msg.module') }}</th><th>{{ t('msg.time') }}</th></tr></thead>
               <tbody>
                 <tr v-for="item in displayMessages" :key="item._key">
-                  <td><span :class="['status-tag', item.lockState === '已锁定' ? 'connected' : 'disconnected']">{{ item.lockState }}</span></td>
+                  <td><span :class="['status-tag', item.lockState === t('door.locked') ? 'connected' : 'disconnected']">{{ item.lockState }}</span></td>
                   <td>{{ item.method }}</td>
                   <td>{{ item.user }}</td>
                   <td>{{ item.time }}</td>
@@ -236,6 +236,8 @@
       </div>
     `,
     setup() {
+      function t(key, params) { return window.I18N ? window.I18N.t(key, params) : key }
+
       const MODULE_ID = 'door'
       const messages = Vue.ref([])
       const isConnected = Vue.ref(false)
@@ -248,10 +250,19 @@
       let ws = null
       let responseTimer = null
 
+      const refreshBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '数据' : raw
+      })
+      const clearBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '历史数据' : raw
+      })
+
       function connectWebSocket() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         ws = new WebSocket(`${protocol}//${window.location.host}`);
-        ws.onopen = () => { console.log(`[${MODULE_ID}] WebSocket 已连接`); };
+        ws.onopen = () => { console.log(`[${MODULE_ID}] WebSocket connected`); };
         ws.onmessage = (event) => {
           try {
             const msg = JSON.parse(event.data);
@@ -262,7 +273,6 @@
               if (messages.value.length > 50) messages.value.pop();
               try {
                 const parsed = JSON.parse(msg.data.payload);
-                // 如果当前有等待响应的命令，检查这条消息是否是对应的设备响应
                 if (pendingCmd.value) {
                   const cmd = pendingCmd.value;
                   const isDeviceResponse =
@@ -271,23 +281,13 @@
                     (parsed.event === cmd) ||
                     (parsed.action === cmd);
                   if (isDeviceResponse) {
-                    controlMessage.value = cmd === 'open' ? '✅ 门禁设备已响应，门已打开' : '✅ 门禁设备已响应，门已锁定';
+                    controlMessage.value = cmd === 'open' ? t('door.feedback_success_open') : t('door.feedback_success_lock');
                     controlSuccess.value = true;
                     pendingCmd.value = null;
                     isSendingControl.value = false;
                     if (responseTimer) { clearTimeout(responseTimer); responseTimer = null; }
                     setTimeout(() => { controlMessage.value = ''; }, 5000);
-                    console.log(`[${MODULE_ID}] ✅ 收到设备响应消息 (cmd=${cmd})`);
-                  }
-                } else {
-                  // 没有等待中的命令，只是更新一下消息列表，不影响控制提示
-                  if (parsed.cmd === 'open' || parsed.cmd === 'close' || parsed.type !== undefined) {
-                    const eventDesc =
-                      parsed.cmd === 'open' ? '检测到开门事件' :
-                      parsed.cmd === 'close' ? '检测到关门事件' :
-                      parsed.type === 'open' ? '检测到开门事件' :
-                      parsed.type === 'close' ? '检测到关门事件' : '收到门禁消息';
-                    // 没有等待中的命令时不覆盖用户控制提示
+                    console.log(`[${MODULE_ID}] Device response received (cmd=${cmd})`);
                   }
                 }
               } catch (e) {}
@@ -296,38 +296,42 @@
             } else if (msg.type === 'cleared') {
               messages.value = [];
             } else if (msg.type === 'door-control-result') {
-              console.log(`[${MODULE_ID}] 控制结果 (MQTT): ${msg.success ? '✅ 成功' : '❌ 失败'} - ${msg.message}`);
+              console.log(`[${MODULE_ID}] Control result (MQTT): ${msg.success ? 'success' : 'failed'} - ${msg.message}`);
               if (!msg.success) {
-                // MQTT 发布失败：直接结束
-                controlMessage.value = '❌ 发送失败：' + msg.message;
+                controlMessage.value = msg.message || t('door.feedback_fail');
                 controlSuccess.value = false;
                 pendingCmd.value = null;
                 isSendingControl.value = false;
                 if (responseTimer) { clearTimeout(responseTimer); responseTimer = null; }
               } else {
-                // MQTT 发布成功：显示中间状态，继续等待设备响应
-                controlMessage.value = `📤 命令已发送到 MQTT (${msg.cmd === 'open' ? '开门' : '关门'})，等待设备响应...`;
+                controlMessage.value = cmdMessageFor(msg.cmd);
                 controlSuccess.value = true;
                 lastSentPayload.value = `{"cmd": "${msg.cmd}", "value": ""}`;
               }
             }
-          } catch (e) { console.error(`[${MODULE_ID}] 消息解析失败:`, e); }
+          } catch (e) { console.error(`[${MODULE_ID}] Parse failed:`, e); }
         };
         ws.onclose = () => {
-          console.log(`[${MODULE_ID}] WebSocket 已断开，3秒后重连...`);
+          console.log(`[${MODULE_ID}] WebSocket disconnected, reconnecting in 3s...`);
           isConnected.value = false;
           setTimeout(connectWebSocket, 3000);
         };
-        ws.onerror = (err) => { console.error(`[${MODULE_ID}] WebSocket 错误:`, err); };
+        ws.onerror = (err) => { console.error(`[${MODULE_ID}] WebSocket error:`, err); };
+      }
+
+      function cmdMessageFor(cmd) {
+        const prefix = t('door.feedback_sent_open');
+        const suffix = t('door.feedback_sent_lock');
+        return cmd === 'open' ? prefix : suffix;
       }
 
       Vue.onMounted(() => { connectWebSocket(); });
       Vue.onBeforeUnmount(() => { if (ws) { ws.close(); ws = null; } });
 
       const tabs = [
-        { id: 'home', label: '模块主页' },
-        { id: 'raw', label: '原始消息' },
-        { id: 'parsed', label: '解析数据' }
+        { id: 'home', label: t('tab.home') },
+        { id: 'raw', label: t('tab.raw') },
+        { id: 'parsed', label: t('tab.parsed') }
       ]
 
       function isPureControlCommand(p) {
@@ -344,8 +348,8 @@
         if (messages.value.length === 0) return '--'
         try {
           const p = JSON.parse(messages.value[0].payload)
-          if (isPureControlCommand(p)) return '等待设备上报...'
-          if (p.type !== undefined) return p.type === 'open' ? '已开锁' : p.type === 'close' ? '已锁定' : p.type
+          if (isPureControlCommand(p)) return t('common.wait_data')
+          if (p.type !== undefined) return p.type === 'open' ? t('door.unlocked') : p.type === 'close' ? t('door.locked') : p.type
           return p.lockState || p.state || '--'
         } catch (e) { return '--' }
       })
@@ -355,11 +359,11 @@
           const p = JSON.parse(messages.value[0].payload)
           if (isPureControlCommand(p)) return '--'
           if (p.terminal !== undefined) return p.terminal
-          return p.method || '无记录'
+          return p.method || t('common.no_data')
         } catch (e) { return '--' }
       })
       const latestTime = Vue.computed(() => {
-        if (messages.value.length === 0) return '无记录'
+        if (messages.value.length === 0) return t('common.no_data')
         try { const p = JSON.parse(messages.value[0].payload); return p.time || messages.value[0].timestamp }
         catch (e) { return messages.value[0].timestamp }
       })
@@ -369,16 +373,16 @@
           try {
             const p = JSON.parse(msg.payload)
             if (isPureControlCommand(p)) return null
-            let lockState = '未知'
-            let method = '未知'
-            let user = '设备'
+            let lockState = t('door.user_unknown')
+            let method = t('door.user_unknown')
+            let user = t('msg.module_door')
 
             if (p.type !== undefined) {
-              lockState = p.type === 'open' ? '已开锁' : p.type === 'close' ? '已锁定' : p.type
+              lockState = p.type === 'open' ? t('door.unlocked') : p.type === 'close' ? t('door.locked') : p.type
               if (p.terminal !== undefined) method = p.terminal
               else if (p.method !== undefined) method = p.method
             } else {
-              lockState = p.lockState || p.state || '已锁定'
+              lockState = p.lockState || p.state || t('door.locked')
               if (p.terminal !== undefined) method = p.terminal
               else if (p.method !== undefined) method = p.method
             }
@@ -401,32 +405,31 @@
       function sendDoorCommand(cmd) {
         if (isSendingControl.value) return
         if (!ws || ws.readyState !== WebSocket.OPEN) {
-          controlMessage.value = 'WebSocket 未连接，请稍后重试'
+          controlMessage.value = t('door.feedback_ws_offline')
           controlSuccess.value = false
           setTimeout(() => { controlMessage.value = '' }, 3000)
           return
         }
 
-        // 设置状态：记录当前等待响应的命令
         isSendingControl.value = true
         pendingCmd.value = cmd
         const payload = `{"cmd": "${cmd}", "value": ""}`
         lastSentPayload.value = payload
-        controlMessage.value = `正在发送${cmd === 'open' ? '开门' : '关门'}命令...`
+        controlMessage.value = t('door.feedback_sent_' + cmd)
         controlSuccess.value = true
 
         console.log(`[${MODULE_ID}] ========================================`)
-        console.log(`[${MODULE_ID}] 📤 发送门禁控制命令`)
-        console.log(`[${MODULE_ID}] 主题: door/access/event`)
-        console.log(`[${MODULE_ID}] 数据: ${payload}`)
-        console.log(`[${MODULE_ID}] 操作: ${cmd === 'open' ? '🔓 开门' : '🔒 关门'}`)
+        console.log(`[${MODULE_ID}] Sending door control command`)
+        console.log(`[${MODULE_ID}] Topic: door/access/event`)
+        console.log(`[${MODULE_ID}] Data: ${payload}`)
+        console.log(`[${MODULE_ID}] Action: ${cmd}`)
         console.log(`[${MODULE_ID}] ========================================`)
 
         try {
           ws.send(JSON.stringify({ type: 'door-control', cmd: cmd }))
         } catch (e) {
-          console.error(`[${MODULE_ID}] 发送命令失败:`, e)
-          controlMessage.value = '发送失败: ' + e.message
+          console.error(`[${MODULE_ID}] Send failed:`, e)
+          controlMessage.value = t('door.feedback_fail')
           controlSuccess.value = false
           pendingCmd.value = null
           isSendingControl.value = false
@@ -434,12 +437,11 @@
           return
         }
 
-        // 10 秒超时：如果未收到设备响应则提示
         if (responseTimer) clearTimeout(responseTimer)
         responseTimer = setTimeout(() => {
           if (pendingCmd.value === cmd) {
-            console.log(`[${MODULE_ID}] ⏱ 超时：10秒内未收到设备响应`)
-            controlMessage.value = `⚠️ 命令已发送到 MQTT，但 10 秒内未收到设备响应，请检查设备是否在线`
+            console.log(`[${MODULE_ID}] Timeout: no device response within 10 seconds`)
+            controlMessage.value = t('door.feedback_timeout')
             controlSuccess.value = false
             pendingCmd.value = null
             isSendingControl.value = false
@@ -460,7 +462,7 @@
       function refreshData() { console.log('Refresh door data') }
       function clearMessages() { messages.value = [] }
 
-      return { messages, isConnected, activeTab, tabs, openCount, latestLockState, latestMethod, latestTime, displayMessages, remoteOpen, remoteLock, refreshData, clearMessages, controlMessage, controlSuccess, isSendingControl, lastSentPayload, pendingCmd }
+      return { t, messages, isConnected, activeTab, tabs, openCount, latestLockState, latestMethod, latestTime, displayMessages, remoteOpen, remoteLock, refreshData, clearMessages, controlMessage, controlSuccess, isSendingControl, lastSentPayload, pendingCmd, refreshBtnLabel, clearBtnLabel }
     }
   }
   window.DoorModule = DoorModule

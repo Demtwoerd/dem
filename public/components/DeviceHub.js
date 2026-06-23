@@ -5,8 +5,8 @@
         <div class="page-header-card">
           <div class="page-header">
             <div class="header-left">
-              <h2>设备控制</h2>
-              <p>家居设备总控中心，管理所有传感器与执行器模块</p>
+              <h2>{{ t('devhub.title') }}</h2>
+              <p>{{ t('devhub.subtitle') }}</p>
             </div>
             <div class="header-actions">
               <button
@@ -17,7 +17,7 @@
                   <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
                   <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                刷新全部数据
+                {{ t('devhub.refresh_all') }}
               </button>
               <button
                 @click="clearAll"
@@ -27,7 +27,7 @@
                   <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
                   <path d="M8 12h8" stroke-linecap="round"></path>
                 </svg>
-                清空全部数据
+                {{ t('devhub.clear_all') }}
               </button>
             </div>
           </div>
@@ -36,9 +36,9 @@
         <div class="status-card">
           <div class="status-row">
             <span :class="['status-tag', isConnected ? 'connected' : 'disconnected']">
-              {{ isConnected ? '系统在线' : '部分设备离线' }}
+              {{ isConnected ? t('common.system_online') : t('common.partial_offline') }}
             </span>
-            <span class="status-text">共 {{ modules.length }} 个功能模块</span>
+            <span class="status-text">共 {{ modules.length }} {{ t('common.modules') }}</span>
           </div>
         </div>
 
@@ -62,13 +62,13 @@
 
             <div class="device-footer">
               <span :class="['status-tag', module.online ? 'connected' : 'disconnected']">
-                {{ module.online ? '在线' : '离线' }}
+                {{ module.online ? t('common.online') : t('common.offline') }}
               </span>
               <button
                 :class="['btn', module.online ? 'btn-warm' : 'btn-primary']"
                 @click.stop="goToModule(module.path)"
               >
-                进入模块
+                {{ t('devhub.enter_module') }}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
@@ -79,6 +79,7 @@
       </div>
     `,
     setup() {
+      function t(key, params) { return window.I18N ? window.I18N.t(key, params) : key }
       const isConnected = Vue.ref(false)
       const router = VueRouter.useRouter()
       let ws = null
@@ -86,11 +87,11 @@
       // 统一图标渐变: B1B5E0 -> C4C4E8 (冷紫 -> 淡紫)
       const gradientDef = (id) => `<defs><linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient></defs>`
 
-      const modules = Vue.ref([
+      const moduleBase = [
         {
           id: 'temp-humidity',
-          name: '温湿度传感器',
-          description: 'AHT20 环境温湿度实时监测',
+          nameKey: 'devhub.temp_humidity_name',
+          descKey: 'devhub.temp_humidity_desc',
           path: '/device/temp-humidity',
           online: false,
           icon: gradientDef('hub-temp') +
@@ -101,8 +102,8 @@
         },
         {
           id: 'gas',
-          name: '可燃气体检测',
-          description: 'MQ-2 可燃气体浓度与报警监测',
+          nameKey: 'devhub.gas_name',
+          descKey: 'devhub.gas_desc',
           path: '/device/gas',
           online: false,
           icon: gradientDef('hub-gas') +
@@ -113,8 +114,8 @@
         },
         {
           id: 'light',
-          name: '智能感应灯',
-          description: '人体感应 + 环境光线自动控制',
+          nameKey: 'devhub.light_name',
+          descKey: 'devhub.light_desc',
           path: '/device/light',
           online: false,
           icon: gradientDef('hub-light') +
@@ -126,8 +127,8 @@
         },
         {
           id: 'door',
-          name: '门禁控制',
-          description: '智能门锁状态与开门记录',
+          nameKey: 'devhub.door_name',
+          descKey: 'devhub.door_desc',
           path: '/device/door',
           online: false,
           icon: gradientDef('hub-door') +
@@ -138,8 +139,8 @@
         },
         {
           id: 'ac',
-          name: '智能空调',
-          description: '运行模式、设定温度远程控制',
+          nameKey: 'devhub.ac_name',
+          descKey: 'devhub.ac_desc',
           path: '/device/ac',
           online: false,
           icon: gradientDef('hub-ac') +
@@ -151,8 +152,8 @@
         },
         {
           id: 'oled',
-          name: 'OLED 显示屏',
-          description: '远程切换页面 · 点亮/熄灭屏幕',
+          nameKey: 'devhub.oled_name',
+          descKey: 'devhub.oled_desc',
           path: '/device/oled',
           online: false,
           icon: gradientDef('hub-oled') +
@@ -163,10 +164,16 @@
             `<line x1="14" y1="26" x2="30" y2="26" stroke="url(#hub-oled)" stroke-width="1.5" opacity="0.7"></line>` +
             `<rect x="22" y="32" width="4" height="2" fill="url(#hub-oled)" fill-opacity="0.55"></rect>`
         }
-      ])
+      ]
+
+      const modules = Vue.computed(() => moduleBase.map((m) => ({
+        ...m,
+        name: t(m.nameKey),
+        description: t(m.descKey)
+      })))
 
       function updateModuleStatus(statusData) {
-        modules.value.forEach((m) => {
+        moduleBase.forEach((m) => {
           if (statusData[m.id]) {
             m.online = statusData[m.id].online
           }
@@ -174,7 +181,7 @@
       }
 
       function updateSystemConnected() {
-        isConnected.value = modules.value.some(m => m.online)
+        isConnected.value = moduleBase.some(m => m.online)
       }
 
       function connectWebSocket() {
@@ -234,6 +241,7 @@
       return {
         modules,
         isConnected,
+        t,
         goToModule,
         refreshAll,
         clearAll

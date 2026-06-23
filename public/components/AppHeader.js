@@ -19,13 +19,13 @@
               </svg>
             </div>
             <div class="title-group">
-              <h1>OpenHarmony 家居设备控制系统</h1>
-              <p class="subtitle">基于 OpenHarmony 操作系统</p>
+              <h1>{{ t('header.title') }}</h1>
+              <p class="subtitle">{{ t('header.subtitle') }}</p>
             </div>
           </div>
 
-          <div class="header-right">
-            <nav v-if="isLoggedIn" class="nav-menu">
+          <div v-if="isLoggedIn" class="header-right">
+            <nav class="nav-menu">
               <button
                 v-for="item in navItems"
                 :key="item.path"
@@ -36,7 +36,7 @@
               </button>
             </nav>
 
-            <div v-if="isLoggedIn" class="user-section">
+            <div class="user-section">
               <div class="user-icon" :title="username">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="12" cy="8" r="4" fill="#E8C4C4" fill-opacity="0.4" stroke="#E8C4C4" stroke-width="2"></circle>
@@ -44,7 +44,21 @@
                 </svg>
               </div>
               <span class="user-name">{{ username }}</span>
-              <button class="logout-btn" @click="handleLogout">退出登录</button>
+              <button class="logout-btn" @click="handleLogout">{{ t('header.logout') }}</button>
+            </div>
+            <div class="language-switcher">
+              <button class="lang-btn" @click="toggleLang">
+                <span class="lang-icon">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"></circle>
+                    <path d="M2 12h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+                    <path d="M12 2c2.5 3 4 6.5 4 10s-1.5 7-4 10c-2.5-3-4-6.5-4-10s1.5-7 4-10z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+                    <path d="M5 7l4 3M19 7l-4 3M5 17l4-3M19 17l-4-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                  </svg>
+                </span>
+                <span class="lang-label">{{ currentLangLabel }}</span>
+                <span class="lang-indicator"></span>
+              </button>
             </div>
           </div>
         </div>
@@ -57,18 +71,18 @@
 
       const isLoggedIn = Vue.ref(false)
       const username = Vue.ref('')
+      const currentLocale = Vue.ref(window.I18N ? window.I18N.getLocale() : 'zh-CN')
+
+      function t(key, params) {
+        return window.I18N ? window.I18N.t(key, params) : key
+      }
 
       // 初始化登录状态
-      // 兼容两套登录态字段：smarthome_token（Vue组件登录）与 auth_user（auth.html 登录）
       function checkLoginStatus() {
         try {
           const token = localStorage.getItem('smarthome_token')
-          const user = localStorage.getItem('auth_user')
-          isLoggedIn.value = !!(token || user)
-          username.value =
-            localStorage.getItem('smarthome_username') ||
-            localStorage.getItem('auth_user') ||
-            ''
+          isLoggedIn.value = !!token
+          username.value = localStorage.getItem('smarthome_username') || ''
         } catch (e) {
           isLoggedIn.value = false
           username.value = ''
@@ -77,30 +91,44 @@
 
       checkLoginStatus()
 
-      const navItems = [
-        { path: '/', label: '首页' },
-        { path: '/device', label: '设备控制' }
-      ]
+      const navItems = Vue.computed(function() {
+        return [
+          { path: '/', label: t('header.home') },
+          { path: '/device', label: t('header.device_control') }
+        ]
+      })
+
+      const currentLangLabel = Vue.computed(function() {
+        const list = window.I18N ? window.I18N.getAvailableLocales() : []
+        const found = list.find(function(l) { return l.code === currentLocale.value })
+        return found ? found.label : currentLocale.value
+      })
 
       function goHome() {
         router.push('/')
       }
 
       function handleLogout() {
-        // 清理登录态——必须与 auth.html 写入的字段完全对应
         localStorage.removeItem('smarthome_token')
         localStorage.removeItem('smarthome_username')
-        localStorage.removeItem('auth_user')
-        localStorage.removeItem('auth_name')
         isLoggedIn.value = false
         username.value = ''
-        // 登录页是独立 HTML，不走 Vue 路由，故用 window.location.href 跳转
         window.location.href = '/auth.html'
+      }
+
+      function toggleLang() {
+        if (!window.I18N) return
+        const list = window.I18N.getAvailableLocales()
+        const idx = list.findIndex(function(l) { return l.code === currentLocale.value })
+        const next = list[(idx + 1) % list.length]
+        window.I18N.setLocale(next.code)
+        currentLocale.value = next.code
+        // 强制刷新页面以重新渲染所有组件文案
+        window.location.reload()
       }
 
       Vue.watch(function() { return route.path }, function(newPath) {
         currentRoute.value = newPath
-        // 每次路由变化时检查登录状态（确保不同页面切换时同步）
         checkLoginStatus()
       })
 
@@ -109,8 +137,12 @@
         currentRoute,
         isLoggedIn,
         username,
+        t,
+        currentLocale,
+        currentLangLabel,
         goHome,
-        handleLogout
+        handleLogout,
+        toggleLang
       }
     }
   }

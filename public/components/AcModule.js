@@ -3,27 +3,27 @@
     template: `
       <div class="module-page">
         <div class="breadcrumb">
-          <a @click="$router.push('/')">首页</a>
+          <a @click="$router.push('/')">{{ t('crumb.home') }}</a>
           <span class="sep">/</span>
-          <a @click="$router.push('/device')">设备控制</a>
+          <a @click="$router.push('/device')">{{ t('crumb.device') }}</a>
           <span class="sep">/</span>
-          <span class="current">智能空调</span>
+          <span class="current">{{ t('crumb.ac') }}</span>
         </div>
 
         <div class="page-header-card">
           <div class="page-header">
             <div class="header-left">
-              <h2>智能空调</h2>
-              <p>实时监测空调运行状态，支持远程设置温度与运行模式</p>
+              <h2>{{ t('ac.title') }}</h2>
+              <p>{{ t('ac.subtitle') }}</p>
             </div>
             <div class="header-actions">
               <button @click="refreshData" class="btn btn-primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
-                刷新数据
+                {{ refreshBtnLabel }}
               </button>
               <button @click="clearMessages" class="btn btn-warning">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg>
-                清除历史数据
+                {{ clearBtnLabel }}
               </button>
             </div>
           </div>
@@ -32,9 +32,9 @@
         <div class="status-card">
           <div class="status-row">
             <span :class="['status-tag', isConnected ? 'connected' : 'disconnected']">
-              {{ isConnected ? '已连接' : '未连接' }}
+              {{ isConnected ? t('common.connected') : t('common.disconnected') }}
             </span>
-            <span class="status-text">共 {{ messages.length }} 条数据记录</span>
+            <span class="status-text">{{ t('common.total_records', { n: messages.length }) }}</span>
           </div>
         </div>
 
@@ -46,65 +46,65 @@
         <div v-if="activeTab === 'home'" class="module-content">
           <div class="data-cards">
             <div class="data-card">
-              <div class="data-label">开关机状态</div>
+              <div class="data-label">{{ t('ac.power') }}</div>
               <div class="data-value">{{ latestPower }}</div>
               <div class="data-status">
-                <span :class="['status-tag', latestPower === '开机' ? 'connected' : 'disconnected']">{{ latestPower }}</span>
+                <span :class="['status-tag', latestPower === t('ac.power_on') ? 'connected' : 'disconnected']">{{ latestPower }}</span>
               </div>
             </div>
             <div class="data-card">
-              <div class="data-label">设定温度</div>
+              <div class="data-label">{{ t('ac.target_temp') }}</div>
               <div class="data-value">{{ targetTemp }} <span class="unit">℃</span></div>
               <div class="data-status">
-                <span class="status-tag connected">目标温度</span>
+                <span class="status-tag connected">{{ t('ac.target_temp_badge') }}</span>
               </div>
             </div>
             <div class="data-card">
-              <div class="data-label">运行模式</div>
+              <div class="data-label">{{ t('ac.mode') }}</div>
               <div class="data-value">{{ latestMode }}</div>
               <div class="data-status">
                 <span class="status-tag connected">{{ latestMode }}</span>
               </div>
             </div>
             <div class="data-card">
-              <div class="data-label">环境温度</div>
+              <div class="data-label">{{ t('ac.env_temp') }}</div>
               <div class="data-value">{{ envTemp }} <span class="unit">℃</span></div>
               <div class="data-status">
-                <span class="status-tag connected">实时</span>
+                <span class="status-tag connected">{{ t('th.status_normal') }}</span>
               </div>
             </div>
           </div>
 
           <!-- 远程控制 -->
           <div class="control-section">
-            <div class="control-title">远程控制</div>
+            <div class="control-title">{{ t('light.ctrl_title') }}</div>
             <div class="control-row">
               <button :class="['btn', acPower ? 'btn-success' : 'btn-default']" @click="togglePower">
-                {{ acPower ? '关机' : '开机' }}
+                {{ acPower ? t('ac.power_off') : t('ac.power_on') }}
               </button>
               <button :class="['btn', targetTemp === 24 ? 'btn-primary' : 'btn-default']" @click="setTemp(24)">24℃</button>
               <button :class="['btn', targetTemp === 26 ? 'btn-primary' : 'btn-default']" @click="setTemp(26)">26℃</button>
               <button :class="['btn', targetTemp === 28 ? 'btn-primary' : 'btn-default']" @click="setTemp(28)">28℃</button>
             </div>
             <div class="control-row">
-              <button :class="['btn', targetMode === '制冷' ? 'btn-primary' : 'btn-default']" @click="setMode('制冷')">制冷</button>
-              <button :class="['btn', targetMode === '制热' ? 'btn-primary' : 'btn-default']" @click="setMode('制热')">制热</button>
-              <button :class="['btn', targetMode === '除湿' ? 'btn-primary' : 'btn-default']" @click="setMode('除湿')">除湿</button>
-              <button :class="['btn', targetMode === '送风' ? 'btn-primary' : 'btn-default']" @click="setMode('送风')">送风</button>
+              <button :class="['btn', targetMode === t('ac.mode_cool') ? 'btn-primary' : 'btn-default']" @click="setMode(t('ac.mode_cool'))">{{ t('ac.mode_cool') }}</button>
+              <button :class="['btn', targetMode === t('ac.mode_heat') ? 'btn-primary' : 'btn-default']" @click="setMode(t('ac.mode_heat'))">{{ t('ac.mode_heat') }}</button>
+              <button :class="['btn', targetMode === t('ac.mode_dry') ? 'btn-primary' : 'btn-default']" @click="setMode(t('ac.mode_dry'))">{{ t('ac.mode_dry') }}</button>
+              <button :class="['btn', targetMode === t('ac.mode_fan') ? 'btn-primary' : 'btn-default']" @click="setMode(t('ac.mode_fan'))">{{ t('ac.mode_fan') }}</button>
             </div>
           </div>
 
           <div v-if="messages.length === 0" class="empty-state">
-            <p>暂无数据</p>
-            <p class="empty-hint">等待空调数据推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('common.wait_data') }}</p>
           </div>
         </div>
 
         <!-- 原始消息 -->
         <div v-if="activeTab === 'raw'" class="module-content">
           <div v-if="messages.length === 0" class="empty-state">
-            <p>暂无消息</p>
-            <p class="empty-hint">等待空调原始消息推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('tab.wait_raw') }}</p>
           </div>
           <div v-else class="message-list-scroll">
             <div class="message-timeline">
@@ -113,7 +113,7 @@
                 <div class="timeline-content">
                   <div class="timeline-time">{{ msg.timestamp }}</div>
                   <div class="message-card">
-                    <div class="message-meta"><span class="meta-item">序号: {{ index + 1 }}</span><span class="meta-item">模块: 空调</span></div>
+                    <div class="message-meta"><span class="meta-item">{{ t('msg.index') }}: {{ index + 1 }}</span><span class="meta-item">{{ t('msg.module') }}: {{ t('msg.module_ac') }}</span></div>
                     <pre class="message-body">{{ msg.payload }}</pre>
                   </div>
                 </div>
@@ -125,15 +125,15 @@
         <!-- 解析数据 -->
         <div v-if="activeTab === 'parsed'" class="module-content">
           <div v-if="displayMessages.length === 0" class="empty-state">
-            <p>暂无数据</p>
-            <p class="empty-hint">等待空调解析数据推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('tab.wait_parsed') }}</p>
           </div>
           <div v-else class="message-list-scroll">
             <table class="data-table">
-              <thead><tr><th>开关机</th><th>设定温度</th><th>运行模式</th><th>环境温度</th><th>时间</th></tr></thead>
+              <thead><tr><th>{{ t('ac.power') }}</th><th>{{ t('ac.target_temp') }}</th><th>{{ t('ac.mode') }}</th><th>{{ t('ac.env_temp') }}</th><th>{{ t('msg.time') }}</th></tr></thead>
               <tbody>
                 <tr v-for="item in displayMessages" :key="item._key">
-                  <td><span :class="['status-tag', item.power === '开机' ? 'connected' : 'disconnected']">{{ item.power }}</span></td>
+                  <td><span :class="['status-tag', item.power === t('ac.power_on') ? 'connected' : 'disconnected']">{{ item.power }}</span></td>
                   <td>{{ item.targetTemp }}</td>
                   <td>{{ item.mode }}</td>
                   <td>{{ item.envTemp }}</td>
@@ -146,19 +146,30 @@
       </div>
     `,
     setup() {
+      function t(key, params) { return window.I18N ? window.I18N.t(key, params) : key }
+
       const MODULE_ID = 'ac'
       const messages = Vue.ref([])
       const isConnected = Vue.ref(false)
       const activeTab = Vue.ref('home')
       const acPower = Vue.ref(false)
       const targetTemp = Vue.ref(26)
-      const targetMode = Vue.ref('制冷')
+      const targetMode = Vue.ref(t('ac.mode_cool'))
       let ws = null
+
+      const refreshBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '数据' : raw
+      })
+      const clearBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '历史数据' : raw
+      })
 
       function connectWebSocket() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         ws = new WebSocket(`${protocol}//${window.location.host}`);
-        ws.onopen = () => { console.log(`[${MODULE_ID}] WebSocket 已连接`); };
+        ws.onopen = () => { console.log(`[${MODULE_ID}] WebSocket connected`); };
         ws.onmessage = (event) => {
           try {
             const msg = JSON.parse(event.data);
@@ -172,22 +183,22 @@
             } else if (msg.type === 'cleared') {
               messages.value = [];
             }
-          } catch (e) { console.error(`[${MODULE_ID}] 消息解析失败:`, e); }
+          } catch (e) { console.error(`[${MODULE_ID}] Parse failed:`, e); }
         };
         ws.onclose = () => {
-          console.log(`[${MODULE_ID}] WebSocket 已断开，3秒后重连...`);
+          console.log(`[${MODULE_ID}] WebSocket disconnected, reconnecting in 3s...`);
           isConnected.value = false;
           setTimeout(connectWebSocket, 3000);
         };
-        ws.onerror = (err) => { console.error(`[${MODULE_ID}] WebSocket 错误:`, err); };
+        ws.onerror = (err) => { console.error(`[${MODULE_ID}] WebSocket error:`, err); };
       }
 
       Vue.onMounted(() => { connectWebSocket(); });
       Vue.onBeforeUnmount(() => { if (ws) { ws.close(); ws = null; } });
       const tabs = [
-        { id: 'home', label: '模块主页' },
-        { id: 'raw', label: '原始消息' },
-        { id: 'parsed', label: '解析数据' }
+        { id: 'home', label: t('tab.home') },
+        { id: 'raw', label: t('tab.raw') },
+        { id: 'parsed', label: t('tab.parsed') }
       ]
 
       function getLatest(field, def) {
@@ -210,12 +221,12 @@
       })
 
       function togglePower() { acPower.value = !acPower.value; console.log('Toggle AC power:', acPower.value) }
-      function setTemp(t) { targetTemp.value = t; console.log('Set temp:', t) }
+      function setTemp(t_val) { targetTemp.value = t_val; console.log('Set temp:', t_val) }
       function setMode(m) { targetMode.value = m; console.log('Set mode:', m) }
       function refreshData() { console.log('Refresh AC data') }
       function clearMessages() { messages.value = [] }
 
-      return { messages, isConnected, activeTab, tabs, acPower, targetTemp, targetMode, latestPower, latestMode, envTemp, displayMessages, togglePower, setTemp, setMode, refreshData, clearMessages }
+      return { t, messages, isConnected, activeTab, tabs, acPower, targetTemp, targetMode, latestPower, latestMode, envTemp, displayMessages, togglePower, setTemp, setMode, refreshData, clearMessages, refreshBtnLabel, clearBtnLabel }
     }
   }
   window.AcModule = AcModule

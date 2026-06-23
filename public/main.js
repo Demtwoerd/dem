@@ -17,13 +17,12 @@ const router = VueRouter.createRouter({
 // 路由守卫：检查登录状态
 // 1) 未登录访问任何业务页 -> 跳 /auth.html（独立登录页）
 // 2) 已登录 -> 正常访问
-// 兼容两套登录态字段：smarthome_token 与 auth_user
+// 登录态字段：smarthome_token / smarthome_username（由 auth.html 写入）
 router.beforeEach((to, from, next) => {
   try {
     const token = localStorage.getItem('smarthome_token')
-    const user = localStorage.getItem('auth_user')
-    const isLoggedIn = !!(token || user)
-    
+    const isLoggedIn = !!token
+
     if (isLoggedIn) {
       next()
     } else {

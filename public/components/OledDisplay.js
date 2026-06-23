@@ -5,8 +5,8 @@
         <div class="page-header-card">
           <div class="page-header">
             <div class="header-left">
-              <h2>OLED显示屏 控制详情</h2>
-              <p>控制OLED显示屏的页面切换与内容显示，支持远程更新显示数据</p>
+              <h2>{{ t('oled.title') }}</h2>
+              <p>{{ t('oled.subtitle') }}</p>
             </div>
             <div class="header-actions">
               <button @click="refreshData" class="btn btn-primary">
@@ -14,14 +14,14 @@
                   <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
                   <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                刷新数据
+                {{ refreshBtnLabel }}
               </button>
               <button @click="clearMessages" class="btn btn-warning">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <circle cx="12" cy="12" r="9"></circle>
                   <path d="M8 12h8" stroke-linecap="round"></path>
                 </svg>
-                清除历史数据
+                {{ clearBtnLabel }}
               </button>
             </div>
           </div>
@@ -30,13 +30,13 @@
         <div class="filter-card">
           <div class="filter-form">
             <div class="form-item">
-              <label>显示页面</label>
+              <label>{{ t('oled.display_page') }}</label>
               <select v-model="targetPage" class="filter-input">
-                <option value="主菜单">主菜单</option>
-                <option value="温湿度">温湿度</option>
-                <option value="光照">光照</option>
-                <option value="气体">气体</option>
-                <option value="人体红外">人体红外</option>
+                <option :value="t('oled.page_main')">{{ t('oled.page_main') }}</option>
+                <option :value="t('oled.page_temp')">{{ t('oled.page_temp') }}</option>
+                <option :value="t('oled.page_light')">{{ t('oled.page_light') }}</option>
+                <option :value="t('oled.page_gas')">{{ t('oled.page_gas') }}</option>
+                <option :value="t('oled.page_pir')">{{ t('oled.page_pir') }}</option>
               </select>
             </div>
             <div class="form-actions">
@@ -45,20 +45,20 @@
                   <rect x="4" y="4" width="16" height="16" rx="2"></rect>
                   <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                切换页面
+                {{ t('oled.switch_page') }}
               </button>
               <button class="btn btn-success" @click="turnOnScreen">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" fill-opacity="0.2"></rect>
                 </svg>
-                点亮屏幕
+                {{ t('oled.turn_on') }}
               </button>
               <button class="btn btn-danger" @click="turnOffScreen">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <rect x="4" y="4" width="16" height="16" rx="2"></rect>
                   <path d="M9 9l6 6M15 9l-6 6" stroke-linecap="round"></path>
                 </svg>
-                熄灭屏幕
+                {{ t('oled.turn_off') }}
               </button>
             </div>
           </div>
@@ -67,9 +67,9 @@
         <div class="status-card">
           <div class="status-row">
             <span :class="['status-tag', isConnected ? 'connected' : 'disconnected']">
-              {{ isConnected ? '已连接' : '未连接' }}
+              {{ isConnected ? t('common.connected') : t('common.disconnected') }}
             </span>
-            <span class="status-text">共 {{ messages.length }} 条数据记录</span>
+            <span class="status-text">{{ t('common.total_records', { n: messages.length }) }}</span>
           </div>
         </div>
 
@@ -87,16 +87,16 @@
               <rect x="16" y="18" width="32" height="28" rx="2" fill="url(#oledGrad)" fill-opacity="0.5"></rect>
               <path d="M22 26h20M22 32h16M22 38h20" stroke="#fff" stroke-width="1.5" opacity="0.8"></path>
             </svg>
-            <p>暂无数据</p>
-            <p class="empty-hint">等待 OLED 显示屏状态数据推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('common.wait_data') }}</p>
           </div>
 
           <table v-else class="data-table">
             <thead>
               <tr>
-                <th>显示页面</th>
-                <th>屏幕状态</th>
-                <th>时间</th>
+                <th>{{ t('oled.display_page') }}</th>
+                <th>{{ t('msg.status') }}</th>
+                <th>{{ t('msg.time') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -129,12 +129,23 @@
       </div>
     `,
     setup() {
+      function t(key, params) { return window.I18N ? window.I18N.t(key, params) : key }
+
       const messages = Vue.ref([])
       const isConnected = Vue.ref(false)
       const currentPage = Vue.ref(1)
       const pageSize = Vue.ref(10)
-      const targetPage = Vue.ref('主菜单')
+      const targetPage = Vue.ref(t('oled.page_main'))
       let ws = null
+
+      const refreshBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '数据' : raw
+      })
+      const clearBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '历史数据' : raw
+      })
 
       const totalPages = Vue.computed(function() {
         return Math.ceil(messages.value.length / pageSize.value) || 1
@@ -148,8 +159,8 @@
             const parsed = JSON.parse(msg.payload)
             return {
               page: parsed.page || '--',
-              screenOn: parsed.screen === '点亮' || parsed.screen === true || parsed.screenOn === true,
-              screenText: parsed.screen || (parsed.screenOn ? '点亮' : '熄灭'),
+              screenOn: parsed.screen === t('oled.screen_on') || parsed.screen === true || parsed.screenOn === true,
+              screenText: parsed.screen || (parsed.screenOn ? t('oled.screen_on') : t('oled.screen_off')),
               time: parsed.time || msg.timestamp,
               _key: msg.id
             }
@@ -157,7 +168,7 @@
             return {
               page: '--',
               screenOn: false,
-              screenText: '熄灭',
+              screenText: t('oled.screen_off'),
               time: msg.timestamp,
               _key: msg.id
             }
@@ -265,6 +276,7 @@
       })
 
       return {
+        t,
         messages,
         isConnected,
         currentPage,
@@ -275,7 +287,9 @@
         refreshData,
         switchPage,
         turnOnScreen,
-        turnOffScreen
+        turnOffScreen,
+        refreshBtnLabel,
+        clearBtnLabel
       }
     }
   }

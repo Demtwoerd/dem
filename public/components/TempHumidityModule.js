@@ -3,18 +3,18 @@
     template: `
       <div class="module-page">
         <div class="breadcrumb">
-          <a @click="$router.push('/')">首页</a>
+          <a @click="$router.push('/')">{{ t('crumb.home') }}</a>
           <span class="sep">/</span>
-          <a @click="$router.push('/device')">设备控制</a>
+          <a @click="$router.push('/device')">{{ t('crumb.device') }}</a>
           <span class="sep">/</span>
-          <span class="current">温湿度传感器</span>
+          <span class="current">{{ t('crumb.temp_humidity') }}</span>
         </div>
 
         <div class="page-header-card">
           <div class="page-header">
             <div class="header-left">
-              <h2>温湿度传感器</h2>
-              <p>通过 I2C 接口读取 AHT20 传感器数据，实时解析环境温湿度</p>
+              <h2>{{ t('th.title') }}</h2>
+              <p>{{ t('th.subtitle') }}</p>
             </div>
             <div class="header-actions">
               <button
@@ -25,17 +25,17 @@
                   <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
                   <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                刷新数据
+                {{ refreshBtnLabel }}
               </button>
               <button
                 @click="clearMessages"
                 class="btn btn-warning"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="9" stroke-linecap="round"></circle>
+                  <circle cx="12" cy="12" r="9"></circle>
                   <path d="M8 12h8" stroke-linecap="round"></path>
                 </svg>
-                清除历史数据
+                {{ clearBtnLabel }}
               </button>
             </div>
           </div>
@@ -44,9 +44,9 @@
         <div class="status-card">
           <div class="status-row">
             <span :class="['status-tag', isConnected ? 'connected' : 'disconnected']">
-              {{ isConnected ? '已连接' : '未连接' }}
+              {{ isConnected ? t('common.connected') : t('common.disconnected') }}
             </span>
-            <span class="status-text">共 {{ messages.length }} 条数据记录</span>
+            <span class="status-text">{{ t('common.total_records', { n: messages.length }) }}</span>
           </div>
         </div>
 
@@ -65,17 +65,17 @@
         <div v-if="activeTab === 'home'" class="module-content">
           <div class="data-cards">
             <div class="data-card">
-              <div class="data-label">温度</div>
+              <div class="data-label">{{ t('th.temperature') }}</div>
               <div class="data-value">{{ latestTemperature }} <span class="unit">℃</span></div>
               <div class="data-status">
-                <span :class="['status-tag', 'connected']">正常</span>
+                <span :class="['status-tag', 'connected']">{{ t('th.status_normal') }}</span>
               </div>
             </div>
             <div class="data-card">
-              <div class="data-label">湿度</div>
+              <div class="data-label">{{ t('th.humidity') }}</div>
               <div class="data-value">{{ latestHumidity }} <span class="unit">%RH</span></div>
               <div class="data-status">
-                <span :class="['status-tag', 'connected']">正常</span>
+                <span :class="['status-tag', 'connected']">{{ t('th.status_normal') }}</span>
               </div>
             </div>
           </div>
@@ -92,8 +92,8 @@
               <path d="M32 18v20c0 4-3 7-7 7s-7-3-7-7 3-7 7-7" fill="url(#thGrad)" fill-opacity="0.2" stroke="url(#thGrad)" stroke-width="2.5"></path>
               <circle cx="32" cy="32" r="3" fill="url(#thGrad)"></circle>
             </svg>
-            <p>暂无数据</p>
-            <p class="empty-hint">等待 AHT20 传感器数据推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('common.wait_data') }}</p>
           </div>
         </div>
 
@@ -113,8 +113,8 @@
               <circle cx="32" cy="31" r="2.5" fill="url(#rawGrad1)"></circle>
               <circle cx="38" cy="31" r="2.5" fill="url(#rawGrad1)"></circle>
             </svg>
-            <p>暂无消息</p>
-            <p class="empty-hint">等待温湿度传感器原始消息推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('tab.wait_raw') }}</p>
           </div>
 
           <div v-else class="message-list-scroll">
@@ -129,8 +129,8 @@
                   <div class="timeline-time">{{ msg.timestamp }}</div>
                   <div class="message-card">
                     <div class="message-meta">
-                      <span class="meta-item">序号: {{ index + 1 }}</span>
-                      <span class="meta-item">模块: 温湿度</span>
+                      <span class="meta-item">{{ t('msg.index') }}: {{ index + 1 }}</span>
+                      <span class="meta-item">{{ t('msg.module') }}: {{ t('msg.module_temp_humidity') }}</span>
                     </div>
                     <pre class="message-body">{{ msg.payload }}</pre>
                   </div>
@@ -155,18 +155,18 @@
               <line x1="24" y1="30" x2="40" y2="30" stroke="url(#parseGrad1)" stroke-width="2" stroke-linecap="round"></line>
               <line x1="24" y1="35" x2="40" y2="35" stroke="url(#parseGrad1)" stroke-width="2" stroke-linecap="round"></line>
             </svg>
-            <p>暂无数据</p>
-            <p class="empty-hint">等待温湿度传感器解析数据推送...</p>
+            <p>{{ t('common.no_data') }}</p>
+            <p class="empty-hint">{{ t('tab.wait_parsed') }}</p>
           </div>
 
           <div v-else class="message-list-scroll">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>温度</th>
-                  <th>湿度</th>
-                  <th>传感器状态</th>
-                  <th>时间</th>
+                  <th>{{ t('th.temperature') }}</th>
+                  <th>{{ t('th.humidity') }}</th>
+                  <th>{{ t('msg.status') }}</th>
+                  <th>{{ t('msg.time') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +174,7 @@
                   <td>{{ item.temperature }}</td>
                   <td>{{ item.humidity }}</td>
                   <td>
-                    <span :class="['status-tag', item.statusText === '正常' ? 'connected' : 'disconnected']">
+                    <span :class="['status-tag', item.statusText === t('th.status_normal') ? 'connected' : 'disconnected']">
                       {{ item.statusText }}
                     </span>
                   </td>
@@ -186,17 +186,28 @@
       </div>
     `,
     setup() {
+      function t(key, params) { return window.I18N ? window.I18N.t(key, params) : key }
+
       const MODULE_ID = 'temp-humidity'
       const messages = Vue.ref([])
       const isConnected = Vue.ref(false)
       const activeTab = Vue.ref('home')
       let ws = null
 
+      const refreshBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '数据' : raw
+      })
+      const clearBtnLabel = Vue.computed(() => {
+        const raw = t('common.loading')
+        return raw.indexOf('...') > 0 ? raw.split('...')[0] + '历史数据' : raw
+      })
+
       function connectWebSocket() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         ws = new WebSocket(`${protocol}//${window.location.host}`);
 
-        ws.onopen = () => { console.log(`[${MODULE_ID}] WebSocket 已连接`); };
+        ws.onopen = () => { console.log(`[${MODULE_ID}] WebSocket connected`); };
         ws.onmessage = (event) => {
           try {
             const msg = JSON.parse(event.data);
@@ -210,23 +221,23 @@
             } else if (msg.type === 'cleared') {
               messages.value = [];
             }
-          } catch (e) { console.error(`[${MODULE_ID}] 消息解析失败:`, e); }
+          } catch (e) { console.error(`[${MODULE_ID}] Parse failed:`, e); }
         };
         ws.onclose = () => {
-          console.log(`[${MODULE_ID}] WebSocket 已断开，3秒后重连...`);
+          console.log(`[${MODULE_ID}] WebSocket disconnected, reconnecting in 3s...`);
           isConnected.value = false;
           setTimeout(connectWebSocket, 3000);
         };
-        ws.onerror = (err) => { console.error(`[${MODULE_ID}] WebSocket 错误:`, err); };
+        ws.onerror = (err) => { console.error(`[${MODULE_ID}] WebSocket error:`, err); };
       }
 
       Vue.onMounted(() => { connectWebSocket(); });
       Vue.onBeforeUnmount(() => { if (ws) { ws.close(); ws = null; } });
 
       const tabs = [
-        { id: 'home', label: '模块主页' },
-        { id: 'raw', label: '原始消息' },
-        { id: 'parsed', label: '解析数据' }
+        { id: 'home', label: t('tab.home') },
+        { id: 'raw', label: t('tab.raw') },
+        { id: 'parsed', label: t('tab.parsed') }
       ]
 
       const latestTemperature = Vue.computed(function() {
@@ -260,7 +271,7 @@
             return {
               temperature: (tempVal !== undefined && tempVal !== '' ? Number(tempVal).toFixed(1) : '--') + ' ℃',
               humidity: (humVal !== undefined && humVal !== '' ? Number(humVal).toFixed(1) : '--') + ' %RH',
-              statusText: parsed.status || '正常',
+              statusText: parsed.status || t('th.status_normal'),
               time: parsed.time || msg.timestamp,
               _key: msg.id
             }
@@ -268,7 +279,7 @@
             return {
               temperature: '-- ℃',
               humidity: '-- %RH',
-              statusText: '异常',
+              statusText: t('common.unknown'),
               time: msg.timestamp,
               _key: msg.id
             }
@@ -285,6 +296,7 @@
       }
 
       return {
+        t,
         messages,
         isConnected,
         activeTab,
@@ -293,7 +305,9 @@
         latestHumidity,
         displayMessages,
         refreshData,
-        clearMessages
+        clearMessages,
+        refreshBtnText,
+        clearBtnText
       }
     }
   }

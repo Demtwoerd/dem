@@ -269,35 +269,24 @@ body::after {
   justify-content: space-between;
   align-items: center;
   height: 70px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 24px;
+  box-sizing: border-box;
 }
 
+/* 标题区域自适应 */
 .logo-section {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
-.logo-icon {
-  width: 44px;
-  height: 44px;
-  background: linear-gradient(145deg, rgba(177, 181, 224, 0.2) 0%, rgba(247, 184, 168, 0.2) 100%);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 15px rgba(142, 148, 210, 0.15);
-  transition: all 0.35s ease;
-}
-
-.logo-icon:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(142, 148, 210, 0.25);
-}
-
-.logo-icon svg {
-  width: 28px;
-  height: 28px;
-  color: #8E94D2;
+.title-group {
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .title-group h1 {
@@ -306,17 +295,17 @@ body::after {
   color: #5A5A7A;
   margin: 0;
   letter-spacing: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
-.title-group .subtitle {
-  font-size: 12px;
-  color: #9A9AB5;
-  margin: 2px 0 0;
-}
-
+/* 导航菜单自适应 */
 .nav-menu {
   display: flex;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .nav-item {
@@ -335,6 +324,284 @@ body::after {
   gap: 8px;
   position: relative;
   overflow: hidden;
+  white-space: nowrap;
+}
+
+/* 右侧用户区域 */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ========== 响应式调整 ========== */
+@media (max-width: 1200px) {
+  .title-group h1 {
+    font-size: 18px;
+  }
+  
+  .nav-item {
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .header-content {
+    height: auto;
+    padding: 12px 20px;
+    gap: 10px;
+  }
+  
+  .logo-section {
+    gap: 12px;
+  }
+  
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .logo-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  
+  .title-group h1 {
+    font-size: 16px;
+    letter-spacing: 0.5px;
+  }
+  
+  .title-group .subtitle {
+    font-size: 11px;
+  }
+  
+  .nav-menu {
+    gap: 6px;
+  }
+  
+  .nav-item {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+  
+  .header-right {
+    gap: 8px;
+  }
+  
+  .user-section {
+    padding: 5px 5px 5px 10px;
+    gap: 8px;
+  }
+  
+  .user-name {
+    font-size: 12px;
+    max-width: 60px;
+  }
+  
+  .logout-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  
+  .lang-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  
+  .lang-icon {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-content {
+    padding: 10px 16px;
+    gap: 8px;
+  }
+  
+  .logo-section {
+    gap: 10px;
+    order: 1;
+  }
+  
+  .title-group h1 {
+    font-size: 15px;
+    letter-spacing: 0.3px;
+  }
+  
+  .title-group .subtitle {
+    display: none;
+  }
+  
+  .nav-menu {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  
+  .nav-item {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 16px;
+  }
+  
+  .header-right {
+    order: 2;
+    gap: 6px;
+  }
+  
+  .user-section {
+    padding: 4px 4px 4px 8px;
+    gap: 6px;
+    border-radius: 20px;
+  }
+  
+  .user-icon {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .user-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .user-name {
+    display: none;
+  }
+  
+  .logout-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    border-radius: 14px;
+    white-space: nowrap;
+  }
+  
+  .lang-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    gap: 5px;
+    border-radius: 14px;
+    white-space: nowrap;
+  }
+  
+  .lang-icon {
+    width: 11px;
+    height: 11px;
+  }
+  
+  .lang-indicator {
+    width: 4px;
+    height: 4px;
+  }
+}
+
+@media (max-width: 576px) {
+  .header-content {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  
+  .logo-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  
+  .title-group h1 {
+    font-size: 14px;
+    letter-spacing: 0.2px;
+  }
+  
+  .nav-menu {
+    gap: 4px;
+    margin-top: 2px;
+  }
+  
+  .nav-item {
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 14px;
+  }
+  
+  .header-right {
+    gap: 4px;
+  }
+  
+  .user-section {
+    padding: 3px 3px 3px 6px;
+    gap: 4px;
+    border-radius: 18px;
+  }
+  
+  .user-icon {
+    width: 26px;
+    height: 26px;
+  }
+  
+  .user-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .logout-btn {
+    padding: 4px 8px;
+    font-size: 10px;
+    border-radius: 12px;
+  }
+  
+  .lang-btn {
+    padding: 4px 8px;
+    font-size: 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  
+  .lang-icon {
+    width: 10px;
+    height: 10px;
+  }
+  
+  .lang-indicator {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-content {
+    padding: 8px 10px;
+  }
+  
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  
+  .logo-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .title-group h1 {
+    font-size: 13px;
+  }
+  
+  .nav-item {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
 }
 
 .nav-item::before {
@@ -484,12 +751,79 @@ body::after {
   border-radius: 18px;
   cursor: pointer;
   transition: all 0.25s ease;
+  white-space: nowrap;
 }
 
 .logout-btn:hover {
   color: #F7B8A8;
   border-color: rgba(247, 184, 168, 0.35);
   background: rgba(247, 184, 168, 0.08);
+}
+
+/* ========== 语言切换按钮（美化版） ========== */
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  perspective: 1000px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(142, 148, 210, 0.25);
+  color: #8E94D2;
+  transition: all 0.25s ease;
+}
+
+.lang-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8E94D2;
+  transition: transform 0.25s ease, color 0.25s ease;
+  flex-shrink: 0;
+}
+
+.lang-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lang-label {
+  white-space: nowrap;
+}
+
+.lang-indicator {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #F7B8A8;
+  flex-shrink: 0;
+}
+
+.lang-btn:hover {
+  color: #F7B8A8;
+  border-color: rgba(247, 184, 168, 0.35);
+  background: rgba(247, 184, 168, 0.08);
+}
+
+.lang-btn:hover .lang-icon {
+  color: #F7B8A8;
+}
+
+.lang-btn:active {
+  transform: scale(0.97);
 }
 
 .time-label {
@@ -2227,7 +2561,7 @@ body::after {
   margin-bottom: 18px;
 }
 
-/* ���м */
+/* 面包屑 */
 .breadcrumb {
   display: flex;
   align-items: center;
@@ -2256,7 +2590,7 @@ body::after {
   font-weight: 500;
 }
 
-/* ��ǩҳ�л� */
+/* 设备详情页标签切换 */
 .tab-switcher {
   display: flex;
   gap: 8px;
@@ -2290,12 +2624,12 @@ body::after {
   box-shadow: 0 4px 16px rgba(142, 148, 210, 0.3);
 }
 
-/* ģ�������� */
+/* 模块内容区 */
 .module-content {
   min-height: 200px;
 }
 
-/* ���ݿ�Ƭ�� */
+/* 数据卡片区 */
 .data-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -2752,7 +3086,7 @@ button.btn:disabled {
   }
 }
 
-/* ��Ϣʱ������ʽ���� */
+/* 消息时间戳与元信息样式 */
 .meta-item {
   display: inline-block;
   padding: 4px 12px;
@@ -2775,7 +3109,7 @@ button.btn:disabled {
   line-height: 1.6;
 }
 
-/* �ƶ�����Ӧʽ */
+/* 移动端响应式 */
 @media (max-width: 768px) {
   .data-cards {
     grid-template-columns: 1fr;
@@ -4756,17 +5090,19 @@ button.btn:disabled {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  height: calc(100vh - 70px);
-  overflow: hidden;
+  height: auto;
+  min-height: calc(100vh - 70px);
+  overflow-y: auto;
+  overflow-x: hidden;
   box-sizing: border-box;
 }
 
-/* ---------- 2) �������������������û���ť���Ҷ��룬���׾��� ---------- */
+/* ---------- 2) 顶部导航栏：统一图标与右侧按钮的尺寸与间距，保持简洁 ---------- */
 .device-hub-page .app-header {
-  /* �̳�ȫ�֣������ﲻ�ٸ��ǣ��� header ���� sticky Ч�� */
+  /* 继承全局，这里不做额外覆盖，保持 header 原有 sticky 效果 */
 }
 
-/* ---------- 3) ҳ����⿨Ƭ������ + ˢ��/��հ�ť�Ӿ����飬���ͳһ ---------- */
+/* ---------- 3) 页面标题卡片：图标 + 标题/副标题按钮，间距统一 ---------- */
 .device-hub-page .page-header-card {
   margin: 0;
   padding: 16px 20px;
@@ -4777,7 +5113,7 @@ button.btn:disabled {
 }
 
 .device-hub-page .page-header-card::before {
-  /* ����ϸ�����ĸ߶� */
+  /* 顶部装饰条的高度 */
   height: 4px;
   background: linear-gradient(90deg, rgba(177, 181, 224, 0.55), rgba(196, 196, 232, 0.7), rgba(142, 148, 210, 0.45));
   opacity: 0.75;
@@ -4812,7 +5148,7 @@ button.btn:disabled {
   line-height: 1.5;
 }
 
-/* ������ť�����Ӿ��ۺϡ����ȼ�� */
+/* 右侧按钮区：操作按钮的尺寸、层级与交互 */
 .device-hub-page .header-actions {
   display: flex;
   align-items: center;
@@ -4835,7 +5171,7 @@ button.btn:disabled {
   height: 16px;
 }
 
-/* ---------- 4) ϵͳ״̬���������������������֣������������� ---------- */
+/* ---------- 4) 系统状态卡片：柔和渐变背景，圆角与阴影统一 ---------- */
 .device-hub-page .status-card {
   padding: 10px 20px;
   margin: 0;
@@ -4846,7 +5182,7 @@ button.btn:disabled {
 }
 
 .device-hub-page .status-card::before {
-  display: none; /* ȥ���ɰ�б�⣬���ּ�� */
+  display: none; /* 取消原有装饰条，保持简洁 */
 }
 
 .device-hub-page .status-row {
@@ -4881,26 +5217,27 @@ button.btn:disabled {
   letter-spacing: 0.3px;
 }
 
-/* ---------- 5) �豸��Ƭ����3 �й����ȿ������ж��롢ͳһ��� ---------- */
+/* ---------- 5) 设备卡片网格：3 列等宽布局，间距统一 ---------- */
 .device-hub-page .device-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
   padding: 0;
   margin: 0;
   flex: 1;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   align-content: start;
 }
 
-/* ÿ����Ƭͳһ�ڱ߾ࡢԲ������Ӱ���ߴ���ȫһ�� */
+/* 每个卡片统一的内边距、圆角、阴影与尺寸，保持一致且响应式 */
 .device-hub-page .device-grid .device-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 200px;
-  padding: 16px 18px 14px;
-  border-radius: 24px;
+  min-height: 180px;
+  padding: 14px 16px 12px;
+  border-radius: 20px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(248, 246, 242, 0.88));
   border: 1px solid rgba(184, 181, 224, 0.18);
   box-shadow:
@@ -4913,10 +5250,11 @@ button.btn:disabled {
   transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
   position: relative;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .device-hub-page .device-grid .device-card::before {
-  /* ������ͽ���ɫ�ָ��� */
+  /* 卡片顶部渐变装饰条 */
   content: '';
   position: absolute;
   top: 0;
@@ -4939,7 +5277,7 @@ button.btn:disabled {
     inset -2px 0 4px rgba(184, 181, 224, 0.1);
 }
 
-/* ���߿�Ƭ����΢�Ӿ����죬���ߴ���ȫͳһ */
+/* 离线卡片：微灰偏冷色调，尺寸保持统一 */
 .device-hub-page .device-grid .device-card.offline {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(240, 240, 248, 0.78));
   border-color: rgba(200, 200, 216, 0.22);
@@ -4949,7 +5287,7 @@ button.btn:disabled {
   background: linear-gradient(90deg, rgba(200, 200, 216, 0.3), rgba(180, 180, 200, 0.28));
 }
 
-/* ---------- 6) ��Ƭ�ڲ���ͼ�� + ���⡢������״̬������ť��ֱ���� ---------- */
+/* ---------- 6) 卡片内部：图标 + 标题、预览区、状态与按钮，垂直排列 ---------- */
 .device-hub-page .device-header {
   display: flex;
   align-items: center;
@@ -4996,7 +5334,7 @@ button.btn:disabled {
   line-height: 1.35;
 }
 
-/* ��������ͳһ�ڱ߾������� */
+/* 预览区统一内边距与圆角 */
 .device-hub-page .device-preview {
   padding: 10px 12px;
   border-radius: 12px;
@@ -5016,7 +5354,7 @@ button.btn:disabled {
   line-height: 1.6;
 }
 
-/* �ײ�״̬�� + ��ť�����˶��룬�ڲ�Ԫ�ش�ֱ���� */
+/* 底部状态栏 + 按钮：柔和配色，内部元素垂直居中 */
 .device-hub-page .device-footer {
   display: flex;
   align-items: center;
@@ -5070,7 +5408,7 @@ button.btn:disabled {
   box-shadow: 0 0 3px rgba(200, 200, 216, 0.35);
 }
 
-/* ����ģ�鰴ť��ͳһ�ߴ磬�Ӿ����� */
+/* 状态与按钮区统一尺寸、间距与阴影 */
 .device-hub-page .device-footer .btn {
   padding: 7px 12px;
   min-width: 100px;
@@ -5109,7 +5447,7 @@ button.btn:disabled {
   height: 15px;
 }
 
-/* ---------- 7) "��ܰС��"������Ƭ����������Ƭ�ߴ���ȫһ�� ---------- */
+/* ---------- 7) "功能卡片"动画卡片：柔和渐变背景，尺寸统一 ---------- */
 .device-hub-page .device-card-animation {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(248, 246, 242, 0.88));
   border: 1px solid rgba(177, 181, 224, 0.22);
@@ -5219,7 +5557,7 @@ button.btn:disabled {
   gap: 6px;
 }
 
-/* ---------- ����㶯����ͳһ���壬�����ظ��� ---------- */
+/* ---------- 状态点动画：统一配色，避免重复 ---------- */
 @keyframes pulse-dot {
   0%, 100% {
     transform: scale(1);
@@ -5268,13 +5606,13 @@ button.btn:disabled {
   }
 
   .device-hub-page .device-grid {
-    grid-template-columns: repeat(3, minmax(360px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
   }
 
   .device-hub-page .device-grid .device-card {
-    min-height: 260px;
-    padding: 22px 24px 20px;
+    min-height: 220px;
+    padding: 18px 20px 16px;
   }
 
   .device-hub-page .device-header {
@@ -5318,36 +5656,36 @@ button.btn:disabled {
   }
 }
 
-/* ---------- 8) ��Ӧʽ��С���Զ������������������벻ӵ�� ---------- */
+/* ---------- 8) 响应式小屏：自适应卡片网格，保证不拥挤 ---------- */
 @media (max-width: 1100px) {
   .device-hub-page {
-    padding: 24px 24px 40px;
-    gap: 20px;
+    padding: 20px 20px 32px;
+    gap: 16px;
+    height: auto;
+    min-height: calc(100vh - 70px);
   }
 
   .device-hub-page .device-grid {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 18px;
-  flex: 1;
-  overflow: hidden;
-  align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 
   .device-hub-page .device-grid .device-card {
-    min-height: 232px;
-    padding: 20px;
+    min-height: 200px;
+    padding: 14px 16px;
   }
 }
 
 @media (max-width: 720px) {
   .device-hub-page {
-    padding: 20px 16px 32px;
-    gap: 16px;
+    padding: 16px 12px 28px;
+    gap: 12px;
   }
 
   .device-hub-page .page-header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 12px;
   }
 
   .device-hub-page .header-actions {
@@ -5358,23 +5696,70 @@ button.btn:disabled {
   .device-hub-page .header-actions .btn {
     min-width: auto;
     flex: 1;
+    padding: 8px 14px;
+    font-size: 12px;
   }
 
   .device-hub-page .device-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  flex: 1;
-  overflow: hidden;
-  align-content: start;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .device-hub-page .device-grid .device-card {
-    min-height: 220px;
-    padding: 18px;
+    min-height: 180px;
+    padding: 12px 14px;
   }
 
   .device-hub-page .header-left h2 {
-    font-size: 19px;
+    font-size: 18px;
+  }
+
+  .device-hub-page .header-left p {
+    font-size: 12px;
+  }
+
+  .device-hub-page .status-card {
+    padding: 8px 14px;
+  }
+
+  .device-hub-page .device-header {
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .device-hub-page .device-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .device-hub-page .device-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .device-hub-page .device-header h3 {
+    font-size: 14px;
+  }
+
+  .device-hub-page .device-preview {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    min-height: 36px;
+  }
+
+  .device-hub-page .preview-text {
+    font-size: 12px;
+  }
+
+  .device-hub-page .device-footer .status-tag {
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+
+  .device-hub-page .device-footer .btn {
+    padding: 8px 14px;
+    font-size: 12px;
+    min-width: 80px;
   }
 }
 
