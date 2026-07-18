@@ -1,0 +1,540 @@
+[
+  {
+    "id": "1783489864892",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-08T05:51:04.892Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783489865405",
+    "text": "重复刚才的命令",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-08T05:51:05.405Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783489865916",
+    "text": "打开空调",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-08T05:51:05.916Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783489866427",
+    "text": "再一次",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-08T05:51:06.427Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783491212164",
+    "text": "我咳嗽了",
+    "intent": "health-care",
+    "module": "health",
+    "action": "cough",
+    "parameter": {
+      "suggestion": "suggest_drink_water"
+    },
+    "timestamp": "2026-07-08T06:13:32.164Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783491212477",
+    "text": "我累了",
+    "intent": "health-care",
+    "module": "health",
+    "action": "tired",
+    "parameter": {
+      "suggestion": "suggest_rest"
+    },
+    "timestamp": "2026-07-08T06:13:32.477Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783491212479",
+    "text": "我累了",
+    "intent": "health-care",
+    "module": "health",
+    "action": "tired",
+    "parameter": {
+      "suggestion": "suggest_rest"
+    },
+    "timestamp": "2026-07-08T06:13:32.479Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783491212787",
+    "text": "好冷啊",
+    "intent": "health-care",
+    "module": "health",
+    "action": "cold",
+    "parameter": {
+      "suggestion": "suggest_warm"
+    },
+    "timestamp": "2026-07-08T06:13:32.787Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783491212789",
+    "text": "好冷啊",
+    "intent": "health-care",
+    "module": "health",
+    "action": "cold",
+    "parameter": {
+      "suggestion": "suggest_warm"
+    },
+    "timestamp": "2026-07-08T06:13:32.789Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783491212791",
+    "text": "好冷啊",
+    "intent": "health-care",
+    "module": "health",
+    "action": "cold",
+    "parameter": {
+      "suggestion": "suggest_warm"
+    },
+    "timestamp": "2026-07-08T06:13:32.791Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783491212793",
+    "text": "好冷啊",
+    "intent": "health-care",
+    "module": "health",
+    "action": "cold",
+    "parameter": {
+      "suggestion": "suggest_warm"
+    },
+    "timestamp": "2026-07-08T06:13:32.793Z",
+    "username": "testuser"
+  },
+  {
+    "id": "1783494691289",
+    "text": "我好困",
+    "intent": "health-care",
+    "module": "health",
+    "action": "tired",
+    "parameter": {
+      "suggestion": "suggest_rest"
+    },
+    "timestamp": "2026-07-08T07:11:31.289Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783519490425",
+    "text": "咳嗽",
+    "intent": "health-care",
+    "module": "health",
+    "action": "cough",
+    "parameter": {
+      "suggestion": "suggest_drink_water"
+    },
+    "timestamp": "2026-07-08T14:04:50.425Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783520037687",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-08T14:13:57.687Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783520666851",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-08T14:24:26.851Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783521024355",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-08T14:30:24.355Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783521139644",
+    "text": "关门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "close",
+    "parameter": null,
+    "timestamp": "2026-07-08T14:32:19.644Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783522203750",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-08T14:50:03.750Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783523472476",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-08T15:11:12.476Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783523629371",
+    "text": "关门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "close",
+    "parameter": null,
+    "timestamp": "2026-07-08T15:13:49.371Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783645511816",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T01:05:11.816Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783645581484",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T01:06:21.484Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783647408810",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T01:36:48.810Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783647414795",
+    "text": "开门。嗯，开门。",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T01:36:54.795Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783648295273",
+    "text": "开门",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T01:51:35.273Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783652415527",
+    "text": "开门。",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T03:00:15.527Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783692860371",
+    "text": "开门。",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T14:14:20.371Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783692874092",
+    "text": "开门。",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-10T14:14:34.092Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783761995055",
+    "text": "开门。",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-11T09:26:35.055Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1783762012627",
+    "text": "开门。",
+    "intent": "door-control",
+    "module": "door",
+    "action": "open",
+    "parameter": null,
+    "timestamp": "2026-07-11T09:26:52.627Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784312833557",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:27:13.557Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784313202715",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:33:22.715Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784313212408",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:33:32.408Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784313443856",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:37:23.856Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784313612978",
+    "text": "开空调",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:40:12.978Z",
+    "username": "test"
+  },
+  {
+    "id": "1784313692393",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:41:32.393Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784313895120",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:44:55.120Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784313943002",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:45:43.002Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784314566410",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:56:06.410Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784314584729",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:56:24.729Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784314592213",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:56:32.213Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784314619408",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:56:59.408Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784314717107",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T18:58:37.107Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784314871473",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T19:01:11.473Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784315008908",
+    "text": "开空调",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T19:03:28.908Z",
+    "username": "test"
+  },
+  {
+    "id": "1784315114752",
+    "text": "开空调",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T19:05:14.752Z",
+    "username": "test"
+  },
+  {
+    "id": "1784315224775",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T19:07:04.775Z",
+    "username": "Lgd"
+  },
+  {
+    "id": "1784315494753",
+    "text": "开空调。",
+    "intent": "control",
+    "module": "ac",
+    "action": "send",
+    "parameter": {
+      "group": 0
+    },
+    "timestamp": "2026-07-17T19:11:34.753Z",
+    "username": "Lgd"
+  }
+]
