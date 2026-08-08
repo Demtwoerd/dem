@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mqtt = require('mqtt');
 const WebSocket = require('ws');
@@ -13,9 +14,9 @@ const { v20190614 } = require('tencentcloud-sdk-nodejs/tencentcloud/services/asr
 const { BasicCredential } = require('tencentcloud-sdk-nodejs/tencentcloud/common/credential');
 
 const TENCENT_CLOUD_CONFIG = {
-  SecretId: 'AKIDAGGAhCZjiT0IK8k8HCXfaHkyRgfS0Ifr',
-  SecretKey: '2rUu64oMlwsZ2GH4eyIPM6aqsfEXckeK',
-  Region: 'ap-guangzhou'
+  SecretId: process.env.TENCENT_SECRET_ID || '',
+  SecretKey: process.env.TENCENT_SECRET_KEY || '',
+  Region: process.env.TENCENT_REGION || 'ap-guangzhou'
 };
 
 const asrClient = TENCENT_CLOUD_CONFIG.SecretId && TENCENT_CLOUD_CONFIG.SecretKey
@@ -402,14 +403,187 @@ function getHealthCareReply(intent) {
 
 console.log('[语音识别] ✅ 语音识别模块已加载（GLM-ASR-Nano-2512）');
 
-const MQTT_HOST = '10.42.76.240';
-const MQTT_PORT = 1883;
-const MQTT_USER = 'lgd';
-const MQTT_PASS = '123456';
+/* ===================================================================
+ * 语音意图处理公共函数
+ * voice-test 和 voice 两个分支共用此逻辑，消除重复代码
+ * 入参：
+ *   - ws: WebSocket 连接实例（用于回传消息）
+ *   - text: 已识别的文本
+ *   - username: 当前用户名
+ * =================================================================== */
+function processVoiceIntent(ws, text, username) {
+  const intent = parseIntentWithContext(text, username);
+  console.log(`[意图解析] 🧠 解析结果:`, intent);
+
+  if (intent.intent) {
+    addCommandToHistory(username, text, intent);
+    console.log(`[命令记忆] 💾 已保存命令: "${text}"`);
+
+    if (intent.intent === 'door-control') {
+      const doorTopic = 'door/access/event';
+      const doorPayload = `{"cmd": "${intent.action}", "value": ""}`;
+
+      ws.send(JSON.stringify({
+        type: 'voice-result',
+        status: 'sending',
+        text: text,
+        intent: intent,
+        message: intent.action === 'open' ? '正在发送开门命令...' : '正在发送关门命令...'
+      }));
+
+      addPendingCommand(ws, intent, text);
+
+      mqttPublisher.publish(doorTopic, doorPayload, { qos: 1 }, (err) => {
+        if (err) {
+          console.error('[语音控制] ❌ 门禁命令发送失败:', err.message);
+          ws.send(JSON.stringify({
+            type: 'voice-result',
+            status: 'error',
+            text: text,
+            intent: intent,
+            message: '连接失败: ' + err.message
+          }));
+        } else {
+          console.log(`[语音控制] ✅ 门禁命令已发送: ${intent.action}`);
+
+          const stateChangeMsg = {
+            type: 'state-change',
+            source: 'voice',
+            timestamp: Date.now(),
+            data: {
+              door: {
+                open: intent.action === 'open'
+              }
+            }
+          };
+          broadcastStateChange(stateChangeMsg);
+        }
+      });
+    } else if (intent.intent === 'control') {
+      ws.send(JSON.stringify({
+        type: 'voice-result',
+        status: 'sending',
+        text: text,
+        intent: intent,
+        message: `正在发送${intent.module}命令...`
+      }));
+
+      addPendingCommand(ws, intent, text);
+
+      // 处理命令成功的状态更新（保留前端状态通知逻辑）
+      const handleCommandSuccess = () => {
+        console.log(`[语音控制] ✅ ${intent.module}命令已处理: ${intent.action}`);
+
+        if (intent.module === 'light') {
+          const stateChangeMsg = {
+            type: 'state-change',
+            source: 'voice',
+            timestamp: Date.now(),
+            data: {
+              light: {
+                on: intent.action === 'turnOn' || intent.action === 'on'
+              }
+            }
+          };
+          broadcastStateChange(stateChangeMsg);
+        }
+      };
+
+      // 空调命令：立即更新状态（我说开就开，不等硬件响应）
+      if (intent.module === 'ac') {
+        const acOn = intent.powerTarget === 'off' ? false : true;
+        const stateChangeMsg = {
+          type: 'state-change',
+          source: 'voice',
+          timestamp: Date.now(),
+          data: {
+            ac: {
+              on: acOn
+            }
+          }
+        };
+        broadcastStateChange(stateChangeMsg);
+
+        const acTopic = 'aircon/status/report';
+        const acPayload = JSON.stringify({
+          cmd: intent.action,
+          value: String(intent.parameter.group)
+        });
+        mqttPublisher.publish(acTopic, acPayload, { qos: 1 }, (err) => {
+          if (err) {
+            console.error(`[语音控制] ❌ ${intent.module}命令发布失败:`, err.message);
+          }
+        });
+
+        handleCommandSuccess();
+      } else {
+        handleCommandSuccess();
+      }
+    } else if (intent.intent === 'health-care') {
+      const reply = getHealthCareReply(intent);
+      ws.send(JSON.stringify({
+        type: 'voice-result',
+        success: true,
+        text: text,
+        intent: intent,
+        healthReply: reply
+      }));
+      console.log(`[健康关怀] 💝 ${reply}`);
+    } else if (intent.intent === 'mode') {
+      console.log(`[语音控制] ℹ️ ${intent.mode}模式命令无需单独 MQTT 发布`);
+
+      ws.send(JSON.stringify({
+        type: 'voice-result',
+        status: 'sending',
+        text: text,
+        intent: intent,
+        message: `正在执行${intent.mode}模式...`
+      }));
+
+      addPendingCommand(ws, intent, text);
+
+      console.log(`[语音控制] ✅ ${intent.mode}模式已执行`);
+
+      const stateChangeMsg = {
+        type: 'state-change',
+        source: 'voice',
+        timestamp: Date.now(),
+        data: {
+          scene: {
+            mode: intent.mode,
+            status: 'active'
+          }
+        }
+      };
+      broadcastStateChange(stateChangeMsg);
+
+      ws.send(JSON.stringify({
+        type: 'voice-result',
+        status: 'success',
+        text: text,
+        intent: intent,
+        message: `${intent.mode}模式执行完成`
+      }));
+    }
+  } else {
+    ws.send(JSON.stringify({
+      type: 'voice-result',
+      success: true,
+      text: text,
+      intent: intent,
+      message: `已识别: "${text}"，但未匹配到指令`
+    }));
+  }
+}
+
+const MQTT_HOST = process.env.MQTT_HOST || '10.42.76.240';
+const MQTT_PORT = Number(process.env.MQTT_PORT) || 1883;
+const MQTT_USER = process.env.MQTT_USER || 'lgd';
+const MQTT_PASS = process.env.MQTT_PASS || '';
 const MQTT_TOPIC = 'class/iot26/checkin';
 // 用于发送控制命令的用户（lgd2 有 publish door/access/event 权限）
-const MQTT_PUBLISHER_USER = 'lgd2';
-const MQTT_PUBLISHER_PASS = '123456';
+const MQTT_PUBLISHER_USER = process.env.MQTT_PUBLISHER_USER || 'lgd2';
+const MQTT_PUBLISHER_PASS = process.env.MQTT_PUBLISHER_PASS || '';
 
 // 给每个连接一个独立、稳定的 clientId，避免两个连接共用 username 时被 EMQX 互踢或会话冲突
 const MQTT_CLIENT_ID_SUB = `node_sub_${MQTT_USER}_${Date.now()}`;
@@ -660,7 +834,7 @@ function parseIntentWithContext(text, username) {
   return parseIntent(text);
 }
 
-const commandHistory = [];
+let commandHistory = [];
 loadCommandHistory();
 
 function saveUsers() {
@@ -875,7 +1049,7 @@ wss.on('connection', (ws) => {
           return;
         }
       } else {
-        // 非加密消息：允许部分操作（如 refresh、语音识别），但门禁控制等敏感操作必须加密
+        // 非加密消息：门禁控制等敏感操作必须加密
         if (rawMsg.type === 'door-control' || rawMsg.type === 'command' || rawMsg.type === 'light-control') {
           ws.send(JSON.stringify({
             type: 'error',
@@ -884,6 +1058,29 @@ wss.on('connection', (ws) => {
           console.warn(`[WebSocket] ⚠️ 拦截未加密敏感操作: ${rawMsg.type}`);
           return;
         }
+        // 需要登录的敏感操作：voice-test/voice/mode/clear 必须携带有效 token
+        if (rawMsg.type === 'voice-test' || rawMsg.type === 'voice' || rawMsg.type === 'mode' || rawMsg.type === 'clear') {
+          const token = rawMsg.token;
+          if (!token) {
+            ws.send(JSON.stringify({
+              type: 'error',
+              message: '该操作需要登录后才能使用，请先登录'
+            }));
+            console.warn(`[WebSocket] ⚠️ 拦截未登录敏感操作: ${rawMsg.type}`);
+            return;
+          }
+          const authSession = findSessionByToken(token);
+          if (!authSession) {
+            ws.send(JSON.stringify({
+              type: 'error',
+              message: '会话无效或已过期，请重新登录'
+            }));
+            console.warn(`[WebSocket] ⚠️ 拦截无效token敏感操作: ${rawMsg.type}`);
+            return;
+          }
+          // token有效，将服务端验证过的username注入消息（防止伪造身份）
+          rawMsg.username = authSession.username;
+        }
       }
 
       if (msg.type === 'voice-test') {
@@ -891,10 +1088,9 @@ wss.on('connection', (ws) => {
           const text = msg.text;
           const username = msg.username || 'guest';
           console.log(`[语音测试] 🧪 测试文本: "${text}" (用户: ${username})`);
-          
+
+          // 先发送识别结果（保留原行为：voice-test 立即回传识别状态）
           const intent = parseIntentWithContext(text, username);
-          console.log(`[意图解析] 🧠 解析结果:`, intent);
-          
           ws.send(JSON.stringify({
             type: 'voice-result',
             success: true,
@@ -902,175 +1098,9 @@ wss.on('connection', (ws) => {
             intent: intent
           }));
 
+          // 仅当有意图时才进入处理流程（避免与 processVoiceIntent 内部的"未匹配"消息重复）
           if (intent.intent) {
-            addCommandToHistory(username, text, intent);
-            console.log(`[命令记忆] 💾 已保存命令: "${text}"`);
-            
-            if (intent.intent === 'door-control') {
-              const doorTopic = 'door/access/event';
-              const doorPayload = `{"cmd": "${intent.action}", "value": ""}`;
-              
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'sending',
-                text: text,
-                intent: intent,
-                message: intent.action === 'open' ? '正在发送开门命令...' : '正在发送关门命令...'
-              }));
-              
-              addPendingCommand(ws, intent, text);
-              
-              mqttPublisher.publish(doorTopic, doorPayload, { qos: 1 }, (err) => {
-                if (err) {
-                  console.error('[语音控制] ❌ 门禁命令发送失败:', err.message);
-                  ws.send(JSON.stringify({
-                    type: 'voice-result',
-                    status: 'error',
-                    text: text,
-                    intent: intent,
-                    message: '连接失败: ' + err.message
-                  }));
-                } else {
-                  console.log(`[语音控制] ✅ 门禁命令已发送: ${intent.action}`);
-                  
-                  const stateChangeMsg = {
-                    type: 'state-change',
-                    source: 'voice',
-                    timestamp: Date.now(),
-                    data: {
-                      door: {
-                        open: intent.action === 'open'
-                      }
-                    }
-                  };
-                  broadcastStateChange(stateChangeMsg);
-                }
-              });
-            } else if (intent.intent === 'control') {
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'sending',
-                text: text,
-                intent: intent,
-                message: `正在发送${intent.module}命令...`
-              }));
-              
-              addPendingCommand(ws, intent, text);
-              
-              // 处理命令成功的状态更新（保留前端状态通知逻辑）
-              const handleCommandSuccess = () => {
-                console.log(`[语音控制] ✅ ${intent.module}命令已处理: ${intent.action}`);
-                
-                if (intent.module === 'light') {
-                  const stateChangeMsg = {
-                    type: 'state-change',
-                    source: 'voice',
-                    timestamp: Date.now(),
-                    data: {
-                      light: {
-                        on: intent.action === 'turnOn' || intent.action === 'on'
-                      }
-                    }
-                  };
-                  broadcastStateChange(stateChangeMsg);
-                }
-              };
-              
-              // 空调命令：立即更新状态（我说开就开，不等硬件响应）
-              if (intent.module === 'ac') {
-                // 根据 powerTarget 判断空调开关状态：
-                // - powerTarget === 'on'  → 开（用户说"开空调"）
-                // - powerTarget === 'off' → 关（用户说"关空调"）
-                // - 无 powerTarget（制冷/制热/调温等）→ 默认开
-                const acOn = intent.powerTarget === 'off' ? false : true;
-                const stateChangeMsg = {
-                  type: 'state-change',
-                  source: 'voice',
-                  timestamp: Date.now(),
-                  data: {
-                    ac: {
-                      on: acOn
-                    }
-                  }
-                };
-                broadcastStateChange(stateChangeMsg);
-                
-                // 发布 MQTT 命令（不等待结果）
-                const acTopic = 'aircon/status/report';
-                const acPayload = JSON.stringify({
-                  cmd: intent.action,
-                  value: String(intent.parameter.group)
-                });
-                mqttPublisher.publish(acTopic, acPayload, { qos: 1 }, (err) => {
-                  if (err) {
-                    console.error(`[语音控制] ❌ ${intent.module}命令发布失败:`, err.message);
-                    // MQTT 发布失败也不回滚状态（我说开就开）
-                  }
-                });
-                
-                // 立即返回成功（不等硬件响应）
-                handleCommandSuccess();
-              } else {
-                // 灯光、燃气等模块不需要 MQTT 发布，直接处理成功
-                handleCommandSuccess();
-              }
-            } else if (intent.intent === 'health-care') {
-              const reply = getHealthCareReply(intent);
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                success: true,
-                text: text,
-                intent: intent,
-                healthReply: reply
-              }));
-              console.log(`[健康关怀] 💝 ${reply}`);
-            } else if (intent.intent === 'mode') {
-              // 场景模式：根据 EMQX 权限配置移除单独的 MQTT 发布
-              // 场景模式的实际设备控制由前端通过独立的命令通道（如空调走 aircon/status/report）触发
-              console.log(`[语音控制] ℹ️ ${intent.mode}模式命令无需单独 MQTT 发布`);
-              
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'sending',
-                text: text,
-                intent: intent,
-                message: `正在执行${intent.mode}模式...`
-              }));
-              
-              addPendingCommand(ws, intent, text);
-              
-              // 直接更新场景模式状态（无需 MQTT 发布）
-              console.log(`[语音控制] ✅ ${intent.mode}模式已执行`);
-              
-              const stateChangeMsg = {
-                type: 'state-change',
-                source: 'voice',
-                timestamp: Date.now(),
-                data: {
-                  scene: {
-                    mode: intent.mode,
-                    status: 'active'
-                  }
-                }
-              };
-              broadcastStateChange(stateChangeMsg);
-              
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'success',
-                text: text,
-                intent: intent,
-                message: `${intent.mode}模式执行完成`
-              }));
-            }
-          } else {
-            ws.send(JSON.stringify({
-              type: 'voice-result',
-              success: true,
-              text: text,
-              intent: intent,
-              message: `已识别: "${text}"，但未匹配到指令`
-            }));
+            processVoiceIntent(ws, text, username);
           }
         } catch (e) {
           console.error('[语音测试] ❌ 失败:', e.message);
@@ -1088,183 +1118,11 @@ wss.on('connection', (ws) => {
           const audioData = Buffer.from(msg.audio, 'base64');
           const username = msg.username || 'guest';
           console.log(`[语音识别] 🎤 收到语音数据，大小: ${audioData.length} bytes (用户: ${username})`);
-          
+
           const text = await transcribeAudio(audioData);
           console.log(`[语音识别] ✅ 识别结果: "${text}"`);
-          
-          const intent = parseIntentWithContext(text, username);
-          console.log(`[意图解析] 🧠 解析结果:`, intent);
-          
-          if (intent.intent) {
-            addCommandToHistory(username, text, intent);
-            console.log(`[命令记忆] 💾 已保存命令: "${text}"`);
-            
-            if (intent.intent === 'door-control') {
-              const doorTopic = 'door/access/event';
-              const doorPayload = `{"cmd": "${intent.action}", "value": ""}`;
-              
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'sending',
-                text: text,
-                intent: intent,
-                message: intent.action === 'open' ? '正在发送开门命令...' : '正在发送关门命令...'
-              }));
-              
-              addPendingCommand(ws, intent, text);
-              
-              mqttPublisher.publish(doorTopic, doorPayload, { qos: 1 }, (err) => {
-                if (err) {
-                  console.error('[语音控制] ❌ 门禁命令发送失败:', err.message);
-                  ws.send(JSON.stringify({
-                    type: 'voice-result',
-                    status: 'error',
-                    text: text,
-                    intent: intent,
-                    message: '连接失败: ' + err.message
-                  }));
-                } else {
-                  console.log(`[语音控制] ✅ 门禁命令已发送: ${intent.action}`);
-                  
-                  const stateChangeMsg = {
-                    type: 'state-change',
-                    source: 'voice',
-                    timestamp: Date.now(),
-                    data: {
-                      door: {
-                        open: intent.action === 'open'
-                      }
-                    }
-                  };
-                  broadcastStateChange(stateChangeMsg);
-                }
-              });
-            } else if (intent.intent === 'control') {
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'sending',
-                text: text,
-                intent: intent,
-                message: `正在发送${intent.module}命令...`
-              }));
-              
-              addPendingCommand(ws, intent, text);
-              
-              // 处理命令成功的状态更新（保留前端状态通知逻辑）
-              const handleCommandSuccess = () => {
-                console.log(`[语音控制] ✅ ${intent.module}命令已处理: ${intent.action}`);
-                
-                if (intent.module === 'light') {
-                  const stateChangeMsg = {
-                    type: 'state-change',
-                    source: 'voice',
-                    timestamp: Date.now(),
-                    data: {
-                      light: {
-                        on: intent.action === 'turnOn' || intent.action === 'on'
-                      }
-                    }
-                  };
-                  broadcastStateChange(stateChangeMsg);
-                }
-              };
-              
-              // 空调命令：立即更新状态（我说开就开，不等硬件响应）
-              if (intent.module === 'ac') {
-                // 根据 powerTarget 判断空调开关状态：
-                // - powerTarget === 'on'  → 开（用户说"开空调"）
-                // - powerTarget === 'off' → 关（用户说"关空调"）
-                // - 无 powerTarget（制冷/制热/调温等）→ 默认开
-                const acOn = intent.powerTarget === 'off' ? false : true;
-                const stateChangeMsg = {
-                  type: 'state-change',
-                  source: 'voice',
-                  timestamp: Date.now(),
-                  data: {
-                    ac: {
-                      on: acOn
-                    }
-                  }
-                };
-                broadcastStateChange(stateChangeMsg);
-                
-                // 发布 MQTT 命令（不等待结果）
-                const acTopic = 'aircon/status/report';
-                const acPayload = JSON.stringify({
-                  cmd: intent.action,
-                  value: String(intent.parameter.group)
-                });
-                mqttPublisher.publish(acTopic, acPayload, { qos: 1 }, (err) => {
-                  if (err) {
-                    console.error(`[语音控制] ❌ ${intent.module}命令发布失败:`, err.message);
-                    // MQTT 发布失败也不回滚状态（我说开就开）
-                  }
-                });
-                
-                // 立即返回成功（不等硬件响应）
-                handleCommandSuccess();
-              } else {
-                // 灯光、燃气等模块不需要 MQTT 发布，直接处理成功
-                handleCommandSuccess();
-              }
-            } else if (intent.intent === 'health-care') {
-              const reply = getHealthCareReply(intent);
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                success: true,
-                text: text,
-                intent: intent,
-                healthReply: reply
-              }));
-              console.log(`[健康关怀] 💝 ${reply}`);
-            } else if (intent.intent === 'mode') {
-              // 场景模式：根据 EMQX 权限配置移除单独的 MQTT 发布
-              // 场景模式的实际设备控制由前端通过独立的命令通道（如空调走 aircon/status/report）触发
-              console.log(`[语音控制] ℹ️ ${intent.mode}模式命令无需单独 MQTT 发布`);
-              
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'sending',
-                text: text,
-                intent: intent,
-                message: `正在执行${intent.mode}模式...`
-              }));
-              
-              addPendingCommand(ws, intent, text);
-              
-              // 直接更新场景模式状态（无需 MQTT 发布）
-              console.log(`[语音控制] ✅ ${intent.mode}模式已执行`);
-              
-              const stateChangeMsg = {
-                type: 'state-change',
-                source: 'voice',
-                timestamp: Date.now(),
-                data: {
-                  scene: {
-                    mode: intent.mode,
-                    status: 'active'
-                  }
-                }
-              };
-              broadcastStateChange(stateChangeMsg);
-              
-              ws.send(JSON.stringify({
-                type: 'voice-result',
-                status: 'success',
-                text: text,
-                intent: intent,
-                message: `${intent.mode}模式执行完成`
-              }));
-            }
-          } else {
-            ws.send(JSON.stringify({
-              type: 'voice-result',
-              success: true,
-              text: text,
-              intent: intent,
-              message: `已识别: "${text}"，但未匹配到指令`
-            }));
-          }
+
+          processVoiceIntent(ws, text, username);
         } catch (e) {
           console.error('[语音识别] ❌ 失败:', e.message);
           ws.send(JSON.stringify({
@@ -1830,6 +1688,34 @@ app.use(express.json()); // 支持解析 JSON 请求体（登录/注册 API 需�
 app.use(express.static(path.join(__dirname, 'public')));
 
 /* ===================================================================
+ * HTTP API 鉴权中间件
+ * 从请求头 Authorization: Bearer xxx 或查询参数 token=xxx 获取 token
+ * 验证 token 有效性，无效则返回 401
+ * =================================================================== */
+function requireAuth(req, res, next) {
+  let token = null;
+  // 优先从 Authorization 请求头获取
+  const authHeader = req.headers['authorization'];
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.substring(7);
+  }
+  // 回退到查询参数
+  if (!token && req.query && req.query.token) {
+    token = req.query.token;
+  }
+  if (!token) {
+    return res.status(401).json({ success: false, message: '未提供认证令牌，请先登录' });
+  }
+  const session = findSessionByToken(token);
+  if (!session) {
+    return res.status(401).json({ success: false, message: '会话无效或已过期，请重新登录' });
+  }
+  // 将验证过的用户名注入 req 供后续使用
+  req.username = session.username;
+  next();
+}
+
+/* ===================================================================
  * 登录/注册 API —— 密码已在前端做过一次 SHA-256 哈希
  * 服务端再做一次双重哈希后存储与比对
  * =================================================================== */
@@ -1925,11 +1811,11 @@ app.get('/api/auth/session', (req, res) => {
   });
 });
 
-app.get('/api/messages', (req, res) => {
+app.get('/api/messages', requireAuth, (req, res) => {
   res.json(messages);
 });
 
-app.delete('/api/messages', (req, res) => {
+app.delete('/api/messages', requireAuth, (req, res) => {
   messages.length = 0;
   wss.clients.forEach((client) => {
     if (client.readyState === WebSocket.OPEN) {
@@ -1939,7 +1825,7 @@ app.delete('/api/messages', (req, res) => {
   res.json({ success: true });
 });
 
-app.get('/api/voice/history', (req, res) => {
+app.get('/api/voice/history', requireAuth, (req, res) => {
   const { username, limit } = req.query;
   const history = getCommandHistory(username || 'guest', parseInt(limit) || 20);
   res.json({ success: true, data: history });
@@ -1949,6 +1835,8 @@ app.get('/api/voice/history', (req, res) => {
 // 用途：从服务端用 lgd2 身份向 door/access/event 主题发布一条仿真开门消息，
 // 验证"Broker -> mqttPublisher -> handleMqttMessage -> WebSocket -> 前端"整条链路。
 // 使用：浏览器直接访问 http://localhost:3000/api/debug/fake-checkin
+// 安全：受环境变量 ENABLE_DEBUG_API 控制，默认关闭，生产环境不会注册此接口
+if (process.env.ENABLE_DEBUG_API === 'true') {
 app.get('/api/debug/fake-checkin', (req, res) => {
   const fakePayload = {
     time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
@@ -1974,6 +1862,7 @@ app.get('/api/debug/fake-checkin', (req, res) => {
     }
   });
 });
+} // end if (ENABLE_DEBUG_API)
 
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));

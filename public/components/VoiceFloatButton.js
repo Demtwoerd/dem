@@ -148,11 +148,11 @@ const VoiceFloatButton = Vue.defineComponent({
       mediaRecorder: null,
       audioChunks: [],
       ws: null,
-      dragOffsetX: 0,
-      dragOffsetY: 0,
       isDragging: false,
       btnRef: null,
-      messageListener: null
+      messageListener: null,
+      closeTimer: null,
+      dragHandlers: null
     }
   },
   mounted() {
@@ -166,9 +166,22 @@ const VoiceFloatButton = Vue.defineComponent({
     if (this.mediaRecorder) {
       this.mediaRecorder.stop()
     }
+    if (this.closeTimer) {
+      clearTimeout(this.closeTimer)
+      this.closeTimer = null
+    }
     if (this.messageListener && window.webSocketService) {
       window.webSocketService.off('message', this.messageListener)
       console.log('[语音按钮] WebSocket 监听器已注销')
+    }
+    // 清理 setupDrag 添加的监听器
+    if (this.dragHandlers) {
+      const btn = document.querySelector('.voice-float-btn')
+      if (btn) {
+        btn.removeEventListener('mousedown', this.dragHandlers.mouseDown)
+        btn.removeEventListener('touchstart', this.dragHandlers.touchStart)
+      }
+      this.dragHandlers = null
     }
   },
   methods: {
@@ -188,8 +201,12 @@ const VoiceFloatButton = Vue.defineComponent({
       const btn = document.querySelector('.voice-float-btn')
       if (!btn) return
       
-      btn.addEventListener('mousedown', this.onMouseDownNative)
-      btn.addEventListener('touchstart', this.onTouchStartNative, { passive: false })
+      this.dragHandlers = {
+        mouseDown: this.onMouseDownNative,
+        touchStart: this.onTouchStartNative
+      }
+      btn.addEventListener('mousedown', this.dragHandlers.mouseDown)
+      btn.addEventListener('touchstart', this.dragHandlers.touchStart, { passive: false })
     },
     
     onMouseDownNative(e) {
@@ -315,77 +332,6 @@ const VoiceFloatButton = Vue.defineComponent({
       panel.style.top = panelY + 'px'
       panel.style.right = 'auto'
       panel.style.bottom = 'auto'
-    },
-    
-    startDrag(e) {
-      const btn = e.currentTarget
-      const rect = btn.getBoundingClientRect()
-      
-      btn.style.right = 'auto'
-      btn.style.bottom = 'auto'
-      btn.style.left = rect.left + 'px'
-      btn.style.top = rect.top + 'px'
-      
-      this.dragOffsetX = e.clientX - rect.left
-      this.dragOffsetY = e.clientY - rect.top
-      
-      document.addEventListener('mousemove', this.onDrag)
-      document.addEventListener('mouseup', this.stopDrag)
-    },
-    
-    handleTouchStart(e) {
-      const touch = e.touches[0]
-      const btn = e.currentTarget
-      const rect = btn.getBoundingClientRect()
-      
-      btn.style.right = 'auto'
-      btn.style.bottom = 'auto'
-      btn.style.left = rect.left + 'px'
-      btn.style.top = rect.top + 'px'
-      
-      this.dragOffsetX = touch.clientX - rect.left
-      this.dragOffsetY = touch.clientY - rect.top
-      
-      document.addEventListener('touchmove', this.onTouchDrag, { passive: false })
-      document.addEventListener('touchend', this.stopDrag)
-    },
-    
-    onDrag(e) {
-      this.isDragging = true
-      let x = e.clientX - this.dragOffsetX
-      let y = e.clientY - this.dragOffsetY
-      this.updatePosition(x, y)
-    },
-    
-    onTouchDrag(e) {
-      e.preventDefault()
-      this.isDragging = true
-      const touch = e.touches[0]
-      let x = touch.clientX - this.dragOffsetX
-      let y = touch.clientY - this.dragOffsetY
-      this.updatePosition(x, y)
-    },
-    
-    updatePosition(x, y) {
-      const btnWidth = 64
-      const btnHeight = 64
-      
-      x = Math.max(16, Math.min(window.innerWidth - btnWidth - 16, x))
-      y = Math.max(16, Math.min(window.innerHeight - btnHeight - 16, y))
-      
-      const btn = document.querySelector('.voice-float-btn')
-      if (btn) {
-        btn.style.left = x + 'px'
-        btn.style.top = y + 'px'
-      }
-    },
-    
-    stopDrag() {
-      this.isDragging = false
-      document.removeEventListener('mousemove', this.onDrag)
-      document.removeEventListener('mouseup', this.stopDrag)
-      document.removeEventListener('touchmove', this.onTouchDrag)
-      document.removeEventListener('touchend', this.stopDrag)
     },
     
     handleClick() {
@@ -647,8 +593,12 @@ const VoiceFloatButton = Vue.defineComponent({
         }
       }
       
-      setTimeout(() => {
+      if (this.closeTimer) {
+        clearTimeout(this.closeTimer)
+      }
+      this.closeTimer = setTimeout(() => {
         this.closeResult()
+        this.closeTimer = null
       }, 5000)
     },
     

@@ -4,29 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OpenHarmony 操作系统 - 家居设备控制系统</title>
-  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
-  <link rel="stylesheet" href="/style.css">
-  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-  <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
-  <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+  <link rel="stylesheet" href="/lib/element-plus.css">
+  <link rel="stylesheet" href="/style.css?v=20260731b">
+  <link rel="stylesheet" href="/auth.css">
+  <script src="/lib/vue.global.js"></script>
+  <script src="/lib/vue-router.global.js"></script>
+  <script src="/lib/element-plus.full.js"></script>
 </head>
 <body>
   <div id="app"></div>
   <script src="/i18n.js"></script>
   <script src="/crypto.js"></script>
-  <script src="/services/WebSocketService.js?v=20260709"></script>
+  <script src="/services/WebSocketService.js?v=20260804"></script>
   <script src="/services/DeviceStateService.js?v=20260710"></script>
   <script src="/components/AppHeader.js?v=20260612"></script>
-  <script src="/components/HomePage.js?v=20260612"></script>
-  <script src="/components/RawMessages.js?v=20260612"></script>
-  <script src="/components/ParsedData.js?v=20260612"></script>
-  <script src="/components/DeviceHub.js?v=20260708"></script>
+  <script src="/components/AuthLogin.js?v=20260727"></script>
+  <script src="/components/HomePage.js?v=20260731b"></script>
+  <script src="/components/DeviceHub.js?v=20260804"></script>
   <script src="/components/TempHumidityModule.js?v=20260615"></script>
   <script src="/components/GasModule.js?v=20260615"></script>
   <script src="/components/LightModule.js?v=20260615"></script>
   <script src="/components/DoorModule.js?v=20260615"></script>
   <script src="/components/AcModule.js?v=20260615"></script>
-  <script src="/components/VoiceFloatButton.js?v=20260708"></script>
-  <script src="/main.js?v=20260708"></script>
+  <script src="/components/VoiceFloatButton.js?v=20260805"></script>
+  <script src="/main.js?v=20260804"></script>
+  <!-- HAP 调试脚本：仅当 ArkWeb 注入 __HAP_DEBUG__ 时生效，本地浏览器完全无影响 -->
+  <script src="/hap-debug.js"></script>
 </body>
 </html>

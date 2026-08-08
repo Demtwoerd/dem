@@ -1,0 +1,883 @@
+/* ========== auth-layout: 全屏无头部布局 ========== */
+.app-container.auth-layout {
+  display: block;
+  padding: 0;
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.app-container.auth-layout > div {
+  width: 100%;
+}
+
+/* ========== 色卡变量 ========== */
+:root {
+  --ghost-white: #F8F5EE;
+  --antique-white: #F5F0E8;
+  --peach-fuzz: #F4C6A8;
+  --periwinkle: #B8B5E0;
+  --soft-periwinkle: #D8D8F0;
+  --periwinkle-dark: #9D9DC8;
+  --peach-fuzz-light: #F8D8C0;
+  --classic-white: #FFFFFF;
+  --ink-strong: #7A6A6A;
+  --ink-soft: #9A8A8A;
+  --ink-mute: #B5A5A5;
+  --ease: cubic-bezier(.65, .02, .3, 1);
+}
+
+.auth-page {
+  width: 100%;
+  min-height: 100vh;
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Source Han Sans CN', 'Noto Sans SC', 'Nunito', 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  letter-spacing: 0.2px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  color: var(--ink-soft);
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(245,215,205,.4) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 75%, rgba(216,216,240,.45) 0%, transparent 55%),
+    radial-gradient(ellipse at 25% 80%, rgba(240,220,210,.35) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 20%, rgba(232,224,245,.55) 0%, transparent 55%),
+    linear-gradient(135deg,
+      var(--antique-white) 0%,
+      #F5EDE5 30%,
+      #F2E8E2 55%,
+      #EDE5EA 75%,
+      var(--soft-periwinkle) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-page * { box-sizing: border-box; }
+
+/* ========== 背景装饰球 ========== */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.7;
+}
+.bg-orb.orb-1 {
+  top: -15%; left: -10%;
+  width: 48vw; height: 48vw;
+  background: radial-gradient(circle, rgba(248,225,215,.7) 0%, transparent 70%);
+  animation: orbA 18s ease-in-out infinite;
+}
+.bg-orb.orb-2 {
+  bottom: -20%; right: -10%;
+  width: 52vw; height: 52vw;
+  background: radial-gradient(circle, rgba(228,220,232,.55) 0%, transparent 70%);
+  animation: orbB 20s ease-in-out infinite;
+}
+.bg-orb.orb-3 {
+  top: 55%; left: 40%;
+  width: 40vw; height: 40vw;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(245,225,215,.45) 0%, transparent 70%);
+  animation: orbC 22s ease-in-out infinite;
+}
+.bg-orb.orb-4 {
+  top: 10%; right: 20%;
+  width: 24vw; height: 24vw;
+  background: radial-gradient(circle, rgba(238,228,238,.5) 0%, transparent 65%);
+  animation: orbD 24s ease-in-out infinite;
+}
+@keyframes orbA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(5%,8%) scale(1.1); } }
+@keyframes orbB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-6%,-5%) scale(1.12); } }
+@keyframes orbC { 0%,100% { opacity: .45; transform: translate(-50%,-50%) scale(1); } 50% { opacity: .7; transform: translate(-48%,-52%) scale(1.08); } }
+@keyframes orbD { 0%,100% { transform: translate(0,0) scale(1); opacity: .4; } 50% { transform: translate(-10%,10%) scale(1.15); opacity: .6; } }
+
+/* ========== 主舞台 ========== */
+.stage {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 50px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 40px;
+  z-index: 2;
+}
+
+.auth-card {
+  position: relative;
+  width: 1060px;
+  max-width: 95%;
+  height: 540px;
+  background: var(--classic-white);
+  border-radius: 44px;
+  box-shadow:
+    0 20px 60px rgba(105,105,150,.25),
+    0 8px 24px rgba(157,157,200,.20),
+    0 4px 12px rgba(244,198,168,.15),
+    inset 0 2px 4px rgba(255,255,255,.95),
+    inset 0 -2px 6px rgba(157,157,200,.12),
+    inset 2px 0 4px rgba(255,255,255,.6),
+    inset -2px 0 4px rgba(157,157,200,.08);
+  overflow: hidden;
+  display: flex;
+  border: 1px solid rgba(184,181,224,.2);
+}
+
+/* === 左侧渐变侧边栏 === */
+.auth-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 44%;
+  height: 100%;
+  background: linear-gradient(135deg,
+    var(--soft-periwinkle) 0%,
+    #E8DEE8 35%,
+    #EFE5E2 65%,
+    #F5E8E0 100%);
+  border-radius: 44px;
+  overflow: hidden;
+  transition: transform 1.05s var(--ease), box-shadow 1.05s var(--ease);
+  z-index: 50;
+  color: var(--ink-strong);
+  pointer-events: auto;
+  box-shadow:
+    0 28px 60px rgba(105,105,150,.35),
+    0 12px 30px rgba(244,198,168,.22),
+    inset 0 3px 6px rgba(255,255,255,.7),
+    inset 0 -4px 10px rgba(157,157,200,.2),
+    inset 3px 0 6px rgba(255,255,255,.4),
+    inset -3px 0 6px rgba(157,157,200,.12);
+  will-change: transform;
+}
+
+.overlay-panel {
+  position: absolute;
+  inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 56px 48px 48px;
+  text-align: center;
+  transition: opacity .75s var(--ease), transform .75s var(--ease);
+  pointer-events: none;
+}
+.overlay-panel.panel-left  { opacity: 1; transform: translateX(0); pointer-events: auto; }
+.overlay-panel.panel-right { opacity: 0; transform: translateX(60px); }
+
+.auth-card.signup-mode .overlay-panel.panel-left {
+  opacity: 0; transform: translateX(-60px); pointer-events: none;
+}
+.auth-card.signup-mode .overlay-panel.panel-right {
+  opacity: 1; transform: translateX(0); pointer-events: auto;
+}
+
+.auth-card.signup-mode .auth-overlay {
+  transform: translateX(127.3%);
+}
+
+.overlay-icon {
+  width: 96px; height: 96px;
+  margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse at 30% 25%,
+      rgba(255,255,255,.95) 0%,
+      rgba(248,245,250,.55) 35%,
+      rgba(216,216,240,.2) 70%,
+      rgba(224,216,232,.15) 100%);
+  border: 1px solid rgba(255,255,255,.7);
+  box-shadow:
+    0 18px 38px rgba(105,105,150,.22),
+    0 8px 20px rgba(157,157,200,.2),
+    0 4px 10px rgba(224,216,232,.18),
+    inset 0 3px 6px rgba(255,255,255,.95),
+    inset 0 -3px 8px rgba(157,157,200,.15),
+    inset 2px 0 4px rgba(255,255,255,.5),
+    inset -2px 0 4px rgba(157,157,200,.08);
+  position: relative;
+  z-index: 1;
+}
+.overlay-icon::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,.6) 0%,
+    transparent 40%,
+    rgba(244,198,168,.45) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  padding: 1px;
+  pointer-events: none;
+}
+.overlay-icon svg {
+  width: 48px; height: 48px;
+  color: var(--ink-strong);
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 2px 4px rgba(157,157,200,.25));
+}
+
+.auth-overlay::before {
+  content: '';
+  position: absolute;
+  top: -30%; left: -20%;
+  width: 80%; height: 80%;
+  background: radial-gradient(circle, rgba(232,224,240,.55), transparent 60%);
+  filter: blur(60px);
+  pointer-events: none;
+}
+.auth-overlay::after {
+  content: '';
+  position: absolute;
+  bottom: -30%; right: -20%;
+  width: 70%; height: 70%;
+  background: radial-gradient(circle, rgba(248,245,250,.45), transparent 60%);
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.overlay-panel h2 {
+  position: relative; z-index: 1;
+  font-size: 26px; font-weight: 600;
+  background: linear-gradient(135deg, #8A6A6A 0%, #9A7A7A 50%, #A88A8A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin: 0 0 14px 0;
+  letter-spacing: .5px;
+  text-shadow: 0 1px 2px rgba(255,255,255,.2);
+}
+.overlay-panel p {
+  position: relative; z-index: 1;
+  font-size: 13.5px; line-height: 1.8;
+  color: var(--ink-soft);
+  margin: 0 0 32px 0;
+  max-width: 320px;
+}
+.overlay-btn {
+  position: relative; z-index: 1;
+  width: 220px; height: 50px;
+  font-size: 14px; font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--ink-strong);
+  background: rgba(255,255,255,.75);
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 26px;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px rgba(105,105,150,.25),
+    0 4px 12px rgba(157,157,200,.22),
+    inset 0 3px 6px rgba(255,255,255,.9),
+    inset 0 -3px 6px rgba(157,157,200,.15),
+    inset 2px 0 4px rgba(255,255,255,.5),
+    inset -2px 0 4px rgba(157,157,200,.08);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.overlay-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 34px rgba(105,105,150,.3),
+    0 6px 16px rgba(157,157,200,.25),
+    inset 0 3px 6px rgba(255,255,255,.95),
+    inset 0 -3px 6px rgba(157,157,200,.12),
+    inset 2px 0 4px rgba(255,255,255,.5),
+    inset -2px 0 4px rgba(157,157,200,.08);
+}
+.overlay-btn:active { transform: translateY(0); }
+
+/* === 右侧表单区 === */
+.auth-forms {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.form-panel {
+  position: absolute;
+  top: 0;
+  width: 56%;
+  height: 100%;
+  padding: 52px 72px;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  transition: left 1.05s var(--ease), opacity .9s var(--ease);
+  pointer-events: none;
+  opacity: 0;
+}
+.form-panel.login {
+  left: 44%;
+  opacity: 1;
+  pointer-events: auto;
+}
+.form-panel.register {
+  left: 100%;
+  opacity: 0;
+}
+
+.auth-card.signup-mode .form-panel.login {
+  left: -56%;
+  opacity: 0;
+  pointer-events: none;
+}
+.auth-card.signup-mode .form-panel.register {
+  left: 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.form-panel h3 {
+  font-size: 22px; font-weight: 600;
+  color: var(--ink-strong);
+  margin: 0 0 8px 0;
+  letter-spacing: 1px;
+}
+.form-panel .sub {
+  font-size: 13px; color: var(--ink-soft);
+  margin: 0 0 28px 0; line-height: 1.6;
+}
+
+.input-row {
+  position: relative;
+  display: flex; align-items: center;
+  width: 100%;
+  height: 50px;
+  background: var(--ghost-white);
+  border-radius: 18px;
+  padding: 0 22px;
+  margin-bottom: 4px;
+  box-shadow:
+    inset 0 4px 8px rgba(157,157,200,.22),
+    inset 0 -2px 4px rgba(255,255,255,.8),
+    inset 2px 0 4px rgba(157,157,200,.08),
+    inset -2px 0 4px rgba(255,255,255,.5),
+    0 2px 6px rgba(157,157,200,.08);
+  border: 1px solid rgba(184,181,224,.18);
+  transition: box-shadow .3s var(--ease), border-color .3s var(--ease);
+}
+.input-row:focus-within {
+  border-color: rgba(157,157,200,.4);
+  box-shadow:
+    inset 0 4px 8px rgba(157,157,200,.18),
+    inset 0 -2px 4px rgba(255,255,255,.8),
+    0 0 0 3px rgba(216,216,240,.55),
+    0 4px 14px rgba(244,198,168,.22);
+}
+.input-row svg {
+  width: 20px; height: 20px;
+  color: var(--ink-soft);
+  margin-right: 12px;
+  flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+}
+.input-row input {
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  border: none; outline: none;
+  font-size: 14px; color: var(--ink-strong);
+  font-family: inherit;
+}
+.input-row input::placeholder { color: var(--ink-mute); }
+
+.primary-btn {
+  width: 100%; height: 52px;
+  margin-top: 14px;
+  border: 1px solid rgba(157,157,200,.2);
+  border-radius: 26px;
+  font-size: 14.5px; font-weight: 500;
+  letter-spacing: 4px;
+  color: var(--ink-strong);
+  background: linear-gradient(90deg,
+    var(--soft-periwinkle) 0%,
+    #E8DEE5 30%,
+    #EFE5DE 60%,
+    #F5EDE5 100%);
+  cursor: pointer;
+  box-shadow:
+    0 14px 32px rgba(105,105,150,.22),
+    0 6px 16px rgba(184,181,224,.2),
+    0 3px 8px rgba(224,216,232,.18),
+    inset 0 3px 5px rgba(255,255,255,.9),
+    inset 0 -3px 6px rgba(157,157,200,.15),
+    inset 2px 0 4px rgba(255,255,255,.5),
+    inset -2px 0 4px rgba(157,157,200,.08);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.primary-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 40px rgba(105,105,150,.28),
+    0 10px 20px rgba(184,181,224,.24),
+    0 4px 12px rgba(224,216,232,.2),
+    inset 0 3px 5px rgba(255,255,255,.95),
+    inset 0 -3px 6px rgba(157,157,200,.12),
+    inset 2px 0 4px rgba(255,255,255,.5),
+    inset -2px 0 4px rgba(157,157,200,.08);
+}
+.primary-btn:active:not(:disabled) { transform: translateY(0); }
+.primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* 移动端标签切换器 - 默认隐藏，仅在 mobile-mode 下显示 */
+.tab-switcher-mobile {
+  display: none;
+}
+
+.form-extra {
+  display: flex; justify-content: flex-end;
+  font-size: 12.5px; color: var(--ink-soft);
+  margin: 4px 4px 0 0;
+}
+.form-extra a {
+  color: var(--ink-strong);
+  text-decoration: none; cursor: pointer;
+  transition: color .2s;
+}
+.form-extra a:hover { color: var(--peach-fuzz); }
+
+/* 错误提示 */
+.auth-error-text {
+  color: #e53e3e;
+  font-size: 12px;
+  margin-top: 4px;
+  line-height: 1.4;
+  padding-left: 4px;
+}
+
+/* ========== 页脚标语 ========== */
+.footer-slogan {
+  position: relative;
+  text-align: center;
+  padding: 6px 20px 10px;
+  font-size: 12px;
+  color: var(--ink-mute);
+  letter-spacing: 1.5px;
+  z-index: 3;
+}
+.footer-slogan::before,
+.footer-slogan::after {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  margin: 0 10px;
+  vertical-align: middle;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--soft-periwinkle), var(--peach-fuzz));
+  border-radius: 2px;
+  opacity: .7;
+}
+
+/* ========== 语言切换按钮 ========== */
+.lang-switcher-auth {
+  position: fixed;
+  top: 20px;
+  right: 30px;
+  z-index: 1000;
+}
+.lang-btn-auth {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(142, 148, 210, 0.25);
+  color: #8E94D2;
+  transition: all 0.25s ease;
+}
+.lang-icon-auth {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8E94D2;
+  transition: transform 0.25s ease, color 0.25s ease;
+  flex-shrink: 0;
+}
+.lang-icon-auth svg { width: 100%; height: 100%; }
+.lang-label-auth { white-space: nowrap; }
+.lang-indicator-auth {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #F7B8A8;
+  flex-shrink: 0;
+}
+.lang-btn-auth:hover {
+  color: #F7B8A8;
+  border-color: rgba(247, 184, 168, 0.35);
+  background: rgba(247, 184, 168, 0.08);
+}
+.lang-btn-auth:hover .lang-icon-auth { color: #F7B8A8; }
+.lang-btn-auth:active { transform: scale(0.97); }
+
+/* ========== 响应式 ========== */
+@media (max-width: 1100px) {
+  .stage {
+    min-height: calc(100vh - 30px);
+    padding: 15px 20px;
+  }
+  .auth-card {
+    width: 95%;
+    height: 500px;
+    border-radius: 35px;
+  }
+  .form-panel { padding: 40px 50px; }
+  .form-panel h3 { font-size: 20px; }
+  .form-panel .sub { font-size: 12px; margin-bottom: 20px; }
+  .input-row { height: 46px; }
+  .input-row input { font-size: 13px; }
+  .primary-btn { height: 44px; font-size: 14px; }
+  .overlay-panel { padding: 40px 50px; }
+  .overlay-panel h2 { font-size: 22px; }
+  .overlay-panel p { font-size: 13px; }
+  .overlay-btn { padding: 10px 28px; font-size: 13px; }
+  .lang-switcher-auth { top: 15px; right: 20px; }
+  .lang-btn-auth { padding: 6px 14px; font-size: 12px; }
+}
+
+@media (max-width: 900px) {
+  .stage {
+    min-height: 100vh;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    height: 620px;
+    border-radius: 32px;
+    margin: 0 auto;
+    padding: 0;
+    overflow: hidden;
+    box-shadow:
+      0 20px 50px rgba(105,105,150,.25),
+      0 8px 24px rgba(157,157,200,.2),
+      inset 0 2px 4px rgba(255,255,255,.95),
+      inset 0 -2px 6px rgba(157,157,200,.12);
+    background: var(--classic-white);
+    position: relative;
+  }
+
+  /* ========== 移动端侧边栏 - 顶部区域（固定高度）========== */
+  .auth-card.mobile-mode .auth-overlay {
+    display: flex !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 200px !important;
+    background: linear-gradient(180deg,
+      var(--soft-periwinkle) 0%,
+      #E8DEE8 40%,
+      #EFE5E2 70%,
+      #F5E8E0 100%);
+    border-radius: 32px 32px 44px 44px;
+    z-index: 50;
+    box-shadow:
+      0 18px 40px rgba(105,105,150,.25),
+      0 8px 20px rgba(244,198,168,.18),
+      inset 0 3px 6px rgba(255,255,255,.7),
+      inset 0 -4px 10px rgba(157,157,200,.15);
+    pointer-events: auto !important;
+    overflow: hidden;
+  }
+
+  /* 移动端注册模式 - 覆盖PC端的水平变换 */
+  .auth-card.mobile-mode.signup-mode .auth-overlay {
+    transform: translateY(0) !important;
+  }
+
+  /* 移动端侧边栏内容滑动切换 */
+  .auth-card.mobile-mode .overlay-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 25px;
+    text-align: center;
+    transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    pointer-events: auto;
+  }
+  .auth-card.mobile-mode .overlay-panel.panel-left {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+  .auth-card.mobile-mode .overlay-panel.panel-right {
+    opacity: 0 !important;
+    transform: translateY(100%) !important;
+    pointer-events: none !important;
+  }
+  .auth-card.mobile-mode.signup-mode .overlay-panel.panel-left {
+    opacity: 0 !important;
+    transform: translateY(-100%) !important;
+    pointer-events: none !important;
+  }
+  .auth-card.mobile-mode.signup-mode .overlay-panel.panel-right {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+
+  .auth-card.mobile-mode .overlay-icon {
+    width: 65px;
+    height: 65px;
+    margin-bottom: 12px;
+    border-radius: 24px;
+  }
+  .auth-card.mobile-mode .overlay-icon svg {
+    width: 36px;
+    height: 36px;
+  }
+  .auth-card.mobile-mode .overlay-panel h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .auth-card.mobile-mode .overlay-panel p {
+    font-size: 12px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .auth-card.mobile-mode .overlay-btn {
+    padding: 9px 24px;
+    font-size: 12.5px;
+  }
+
+  /* ========== 移动端表单区 ========== */
+  .auth-card.mobile-mode .auth-forms {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0;
+    overflow: hidden;
+    z-index: 30;
+    pointer-events: auto !important;
+  }
+
+  .auth-card.mobile-mode .form-panel {
+    position: absolute !important;
+    top: 200px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: calc(100% - 200px) !important;
+    padding: 20px 25px 25px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  .auth-card.mobile-mode .form-panel.login {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+  }
+  .auth-card.mobile-mode .form-panel.register {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(30px) !important;
+  }
+  .auth-card.mobile-mode.signup-mode .form-panel.login {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(-30px) !important;
+  }
+  .auth-card.mobile-mode.signup-mode .form-panel.register {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+  }
+
+  /* 移动端表单样式 */
+  .auth-card.mobile-mode .form-panel h3 {
+    font-size: 20px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .auth-card.mobile-mode .form-panel .sub {
+    font-size: 12px;
+    margin-bottom: 18px;
+    color: var(--ink-mute);
+    text-align: left;
+  }
+
+  /* 移动端输入框 */
+  .auth-card.mobile-mode .input-row {
+    height: 46px;
+    margin-bottom: 2px;
+    border-radius: 16px;
+    background: var(--ghost-white);
+    padding: 0 18px;
+  }
+  .auth-card.mobile-mode .input-row input {
+    font-size: 13.5px;
+    padding: 0 14px 0 42px;
+  }
+  .auth-card.mobile-mode .input-row svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* 移动端按钮 */
+  .auth-card.mobile-mode .primary-btn {
+    height: 44px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 8px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--peach-fuzz) 0%, var(--periwinkle) 100%);
+    border: none;
+    box-shadow:
+      0 8px 22px rgba(244,198,168,.35),
+      0 4px 10px rgba(184,181,224,.25);
+    color: var(--classic-white);
+    letter-spacing: 0.5px;
+  }
+  .auth-card.mobile-mode .primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 28px rgba(244,198,168,.4),
+      0 6px 14px rgba(184,181,224,.3);
+  }
+
+  .lang-switcher-auth { top: 15px; right: 15px; z-index: 100; }
+  .lang-btn-auth {
+    padding: 6px 14px;
+    font-size: 11.5px;
+    border-radius: 15px;
+    background: rgba(255,255,255,.8);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .lang-icon-auth { width: 14px; height: 14px; }
+}
+
+@media (max-width: 600px) {
+  .stage { padding: 10px; }
+  .auth-card {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 28px;
+    max-height: calc(100vh - 20px);
+  }
+  .auth-card.mobile-mode .auth-overlay {
+    height: 180px !important;
+  }
+  .auth-card.mobile-mode .overlay-icon {
+    width: 58px;
+    height: 58px;
+    margin-bottom: 10px;
+  }
+  .auth-card.mobile-mode .overlay-icon svg {
+    width: 32px;
+    height: 32px;
+  }
+  .auth-card.mobile-mode .overlay-panel h2 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .auth-card.mobile-mode .overlay-panel p {
+    font-size: 11px;
+    margin-bottom: 15px;
+  }
+  .auth-card.mobile-mode .overlay-btn {
+    padding: 8px 22px;
+    font-size: 12px;
+  }
+  .auth-card.mobile-mode .form-panel {
+    padding: 20px !important;
+  }
+  .auth-card.mobile-mode .form-panel h3 {
+    font-size: 18px;
+  }
+  .auth-card.mobile-mode .form-panel .sub {
+    font-size: 11px;
+    margin-bottom: 20px;
+  }
+  .auth-card.mobile-mode .input-row {
+    height: 44px;
+    padding: 0 16px;
+  }
+  .auth-card.mobile-mode .input-row input {
+    font-size: 13px;
+    padding: 0 12px 0 38px;
+  }
+  .auth-card.mobile-mode .primary-btn {
+    height: 44px;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .form-extra { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; }
+  .form-extra a { font-size: 11.5px; }
+  .lang-switcher-auth { top: 10px; right: 10px; }
+  .lang-btn-auth { padding: 5px 12px; font-size: 11px; }
+  .lang-icon-auth { width: 13px; height: 13px; }
+}
+
+@media (max-width: 400px) {
+  .auth-card.mobile-mode .auth-overlay {
+    height: 160px !important;
+  }
+  .auth-card.mobile-mode .overlay-icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 8px;
+  }
+  .auth-card.mobile-mode .overlay-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+  .auth-card.mobile-mode .overlay-panel h2 {
+    font-size: 16px;
+  }
+  .auth-card.mobile-mode .overlay-panel p {
+    font-size: 10.5px;
+    margin-bottom: 12px;
+  }
+  .auth-card.mobile-mode .overlay-btn {
+    padding: 7px 20px;
+    font-size: 11.5px;
+  }
+  .auth-card.mobile-mode .form-panel {
+    padding: 15px !important;
+  }
+  .auth-card.mobile-mode .form-panel h3 {
+    font-size: 16px;
+  }
+  .auth-card.mobile-mode .form-panel .sub {
+    font-size: 10.5px;
+    margin-bottom: 18px;
+  }
+  .auth-card.mobile-mode .input-row {
+    height: 40px;
+    padding: 0 14px;
+  }
+  .auth-card.mobile-mode .input-row input {
+    font-size: 12.5px;
+    padding: 0 10px 0 35px;
+  }
+  .auth-card.mobile-mode .primary-btn {
+    height: 40px;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+}

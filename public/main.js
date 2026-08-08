@@ -1,4 +1,19 @@
+// 全局鉴权辅助函数：供旧组件（RawMessages/ParsedData等）使用
+// 新组件已通过 WebSocketService.send() 自动注入 token
+window.getAuthToken = function() {
+  try { return localStorage.getItem('smarthome_token') || '' } catch (e) { return '' }
+}
+window.authFetch = function(url, options) {
+  options = options || {}
+  const token = window.getAuthToken()
+  if (token) {
+    options.headers = Object.assign({}, options.headers || {}, { 'Authorization': 'Bearer ' + token })
+  }
+  return fetch(url, options)
+}
+
 const routes = [
+  { path: '/auth', name: 'Auth', component: AuthLogin, meta: { public: true } },
   { path: '/', name: 'Home', component: HomePage },
   { path: '/device', name: 'DeviceHub', component: DeviceHub },
   { path: '/device/temp-humidity', name: 'TempHumidityModule', component: TempHumidityModule },
@@ -24,8 +39,8 @@ window.sendSecuredMessage = async function(ws, payloadObj) {
     return false;
   }
   const type = payloadObj.type;
-  // 敏感命令：加密发送
-  if (type === 'door-control' || type === 'command') {
+  // 敏感命令：加密发送（门禁/空调电机灯控/硬件通用控制）
+  if (type === 'door-control' || type === 'command' || type === 'light-control') {
     try {
       const token = localStorage.getItem('smarthome_token');
       const username = localStorage.getItem('smarthome_username');
@@ -45,8 +60,7 @@ window.sendSecuredMessage = async function(ws, payloadObj) {
       console.log(`[加密发送] 🔐 已加密消息已发送: ${type}`);
       return true;
     } catch (e) {
-      console.error('[加密发送] 加密失败，回退明文:', e.message);
-      ws.send(JSON.stringify(payloadObj));
+      console.error('[加密发送] 加密失败，拒绝发送敏感命令:', e.message);
       return false;
     }
   }
@@ -56,40 +70,52 @@ window.sendSecuredMessage = async function(ws, payloadObj) {
 }
 
 // 路由守卫：检查登录状态
-// 1) 未登录访问任何业务页 -> 跳 /auth.html（独立登录页）
-// 2) 已登录 -> 正常访问
-// 登录态字段：smarthome_token / smarthome_username（由 auth.html 写入）
+// 1) 未登录访问非公开页 -> 跳 /auth（Vue 路由登录页）
+// 2) 已登录访问 /auth -> 跳首页
+// 3) 其他情况 -> 正常放行
 router.beforeEach((to, from, next) => {
   try {
     const token = localStorage.getItem('smarthome_token')
     const isLoggedIn = !!token
 
-    if (isLoggedIn) {
-      next()
+    if (to.meta.public) {
+      // 公开路由
+      if (isLoggedIn && to.path === '/auth') {
+        next('/')
+      } else {
+        next()
+      }
     } else {
-      window.location.href = '/auth.html'
+      // 需要登录的路由
+      if (isLoggedIn) {
+        next()
+      } else {
+        next('/auth')
+      }
     }
   } catch (e) {
-    // localStorage 不可用时，直接跳转登录页
     console.warn('localStorage 访问失败，跳转登录页', e)
-    window.location.href = '/auth.html'
+    next('/auth')
   }
 })
 
-// 根组件：统一布局（登录页已移除，改为独立 HTML）
+// 根组件：统一布局，auth 页面使用全屏布局
 const App = Vue.defineComponent({
   template: `
-    <div class="app-container">
-      <app-header />
-      <main class="main-content">
-        <router-view />
-      </main>
-      <voice-float-button />
+    <div :class="['app-container', { 'auth-layout': isAuthPage }]">
+      <app-header v-if="!isAuthPage" />
+      <router-view />
+      <voice-float-button v-if="!isAuthPage" />
     </div>
   `,
   components: {
     'app-header': AppHeader,
     'voice-float-button': VoiceFloatButton
+  },
+  setup() {
+    const route = VueRouter.useRoute()
+    const isAuthPage = Vue.computed(() => route.path === '/auth')
+    return { isAuthPage }
   }
 })
 

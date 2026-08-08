@@ -1,34 +1,148 @@
-node_modules/
-npm-debug.log
-.DS_Store
-Thumbs.db
-*.log
+# ==========================================================
+# 【第1类 · 最高优先级】密钥、凭证、环境变量文件
+# 绝对禁止提交到 Git！提交即泄露！
+# ==========================================================
+# 环境变量配置文件（所有变体）
 .env
-_append_styles.js
-_chinese_map.json
-_devicehub_chinese.txt
-_devicehub_current.txt
-_test.json
+.env.local
+.env.development
+.env.development.local
+.env.production
+.env.production.local
+.env.test
+.env.test.local
+.env.*
+# 例外：模板文件可以提交（里面只有占位符）
+!.env.example
+
+# 各类密钥、证书、私钥文件
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+*.p7b
+*.p7s
+*.asc
+*.pgp
+id_rsa*
+id_dsa*
+id_ed25519*
+
+# 本地凭证/Token JSON 文件
+secrets.json
+credentials.json
+*.secret.json
+*.credentials.json
+.tokens
+keys/
+certs/
+secrets/
+credentials/
+
+# ==========================================================
+# 【第2类 · 用户私有数据】
+# 用户密码哈希、操作历史等，不该进公共仓库
+# ==========================================================
+data/users.json
+data/command_history.json
+data/*.sqlite
+data/*.db
+data/sessions/
+
+# ==========================================================
+# 【第3类 · Node.js / npm 相关】
+# ==========================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.npm-cache
+.yarn
+.yarn-cache
+.pnpm-store
+.eslintcache
+.cache/
+.parcel-cache/
+
+# 覆盖率 & 打包构建产物
+coverage/
+.nyc_output/
+dist/
+build/
+out/
+output/
+
+# ==========================================================
+# 【第4类 · IDE / 编辑器 / 本地工具配置】
+# ==========================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+.trae-cn/
+.devcontainer/
+
+# ==========================================================
+# 【第5类 · 操作系统生成的垃圾文件】
+# ==========================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ==========================================================
+# 【第6类 · 原有临时脚本和调试文件】
+# （保留项目已有规则，保证历史习惯不变）
+# ==========================================================
+_*.js
+_*.json
+_*.txt
+inspect*.js
 final_check.js
 final_verify.js
-inspect.js
-inspect2.js
-inspect3.js
-remaining_chinese.txt
-replace.js
-replace_setup.js
+replace*.js
+update_bubbles.*
 summary.js
 syntax_check.js
-update_bubbles.js
-update_bubbles.ps1
-update_bubbles.py
+check_js.js
+remaining_chinese.txt
+*.log
 commit_msg.txt
 msg.txt
-check_js.js
 
-# 历史版本文件夹 - 不提交
+# 调试临时文件
+_test.json
+test_*.json
+debug_*.json
+tmp_*
+temp_*
+
+# ==========================================================
+# 【第7类 · 历史版本备份文件夹】
+# （保留项目已有规则，不提交老版本）
+# ==========================================================
 智能家居-6.29除去空调收发模块功能样式完成版/
 智能家居-多语言自适应布局版/
 智能家居-最最后版（语言+自适应）/
 智能家居-语言切换版/
 软件杯-web页面/
+*-备份/
+*-旧版/
+*-历史版本/
+*备份*/
+backup_*/
+backup-*/

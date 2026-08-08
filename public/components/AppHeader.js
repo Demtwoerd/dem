@@ -115,12 +115,17 @@
         // 先通知后端清除会话
         try {
           const token = localStorage.getItem('smarthome_token')
-          await fetch('/api/auth/logout', {
+          const response = await fetch('/api/auth/logout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ token: token })
           })
+          // 确保响应完整后再处理
+          if (response.ok) {
+            await response.json()
+          }
         } catch (e) {
+          // 请求被中止（如页面跳转）或网络错误，忽略继续本地登出
           console.warn('[登出] 服务器通知失败，继续本地登出:', e.message)
         }
         localStorage.removeItem('smarthome_token')
@@ -129,7 +134,7 @@
         localStorage.removeItem('smarthome_timestamp')
         isLoggedIn.value = false
         username.value = ''
-        window.location.href = '/auth.html'
+        router.push('/auth')
       }
 
       function toggleLang() {

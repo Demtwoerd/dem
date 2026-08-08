@@ -68,12 +68,35 @@ class WebSocketService {
   }
 
   send(data) {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify(data))
-      return true
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      console.error('[WebSocketService] 无法发送消息：连接未就绪')
+      return false
     }
-    console.error('[WebSocketService] 无法发送消息：连接未就绪')
-    return false
+    // 敏感命令（门禁/灯控/通用硬件控制）必须走加密通道 sendSecuredMessage
+    // 禁止直接通过 send() 明文发送，防止绕过加密
+    const sensitiveTypes = ['door-control', 'command', 'light-control']
+    if (data && data.type && sensitiveTypes.includes(data.type)) {
+      if (!data.encrypted) {
+        console.error(
+          `[WebSocketService] 🚫 拦截敏感命令明文发送: ${data.type}\n` +
+          `请使用 window.sendSecuredMessage() 加密发送，或在 send() 前加上 encrypted: true 标记`
+        )
+        return false
+      }
+    }
+    // 非加密消息自动注入 token（用于后端鉴权 voice-test/voice/mode/clear 等敏感操作）
+    if (data && !data.encrypted && !data.token) {
+      try {
+        const token = localStorage.getItem('smarthome_token')
+        if (token) {
+          data.token = token
+        }
+      } catch (e) {
+        // localStorage 不可用时静默跳过（如某些内嵌环境）
+      }
+    }
+    this.ws.send(JSON.stringify(data))
+    return true
   }
 
   on(event, callback) {

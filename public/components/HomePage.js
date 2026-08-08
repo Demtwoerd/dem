@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿(function() {
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿(function() {
   const HomePage = {
     template: `
       <div class="home-page-v2">
@@ -146,46 +146,93 @@
               </div>
 
               <div class="action-buttons door-action-fixed">
-                <button class="action-btn primary-btn" @click.stop="doOpenDoor" :disabled="isSendingDoor">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <button class="action-btn primary-btn" style="height: 44px; line-height: 1;" @click.stop="doOpenDoor" :disabled="isSendingDoor">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
                     <path d="M12 2l0 20M2 12l20 0" stroke-linecap="round"></path>
                   </svg>
-                  {{ isSendingDoor ? t('home.door_sending_btn') : t('home.door_open_btn') }}
+                  <span style="line-height: 1; display: flex; align-items: center;">{{ isSendingDoor ? t('home.door_sending_btn') : t('home.door_open_btn') }}</span>
                 </button>
-                <button class="action-btn secondary-btn" @click.stop="goToModule('/device/door')">
-                  {{ t('home.door_view_all') }}
+                <button class="action-btn secondary-btn" style="height: 44px; line-height: 1;" @click.stop="goToModule('/device/door')">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                  <span style="line-height: 1; display: flex; align-items: center;">{{ t('home.door_view_all') }}</span>
                 </button>
               </div>
-              <!-- 正在发送中：旋转齿轮图标 + 浅紫底 -->
-              <div v-if="doorControlMessage && doorControlSuccess === null" style="margin-top:10px; padding:10px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(177,181,224,0.18), rgba(196,196,232,0.12)); border:1px solid rgba(177,181,224,0.30); color:#4A4A6A; display:flex; align-items:center; gap:10px;">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6A70B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1.4s linear infinite; flex-shrink:0;">
-                  <circle cx="12" cy="12" r="3" fill="#6A70B8" fill-opacity="0.2"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"></path>
-                </svg>
-                <span style="font-weight:500;">{{ doorControlMessage }}</span>
+              <!-- 正在发送中：发送图标 + 浅紫底 -->
+              <div v-if="doorControlMessage && doorControlSuccess === null" style="margin-top:10px; padding:12px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(177,181,224,0.18), rgba(196,196,232,0.12)); border:1px solid rgba(177,181,224,0.30); color:#4A4A6A; display:flex; align-items:flex-start; gap:10px;">
+                <div class="icon-sending" style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg, #8E94D2, #6A70B8); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a1 1 0 0 0-1.39 1.1L4 11l9 1-9 1-1.99 6.3a1 1 0 0 0 1.39 1.1z" fill="white"/>
+                  </svg>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-weight:500; margin-bottom:4px;">{{ doorControlMessage }}</div>
+                  <div style="font-size:12px; color:#6A6A8A; opacity:0.8;">{{ t('door.feedback_sent_open') }}</div>
+                </div>
               </div>
-              <!-- 成功：对勾盾牌图标 + 冷紫底 -->
-              <div v-else-if="doorControlMessage && doorControlSuccess === true" style="margin-top:10px; padding:10px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(177,181,224,0.22), rgba(142,148,210,0.16)); border:1px solid rgba(142,148,210,0.38); color:#3A3F6A; display:flex; align-items:center; gap:10px; box-shadow:0 2px 8px rgba(142,148,210,0.15);">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" style="flex-shrink:0;">
-                  <defs>
-                    <linearGradient id="door-success-g" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#6A70B8"></stop>
-                      <stop offset="100%" stop-color="#8E94D2"></stop>
-                    </linearGradient>
-                  </defs>
-                  <path d="M12 2 L21 6 v6 c0 5 -4 9 -9 10 C7 21 3 17 3 12 V6 Z" fill="url(#door-success-g)" fill-opacity="0.22" stroke="url(#door-success-g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <polyline points="7.5 12.5 11 16 17 9.5" fill="none" stroke="#5A64B0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
-                </svg>
-                <span style="font-weight:600;">{{ doorControlMessage }}</span>
+              <!-- 成功：开锁成功图标 + 冷紫底 -->
+              <div v-else-if="doorControlMessage && doorControlSuccess === true" style="margin-top:10px; padding:12px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(177,181,224,0.22), rgba(142,148,210,0.16)); border:1px solid rgba(142,148,210,0.38); color:#3A3F6A; display:flex; align-items:flex-start; gap:10px; box-shadow:0 2px 8px rgba(142,148,210,0.15);">
+                <div class="icon-success" style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg, #6A70B8, #8E94D2); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="white"/>
+                  </svg>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-weight:600; margin-bottom:4px;">{{ doorControlMessage }}</div>
+                  <div style="font-size:12px; color:#5A5A7A; opacity:0.9;">{{ t('door.feedback_success_open') }}</div>
+                </div>
               </div>
-              <!-- 失败/超时：警告三角图标 + 暖橙浅底 -->
-              <div v-else-if="doorControlMessage && doorControlSuccess === false" style="margin-top:10px; padding:10px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(247,184,168,0.20), rgba(232,196,196,0.14)); border:1px solid rgba(232,196,196,0.42); color:#7A4A3A; display:flex; align-items:center; gap:10px;">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" style="flex-shrink:0;">
-                  <path d="M12 3 L22 20 H2 Z" fill="#E8A594" fill-opacity="0.28" stroke="#E8A594" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <line x1="12" y1="9" x2="12" y2="14" stroke="#C97A5A" stroke-width="2.2" stroke-linecap="round"></line>
-                  <circle cx="12" cy="17" r="1.2" fill="#C97A5A"></circle>
-                </svg>
-                <span style="font-weight:500;">{{ doorControlMessage }}</span>
+              <!-- 设备离线：设备离线图标 + 暖红底 -->
+              <div v-else-if="doorControlMessage && doorControlSuccess === false && doorErrorType === 'device_offline'" style="margin-top:10px; padding:12px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(247,184,168,0.20), rgba(232,196,196,0.14)); border:1px solid rgba(232,196,196,0.42); color:#7A4A3A; display:flex; align-items:flex-start; gap:10px;">
+                <div class="icon-disconnect" style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg, #E8A594, #D4826E); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="white" opacity="0.3"/>
+                    <circle cx="12" cy="12" r="9" stroke="white" stroke-width="1.5" fill="none"/>
+                    <line x1="5" y1="5" x2="19" y2="19" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-weight:600; margin-bottom:4px;">{{ doorControlMessage }}</div>
+                  <div style="font-size:12px; color:#7A5A4A; opacity:0.9; margin-bottom:6px;">{{ t('door.feedback_device_offline_hint') }}</div>
+                  <button @click.stop="goToModule('/device/door')" style="font-size:12px; color:#8E5A4A; background:rgba(255,255,255,0.5); border:1px solid rgba(201,122,90,0.4); border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:500;">
+                    {{ t('home.door_view_all') }} →
+                  </button>
+                </div>
+              </div>
+              <!-- WebSocket未连接：网络断开图标 + 浅蓝底 -->
+              <div v-else-if="doorControlMessage && doorControlSuccess === false && doorErrorType === 'ws_offline'" style="margin-top:10px; padding:12px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(177,181,224,0.20), rgba(196,196,232,0.14)); border:1px solid rgba(142,148,210,0.42); color:#4A4A7A; display:flex; align-items:flex-start; gap:10px;">
+                <div class="icon-disconnect" style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg, #8E94D2, #6A70B8); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 3C7.79 3 3.99 4.67 1.2 7.33L3.34 9.47C5.69 7.23 8.69 6 12 6s6.31 1.23 8.66 3.47L22.8 7.33C20.01 4.67 16.21 3 12 3z" fill="white" opacity="0.9"/>
+                    <path d="M12 7C9.18 7 6.6 8.12 4.77 9.93L6.91 12.07C8.38 10.62 10.09 9.75 12 9.75s3.62.87 5.09 2.32l2.14-2.14C17.4 8.12 14.82 7 12 7z" fill="white"/>
+                    <path d="M12 11c-1.78 0-3.38.72-4.55 1.88l2.12 2.12c.56-.56 1.33-.9 2.15-.9s1.59.34 2.15.9l2.12-2.12C15.38 11.72 13.78 11 12 11z" fill="white"/>
+                    <circle cx="12" cy="16" r="2" fill="white"/>
+                    <line x1="3" y1="3" x2="21" y2="21" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                  </svg>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-weight:600; margin-bottom:4px;">{{ doorControlMessage }}</div>
+                  <div style="font-size:12px; color:#5A5A7A; opacity:0.9;">{{ t('door.feedback_ws_offline_hint') }}</div>
+                </div>
+              </div>
+              <!-- 其他失败/超时：时钟超时图标 + 暖橙浅底 -->
+              <div v-else-if="doorControlMessage && doorControlSuccess === false" style="margin-top:10px; padding:12px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg, rgba(247,184,168,0.20), rgba(232,196,196,0.14)); border:1px solid rgba(232,196,196,0.42); color:#7A4A3A; display:flex; align-items:flex-start; gap:10px;">
+                <div class="icon-clock" style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg, #E8A594, #D4826E); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" fill="white"/>
+                  </svg>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-weight:500; margin-bottom:4px;">{{ doorControlMessage }}</div>
+                  <div v-if="doorErrorType === 'timeout'" style="font-size:12px; color:#7A5A4A; opacity:0.9;">{{ t('door.feedback_timeout') }}</div>
+                  <div v-else style="font-size:12px; color:#7A5A4A; opacity:0.9;">{{ t('door.feedback_fail') }}</div>
+                </div>
               </div>
             </div>
           </div>
@@ -342,11 +389,9 @@
         return window.I18N ? window.I18N.t(key, params) : key
       }
 
-      // 最近 60 秒内收到的消息时间戳列表（仅保留时间戳）
       const recentMessages = Vue.ref([])
       const messageCount = Vue.computed(() => recentMessages.value.length)
 
-      // 把一条消息加入最近 60 秒列表（消息对象里的 id 是 Date.now() 毫秒时间戳）
       function pushRecentMessage(msg) {
         if (!msg) return
         const ts = (msg.id && Number.isFinite(msg.id)) ? msg.id : Date.now()
@@ -363,27 +408,24 @@
       const isConnected = Vue.ref(false)
       const currentTime = Vue.ref('')
       const router = VueRouter.useRouter()
-      let ws = null
       let timer = null
+      let messageHandler = null
+      let stateUpdatedHandler = null
 
-      // 弹窗状态
       const showDetailModal = Vue.ref(false)
       const activeModule = Vue.ref(null)
 
-      // 首页门禁远程控制状态
       const isSendingDoor = Vue.ref(false)
       const doorControlMessage = Vue.ref('')
       const doorControlSuccess = Vue.ref(true)
+      const doorErrorType = Vue.ref('')
       let doorMsgTimer = null
 
-      // 空调本地状态
       const acTargetTemp = Vue.ref(26)
       const acModeIndex = Vue.ref(0)
 
-      // 开门记录（用 ref，不是 computed）
       const doorRecords = Vue.ref([])
 
-      // 模块运行状态（reactive）
       const moduleStates = Vue.reactive({
         tempHumidity: { online: false, latestData: null, trendBars: 4 },
         gas: { online: false, latestData: null, trendBars: 2 },
@@ -392,13 +434,11 @@
         ac: { online: false, latestData: null }
       })
 
-      // 空调开关状态（基于命令发送维护，不依赖硬件上报的 power 字段）
       const acPowerState = Vue.ref(false)
 
       const commonIconBgWarm = 'linear-gradient(145deg, rgba(232,196,196,0.28), rgba(247,184,168,0.28))'
       const commonIconBgCool = 'linear-gradient(145deg, rgba(177,181,224,0.3), rgba(196,196,232,0.28))'
 
-      // 模块定义 - 用 computed 使属性随语言变化
       const tempHumidityModule = Vue.computed(() => ({
         id: 'temp-humidity',
         name: t('mod.temp_humidity'),
@@ -457,10 +497,8 @@
         icon: '<svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="hp5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B1B5E0"></stop><stop offset="100%" stop-color="#C4C4E8"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="url(#hp5)" fill-opacity="0.2" stroke="url(#hp5)" stroke-width="2"></circle><rect x="12" y="16" width="24" height="10" rx="2" fill="url(#hp5)" fill-opacity="0.3" stroke="url(#hp5)" stroke-width="2"></rect><line x1="15" y1="21" x2="33" y2="21" stroke="url(#hp5)" stroke-width="1.5"></line></svg>'
       }))
 
-      // 计算属性
       const summaryModules = Vue.computed(() => [tempHumidityModule.value, gasModule.value, lightModule.value])
 
-      // 门禁状态
       const doorLockState = Vue.computed(() => {
         if (!moduleStates.door.latestData || !moduleStates.door.latestData.payload) return t('home.door_locked')
         try {
@@ -487,7 +525,6 @@
         }
       })
 
-      // 空调状态（基于命令发送维护的本地状态）
       const acPower = Vue.computed(() => {
         return acPowerState.value ? t('home.ac_power_on') : t('home.ac_power_off')
       })
@@ -495,13 +532,11 @@
       const acModes = Vue.computed(() => [t('mod.ac_cool'), t('mod.ac_heat'), t('mod.ac_dry'), t('mod.ac_fan'), t('mod.ac_auto')])
       const acModeText = Vue.computed(() => acModes.value[acModeIndex.value])
 
-      // 总在线设备数
       const onlineCount = Vue.computed(() => {
         const all = [tempHumidityModule.value, gasModule.value, lightModule.value, doorModule.value, acModule.value]
         return all.filter(m => m.online).length
       })
 
-      // 当前室温：从温湿度传感器模块的真实数据读取，没有数据不显示假数据
       const acCurrentTemp = Vue.computed(() => {
         if (!moduleStates.tempHumidity.latestData || !moduleStates.tempHumidity.latestData.payload) return '--'
         try {
@@ -521,14 +556,12 @@
         }
       })
 
-      // 辅助函数
       function formatTime(date) {
         const h = String(date.getHours()).padStart(2, '0')
         const m = String(date.getMinutes()).padStart(2, '0')
         return `${h}:${m}`
       }
 
-      // 通用数据解析 - 更新 moduleStates 中的 latestData
       function parseModuleData(mod, payload) {
         let data = null
         try {
@@ -543,14 +576,12 @@
           : mod === acModule.value ? 'ac' : null
         if (!stateKey || !moduleStates[stateKey]) return
 
-        // 动态趋势条
         if (moduleStates[stateKey].trendBars !== undefined) {
           moduleStates[stateKey].trendBars = 2 + Math.floor(Math.random() * 6)
         }
 
         const getVal = (key) => data[key] !== undefined ? data[key] : null
 
-        // 解析后更新 latestData 中的有效字段
         const newLatest = { payload, value: null }
         switch (mod.id) {
           case 'temp-humidity': {
@@ -597,12 +628,10 @@
         moduleStates[stateKey].latestData = newLatest
       }
 
-      // 初始化开门记录 - 等待 MQTT 消息传入
       function initDoorRecords() {
         doorRecords.value = []
       }
 
-      // 从 MQTT 消息解析开门记录
       function addDoorRecordFromMessage(data) {
         let payload = null
         try {
@@ -612,8 +641,6 @@
         }
         if (!payload) return
 
-        // 判断：纯控制命令（只有 cmd/value，没有 terminal/uid/user/method/type 等实际信息）
-        // 不加入开门记录，避免把自己发的命令当成开门事件
         const keys = Object.keys(payload)
         const hasRealDeviceData = keys.some(k =>
           ['terminal', 'uid', 'user', 'staffName', 'method', 'lockMethod',
@@ -623,14 +650,9 @@
         if (isPureControlCmd) return
 
         const now = new Date()
-        // 支持多种真实设备上报格式：
-        // 1. 硬件主动上报: { time, type, terminal, uid, ... }（class/iot26/checkin 主题）
-        //    示例：{"time":"08:55:01","type":"open","terminal":"NFC","uid":"0200A4040007D276000085010100"}
-        // 2. 老格式: { method, user, ... }
         let method = t('common.unknown')
         let user = t('home.door_device')
 
-        // terminal/method/lockMethod 字段（NFC / 密码 / 指纹 等）
         if (payload.terminal !== undefined) {
           method = payload.terminal
         } else if (payload.method !== undefined) {
@@ -639,7 +661,6 @@
           method = payload.lockMethod
         }
 
-        // user 字段: uid（完整展示，如 NFC UID） -> user -> staffName -> 设备
         if (payload.uid !== undefined) {
           const uidStr = String(payload.uid)
           if (uidStr.length > 16) {
@@ -653,7 +674,6 @@
           user = payload.staffName
         }
 
-        // 如果有 type（open/close），补充到 method 中
         if (payload.type !== undefined) {
           const typeMap = { 'open': t('home.door_open_short'), 'close': t('home.door_close_short') }
           method = method + ' · ' + (typeMap[payload.type] || payload.type)
@@ -670,7 +690,6 @@
         }
       }
 
-      // 弹窗控制
       function openDetailModal(mod) {
         activeModule.value = mod
         showDetailModal.value = true
@@ -681,7 +700,6 @@
         activeModule.value = null
       }
 
-      // 格式化模块数据更新时间
       function formatModuleTime(data) {
         if (!data) return '---'
         if (data.time) return data.time
@@ -693,7 +711,6 @@
         return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
       }
 
-      // 格式化 JSON 输出
       function formatJson(payload) {
         if (!payload) return t('common.no_data')
         try {
@@ -704,42 +721,69 @@
         }
       }
 
-      // 交互函数
       function goToModule(path) {
         router.push(path)
       }
 
       async function doOpenDoor() {
         if (isSendingDoor.value) return
-        if (!ws || ws.readyState !== WebSocket.OPEN) {
-          doorControlMessage.value = t('home.door_ws_not_connected')
+        doorErrorType.value = ''
+        
+        if (!window.webSocketService || !window.webSocketService.isOpen()) {
+          doorErrorType.value = 'ws_offline'
+          doorControlMessage.value = t('door.feedback_ws_offline')
           doorControlSuccess.value = false
           if (doorMsgTimer) clearTimeout(doorMsgTimer)
-          doorMsgTimer = setTimeout(() => { doorControlMessage.value = '' }, 3000)
+          doorMsgTimer = setTimeout(() => { 
+            doorControlMessage.value = ''
+            doorErrorType.value = ''
+          }, 5000)
+          return
+        }
+
+        if (!moduleStates.door.online) {
+          doorErrorType.value = 'device_offline'
+          doorControlMessage.value = t('door.feedback_device_offline')
+          doorControlSuccess.value = false
+          if (doorMsgTimer) clearTimeout(doorMsgTimer)
+          doorMsgTimer = setTimeout(() => { 
+            doorControlMessage.value = ''
+            doorErrorType.value = ''
+          }, 8000)
           return
         }
 
         isSendingDoor.value = true
-        doorControlMessage.value = t('home.door_sending')
+        doorErrorType.value = ''
+        doorControlMessage.value = t('door.feedback_sent_open')
         doorControlSuccess.value = null
         moduleStates.door.latestData = { payload: JSON.stringify({ type: 'pending' }), value: 'open' }
 
         try {
-          // 🔐 使用加密通道发送门禁控制命令
-          await window.sendSecuredMessage(ws, { type: 'door-control', cmd: 'open' })
+          await window.sendSecuredMessage(window.webSocketService.ws, { type: 'door-control', cmd: 'open' })
         } catch (e) {
-          doorControlMessage.value = t('home.door_send_failed') + ': ' + e.message
+          doorErrorType.value = ''
+          doorControlMessage.value = t('door.feedback_fail') + ': ' + e.message
           doorControlSuccess.value = false
           isSendingDoor.value = false
+          if (doorMsgTimer) clearTimeout(doorMsgTimer)
+          doorMsgTimer = setTimeout(() => { 
+            doorControlMessage.value = ''
+            doorErrorType.value = ''
+          }, 5000)
           return
         }
 
         if (doorMsgTimer) clearTimeout(doorMsgTimer)
         doorMsgTimer = setTimeout(() => {
-          doorControlMessage.value = t('home.door_timeout')
+          doorErrorType.value = 'timeout'
+          doorControlMessage.value = t('door.feedback_timeout')
           doorControlSuccess.value = false
           isSendingDoor.value = false
-          setTimeout(() => { doorControlMessage.value = '' }, 3000)
+          setTimeout(() => { 
+            doorControlMessage.value = ''
+            doorErrorType.value = ''
+          }, 8000)
         }, 10000)
       }
 
@@ -760,21 +804,15 @@
         const m = String(now.getMinutes()).padStart(2, '0')
         const s = String(now.getSeconds()).padStart(2, '0')
         currentTime.value = `${h}:${m}:${s}`
-        // 顺带清理超过 60 秒的实时消息计数
         _cleanupOldMessages()
       }
 
       function initWebSocket() {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-        ws = new WebSocket(protocol + '//' + window.location.host)
+        window.webSocketService.connect()
+        isConnected.value = window.webSocketService.isOpen()
 
-        ws.onopen = () => {
-          isConnected.value = true
-        }
-
-        ws.onmessage = (event) => {
+        messageHandler = (data) => {
           try {
-            const data = JSON.parse(event.data)
             const allModules = [tempHumidityModule.value, gasModule.value, lightModule.value, doorModule.value, acModule.value]
             const keyMap = { 'temp-humidity': 'tempHumidity', 'gas': 'gas', 'light': 'light', 'door': 'door', 'ac': 'ac' }
             if (data.type === 'history') {
@@ -830,7 +868,6 @@
                 })
               }
             } else if (data.type === 'state-change') {
-              // 空调开关状态变更（来自语音控制或 AcModule 页面）
               if (data.data && data.data.ac && data.data.ac.on !== undefined) {
                 acPowerState.value = data.data.ac.on
                 console.log('[首页] 空调状态更新:', data.data.ac.on ? '开' : '关')
@@ -843,30 +880,32 @@
               })
             } else if (data.type === 'door-control-result') {
               isSendingDoor.value = false
+              doorErrorType.value = ''
               if (data.success) {
-                doorControlMessage.value = t('home.door_success')
+                doorControlMessage.value = t('door.feedback_success_open')
                 doorControlSuccess.value = true
                 moduleStates.door.latestData = { payload: JSON.stringify({ type: 'open' }), value: 'open' }
               } else {
-                doorControlMessage.value = data.message || t('home.door_send_failed')
+                doorControlMessage.value = data.message || t('door.feedback_fail')
                 doorControlSuccess.value = false
               }
               if (doorMsgTimer) clearTimeout(doorMsgTimer)
-              doorMsgTimer = setTimeout(() => { doorControlMessage.value = '' }, 3000)
+              doorMsgTimer = setTimeout(() => { 
+                doorControlMessage.value = ''
+                doorErrorType.value = ''
+              }, 5000)
             }
           } catch (e) {
             console.error('HomePage WebSocket message parse failed:', e)
           }
         }
 
-        ws.onclose = () => {
-          isConnected.value = false
-          setTimeout(initWebSocket, 3000)
+        stateUpdatedHandler = (stateData) => {
+          isConnected.value = window.webSocketService.isOpen()
         }
 
-        ws.onerror = () => {
-          isConnected.value = false
-        }
+        window.webSocketService.on('message', messageHandler)
+        window.webSocketService.on('state-updated', stateUpdatedHandler)
       }
 
       Vue.onMounted(() => {
@@ -877,9 +916,13 @@
       })
 
       Vue.onBeforeUnmount(() => {
-        if (ws) {
-          ws.close()
-          ws = null
+        if (messageHandler) {
+          window.webSocketService.off('message', messageHandler)
+          messageHandler = null
+        }
+        if (stateUpdatedHandler) {
+          window.webSocketService.off('state-updated', stateUpdatedHandler)
+          stateUpdatedHandler = null
         }
         if (timer) {
           clearInterval(timer)
@@ -913,6 +956,7 @@
         isSendingDoor,
         doorControlMessage,
         doorControlSuccess,
+        doorErrorType,
         adjustTemp,
         switchAcMode
       }
