@@ -1,0 +1,23 @@
+static_library("myapp") {
+    sources = [
+        "ir_study/ir_study.c",
+        "ir_study/ir_main.c",
+    ]
+    include_dirs = [
+        "ohos",
+        "interrupt",
+        "ir_study",
+        "//utils/native/lite/include",
+        "//kernel/liteos_m/utils",
+        "//kernel/liteos_m/kernel/arch/include",
+        "//kernel/liteos_m/kal/cmsis",
+        "//third_party/bounds_checking_function/include",
+        "//kernel/liteos_m/utils/",
+        "//device/hisilicon/hispark_pegasus/sdk_liteos/include",
+        "//device/hisilicon/hispark_pegasus/sdk_liteos/boot/flashboot/include",
+        "//device/hisilicon/hispark_pegasus/sdk_liteos/platform/os/Huawei_LiteOS/kernel/include",
+        "//device/hisilicon/hispark_pegasus/hi3861_adapter/kal/cmsis",
+        "//base/iot_hardware/peripheral/interfaces/kits",
+        "//device/board/hi/hi3861/iot_hardware_hals/include",
+    ]
+}

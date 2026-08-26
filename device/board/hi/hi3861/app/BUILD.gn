@@ -1,0 +1,10 @@
+import("//build/lite/config/component/lite_component.gni")
+
+lite_component("app") {
+  features = [
+    "myapp",
+    # "checkin",
+    #"smart_light",
+  ]
+
+}

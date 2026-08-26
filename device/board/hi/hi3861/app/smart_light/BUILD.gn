@@ -1,0 +1,39 @@
+static_library("smart_light") {
+    sources = [
+        "smart_light.c",
+        "../checkin/wifi_connect.c",
+        "../checkin/mqtt_connect.c",
+        "../../third_party/paho_mqtt/MQTTClient-C/src/liteOS/MQTTLiteOS.c",
+        "../../third_party/paho_mqtt/MQTTClient-C/src/MQTTClient.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTConnectClient.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTConnectServer.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTDeserializePublish.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTFormat.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTPacket.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTSerializePublish.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTSubscribeClient.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTSubscribeServer.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTUnsubscribeClient.c",
+        "../../third_party/paho_mqtt/MQTTPacket/src/MQTTUnsubscribeServer.c",
+    ]
+
+    cflags = [ "-Wno-unused-variable" ]
+    cflags += [ "-Wno-unused-but-set-variable" ]
+
+    include_dirs = [
+        "//utils/native/lite/include",
+        "//kernel/liteos_m/kal/cmsis",
+        "//device/soc/hisilicon/hi3861v100/sdk_liteos/include",
+        "//third_party/lwip/src/include/lwip",
+        "//third_party/lwip/src/include/lwip/apps",
+        "//third_party/musl/porting/liteos_m_iccarm/kernel/include/netinet",
+        "//foundation/communication/wifi_lite/interfaces/wifiservice",
+        "//device/soc/hisilicon/hi3861v100/sdk_liteos/third_party/lwip_sack/include",
+        "//base/iot_hardware/peripheral/interfaces/kits",
+        "//device/board/hi/hi3861/iot_hardware_hals/include",
+        "../checkin",
+        "../../third_party/paho_mqtt/MQTTClient-C/src",
+        "../../third_party/paho_mqtt/MQTTClient-C/src/liteOS",
+        "../../third_party/paho_mqtt/MQTTPacket/src",
+    ]
+}
